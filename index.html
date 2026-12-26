@@ -3,34 +3,39 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>AI: ソムニウム ファイル 捜査ボード v8</title>
+<title>AI: ソムニウム ファイル 捜査ボード v9</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
   :root {
-    --md-primary: #3b5ba9;
-    --md-on-primary: #ffffff;
-    --md-primary-container: #dae2ff;
-    --md-on-primary-container: #001849;
-    --md-secondary-container: #dce2f9;
-    --md-on-secondary-container: #151b2c;
-    --md-surface: #faf8ff;
-    --md-surface-low: #f4f3fa;
-    --md-surface-container: #eeedf4;
-    --md-surface-lowest: #ffffff;
-    --md-on-surface: #1a1b21;
-    --md-on-surface-variant: #45464f;
-    --md-outline-variant: #c5c6d0;
-    --md-error: #ba1a1a;
-    --md-error-container: #ffdad6;
-    --md-on-error-container: #410002;
+    --c-black: #000000;
+    --c-espresso: #1f150c;
+    --c-brown: #412d15;
+    --c-cream: #e1dcc9;
 
-    --accent-blue: #2563eb;
-    --accent-red: #dc2626;
-    --accent-green: #16a34a;
-    --accent-orange: #ea580c;
-    --accent-purple: #7c3aed;
+    --md-primary: #e1dcc9;
+    --md-on-primary: #1f150c;
+    --md-primary-container: #412d15;
+    --md-on-primary-container: #e1dcc9;
+    --md-secondary-container: #2e2011;
+    --md-on-secondary-container: #e1dcc9;
+    --md-surface: #0a0704;
+    --md-surface-low: #140e08;
+    --md-surface-container: #1f150c;
+    --md-surface-lowest: #1f150c;
+    --md-on-surface: #e1dcc9;
+    --md-on-surface-variant: #b8b099;
+    --md-outline-variant: #412d15;
+    --md-error: #ef4444;
+    --md-error-container: #451212;
+    --md-on-error-container: #fecaca;
+
+    --accent-blue: #60a5fa;
+    --accent-red: #ef4444;
+    --accent-green: #4ade80;
+    --accent-orange: #fb923c;
+    --accent-purple: #c084fc;
 
     --space-2: 8px;
     --space-3: 12px;
@@ -44,9 +49,9 @@
     --radius-full: 9999px;
 
     --bottom-nav-h: 72px;
-    --shadow-1: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
-    --shadow-2: 0 6px 18px rgba(0,0,0,0.14);
-    --shadow-fab: 0 6px 16px rgba(59,91,169,0.28);
+    --shadow-1: 0 2px 6px rgba(0,0,0,0.45);
+    --shadow-2: 0 8px 24px rgba(0,0,0,0.65);
+    --shadow-fab: 0 6px 18px rgba(0,0,0,0.6);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -54,8 +59,8 @@
   body {
     margin: 0; padding: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Roboto, sans-serif;
-    background: var(--md-surface);
-    color: var(--md-on-surface);
+    background: var(--c-black);
+    color: var(--c-cream);
     font-size: 14px;
     line-height: 1.5;
     padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 84px);
@@ -64,16 +69,15 @@
   /* Header */
   header.top-app-bar {
     position: sticky; top: 0; z-index: 100;
-    background: var(--md-surface-low);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--md-outline-variant);
+    background: var(--c-espresso);
+    border-bottom: 1px solid var(--c-brown);
     padding: var(--space-3) var(--space-4);
   }
   .app-bar-inner {
     max-width: 1280px; margin: 0 auto;
     display: flex; justify-content: space-between; align-items: center; gap: var(--space-2);
   }
-  .title-block h1 { margin: 0; font-size: 17px; font-weight: 700; }
+  .title-block h1 { margin: 0; font-size: 17px; font-weight: 700; color: var(--c-cream); }
   .title-block .subtitle { font-size: 11px; color: var(--md-on-surface-variant); }
   .app-bar-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
@@ -82,17 +86,17 @@
     font-family: inherit; font-size: 13px; font-weight: 600;
     min-height: 38px; padding: 0 var(--space-3);
     border-radius: var(--radius-full);
-    border: 1px solid var(--md-outline-variant);
-    background: var(--md-surface-lowest);
-    color: var(--md-on-surface);
+    border: 1px solid var(--c-brown);
+    background: var(--c-espresso);
+    color: var(--c-cream);
     cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     transition: transform 0.08s, background 0.15s;
   }
   button:active { transform: scale(0.96); }
-  button.filled { background: var(--md-primary); color: var(--md-on-primary); border-color: transparent; }
-  button.tonal { background: var(--md-secondary-container); color: var(--md-on-secondary-container); border-color: transparent; }
-  button.danger { background: var(--md-error-container); color: var(--md-on-error-container); border-color: transparent; }
+  button.filled { background: var(--c-cream); color: var(--c-espresso); border-color: transparent; }
+  button.tonal { background: var(--c-brown); color: var(--c-cream); border-color: rgba(225,220,201,0.2); }
+  button.danger { background: var(--md-error-container); color: var(--md-on-error-container); border-color: #7f1d1d; }
   button.small { min-height: 32px; padding: 0 10px; font-size: 12px; }
   button.xs { min-height: 26px; padding: 0 8px; font-size: 11px; }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -105,7 +109,7 @@
   }
   .chip-select {
     min-height: 34px; padding: 0 10px; border-radius: var(--radius-sm);
-    border: 1px solid var(--md-outline-variant); background: var(--md-surface-lowest);
+    border: 1px solid var(--c-brown); background: var(--c-espresso); color: var(--c-cream);
     font-size: 12px; font-weight: 600;
   }
   .spoiler-chip {
@@ -122,27 +126,28 @@
   .toolbar {
     display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between;
     margin-bottom: var(--space-2); padding: var(--space-2) var(--space-3);
-    background: var(--md-surface-lowest); border-radius: var(--radius-lg); box-shadow: var(--shadow-1);
+    background: var(--c-espresso); border: 1px solid var(--c-brown);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-1);
   }
 
   .mode-switch {
-    display: inline-flex; background: var(--md-surface-container);
-    border-radius: var(--radius-full); padding: 3px; border: 1px solid var(--md-outline-variant);
+    display: inline-flex; background: #0f0a05;
+    border-radius: var(--radius-full); padding: 3px; border: 1px solid var(--c-brown);
   }
   .mode-switch button {
     border: none; background: transparent; min-height: 30px; padding: 0 12px;
     font-size: 12px; border-radius: var(--radius-full); color: var(--md-on-surface-variant);
   }
-  .mode-switch button.active { background: var(--md-primary); color: #fff; box-shadow: var(--shadow-1); }
+  .mode-switch button.active { background: var(--c-cream); color: var(--c-espresso); }
 
   .zoom-pill {
     font-size: 11px; font-weight: 700; color: var(--md-on-surface-variant);
-    background: var(--md-surface-container); padding: 4px 10px; border-radius: var(--radius-full);
+    background: #0f0a05; border: 1px solid var(--c-brown); padding: 4px 10px; border-radius: var(--radius-full);
   }
 
   .hint-banner {
-    font-size: 12px; color: var(--md-on-secondary-container);
-    background: var(--md-secondary-container);
+    font-size: 12px; color: var(--c-cream);
+    background: var(--c-brown);
     padding: var(--space-2) var(--space-3); border-radius: var(--radius-md);
     margin-bottom: var(--space-2);
   }
@@ -150,15 +155,15 @@
   /* EXPANDED CORRELATION BOARD & TIMELINE */
   .board-wrapper, .timeline-board {
     position: relative; width: 100%; height: 64vh; min-height: 420px;
-    background: var(--md-surface-lowest);
+    background: #0f0a05;
     border-radius: var(--radius-xl);
-    border: 1px solid var(--md-outline-variant);
+    border: 1px solid var(--c-brown);
     overflow: auto; -webkit-overflow-scrolling: touch; box-shadow: var(--shadow-1);
   }
   .board-viewport, .timeline-viewport { position: relative; transform-origin: 0 0; }
   .board-canvas {
     position: relative; width: 2400px; height: 1600px;
-    background-image: radial-gradient(var(--md-outline-variant) 1.2px, transparent 1.2px);
+    background-image: radial-gradient(rgba(225, 220, 201, 0.16) 1.2px, transparent 1.2px);
     background-size: 28px 28px;
   }
 
@@ -173,58 +178,52 @@
   .mode-read .group-frame { touch-action: auto; }
 
   .group-frame {
-    position: absolute; border: 2.5px solid var(--md-primary);
-    border-radius: var(--radius-lg); background: rgba(59, 91, 169, 0.05);
+    position: absolute; border: 2.5px solid var(--c-brown);
+    border-radius: var(--radius-lg); background: rgba(65, 45, 21, 0.25);
     z-index: 1; touch-action: none;
   }
   .group-header {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 4px 10px; color: #fff; font-size: 12px; font-weight: 700;
+    padding: 4px 10px; color: var(--c-cream); font-size: 12px; font-weight: 700;
     border-radius: 13px 13px 0 0; cursor: grab; user-select: none;
   }
   .group-header button.group-edit-btn {
     min-height: 22px; padding: 0 6px; font-size: 10px;
-    background: rgba(255,255,255,0.22); color: #fff; border: none; border-radius: 99px;
+    background: rgba(225,220,201,0.22); color: var(--c-cream); border: none; border-radius: 99px;
   }
   .group-resize-handle, .tl-resize-handle {
     position: absolute; right: 2px; bottom: 2px; width: 20px; height: 20px;
     cursor: nwse-resize;
-    border-right: 3px solid rgba(0,0,0,0.35); border-bottom: 3px solid rgba(0,0,0,0.35);
+    border-right: 3px solid rgba(225,220,201,0.5); border-bottom: 3px solid rgba(225,220,201,0.5);
     border-radius: 0 0 8px 0; touch-action: none;
   }
 
   svg.relations-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
-  .rel-label-bg { fill: #fff; stroke: var(--md-outline-variant); stroke-width: 1; rx: 8; }
+  .rel-label-bg { fill: var(--c-espresso); stroke: var(--c-cream); stroke-width: 1; rx: 8; }
   .rel-label-text { font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: auto; cursor: pointer; }
 
   .char-card {
     position: absolute; width: 124px;
-    background: var(--md-surface-lowest);
+    background: var(--c-espresso);
     border-radius: var(--radius-lg); padding: 8px;
     text-align: center; z-index: 3;
-    box-shadow: var(--shadow-1); border: 1.5px solid var(--md-outline-variant);
+    box-shadow: var(--shadow-1); border: 1.5px solid var(--c-brown);
     cursor: grab; user-select: none; touch-action: none;
   }
   .char-card.pinned {
     border-color: var(--accent-orange);
-    box-shadow: 0 0 0 2px rgba(234,88,12,0.22), var(--shadow-1);
+    box-shadow: 0 0 0 2px rgba(251,146,60,0.3), var(--shadow-1);
     cursor: pointer;
   }
-  /* Deceased Style (Gray + Red X over photo, NO text label) */
+  /* Deceased Style */
   .char-card.deceased {
-    background: #ececef;
-    border-color: #9ca3af;
+    background: #232325;
+    border-color: #6b7280;
   }
-  .char-card.deceased .char-role-pill {
-    filter: grayscale(100%) opacity(0.7);
-  }
-  .char-card.deceased .char-name {
-    color: #52525b;
-  }
+  .char-card.deceased .char-role-pill { filter: grayscale(100%) opacity(0.65); }
+  .char-card.deceased .char-name { color: #9ca3af; }
   .char-card.deceased .char-avatar img,
-  .char-card.deceased .char-avatar-initial {
-    filter: grayscale(100%) brightness(0.82);
-  }
+  .char-card.deceased .char-avatar-initial { filter: grayscale(100%) brightness(0.75); }
   .char-dead-x {
     position: absolute; inset: 0; width: 100%; height: 100%;
     pointer-events: none; z-index: 2;
@@ -232,7 +231,7 @@
 
   .char-pin-badge {
     position: absolute; top: -8px; right: -6px;
-    background: var(--accent-orange); color: #fff;
+    background: var(--accent-orange); color: #1f150c;
     font-size: 11px; line-height: 1; padding: 3px 5px;
     border-radius: 99px; box-shadow: var(--shadow-1); z-index: 4;
   }
@@ -246,75 +245,75 @@
     position: relative;
     width: 58px; height: 58px; margin: 0 auto 4px;
     border-radius: var(--radius-full);
-    background: var(--md-primary-container); color: var(--md-on-primary-container);
+    background: var(--c-brown); color: var(--c-cream);
     display: flex; align-items: center; justify-content: center;
     font-weight: 700; font-size: 20px; overflow: hidden;
-    border: 2px solid var(--md-surface-lowest); box-shadow: var(--shadow-1);
+    border: 2px solid var(--c-cream); box-shadow: var(--shadow-1);
   }
   .char-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .char-name { font-size: 13px; font-weight: 700; color: var(--md-on-surface); }
-  .char-memo-dot { margin-top: 2px; font-size: 10px; font-weight: 700; color: var(--md-primary); }
+  .char-name { font-size: 13px; font-weight: 700; color: var(--c-cream); }
+  .char-memo-dot { margin-top: 2px; font-size: 10px; font-weight: 700; color: var(--md-on-surface-variant); }
 
-  /* Sticky Clue Note Card on Board (Color-coded by type) */
+  /* Sticky Clue Note Card on Board */
   .board-note-card {
     position: absolute; width: 200px;
-    background: #fef9c3; border: 2px solid #eab308;
+    background: #2f2414; border: 2px solid #d4a359;
     border-radius: var(--radius-md); padding: 8px 10px;
     z-index: 4; box-shadow: var(--shadow-1);
     cursor: grab; user-select: none; touch-action: none;
     text-align: left;
   }
-  .board-note-card.kind-what { background: #fee2e2; border-color: #ef4444; }
-  .board-note-card.kind-what .board-note-title { color: #7f1d1d; }
-  .board-note-card.kind-what .board-note-body { color: #991b1b; }
-  .board-note-card.kind-clues { background: #dbeafe; border-color: #3b82f6; }
-  .board-note-card.kind-clues .board-note-title { color: #1e3a8a; }
-  .board-note-card.kind-clues .board-note-body { color: #1e40af; }
-  .board-note-card.kind-memo { background: #fef9c3; border-color: #eab308; }
-  .board-note-card.kind-memo .board-note-title { color: #713f12; }
-  .board-note-card.kind-memo .board-note-body { color: #854d0e; }
+  .board-note-card.kind-what { background: #3b1717; border-color: #ef4444; }
+  .board-note-card.kind-what .board-note-title { color: #fecaca; }
+  .board-note-card.kind-what .board-note-body { color: #fca5a5; }
+  .board-note-card.kind-clues { background: #17253b; border-color: #60a5fa; }
+  .board-note-card.kind-clues .board-note-title { color: #dbeafe; }
+  .board-note-card.kind-clues .board-note-body { color: #93c5fd; }
+  .board-note-card.kind-memo { background: #2f2414; border-color: #e1dcc9; }
+  .board-note-card.kind-memo .board-note-title { color: #e1dcc9; }
+  .board-note-card.kind-memo .board-note-body { color: #d6ceb4; }
 
-  .board-note-title { font-size: 12px; font-weight: 800; color: #713f12; margin-bottom: 4px; }
-  .board-note-body { font-size: 11px; color: #854d0e; white-space: pre-wrap; max-height: 92px; overflow: hidden; text-overflow: ellipsis; }
+  .board-note-title { font-size: 12px; font-weight: 800; color: var(--c-cream); margin-bottom: 4px; }
+  .board-note-body { font-size: 11px; color: var(--md-on-surface-variant); white-space: pre-wrap; max-height: 92px; overflow: hidden; text-overflow: ellipsis; }
 
   .spoiler-blur { filter: blur(6px); user-select: none; transition: filter 0.2s; }
 
   /* HORIZONTAL BRANCHING TIMELINE */
   .timeline-canvas {
     position: relative; width: 2000px; height: 960px;
-    background-image: radial-gradient(var(--md-outline-variant) 1.2px, transparent 1.2px);
+    background-image: radial-gradient(rgba(225, 220, 201, 0.16) 1.2px, transparent 1.2px);
     background-size: 28px 28px;
   }
   .tl-main-arrow {
     position: absolute; top: 440px; left: 40px; width: 1800px; height: 48px;
-    background: linear-gradient(90deg, #e0e7ff, #c7d2fe);
-    border: 2.5px solid var(--md-primary); border-right: none;
+    background: linear-gradient(90deg, #1f150c, #412d15);
+    border: 2.5px solid var(--c-cream); border-right: none;
     border-radius: 12px 0 0 12px;
     display: flex; align-items: center; padding-left: 20px;
-    font-weight: 800; color: var(--md-on-primary-container); font-size: 14px; z-index: 2;
+    font-weight: 800; color: var(--c-cream); font-size: 14px; z-index: 2;
   }
   .tl-main-arrow::after {
     content: ""; position: absolute; right: -34px; top: -18px;
     border-top: 42px solid transparent; border-bottom: 42px solid transparent;
-    border-left: 34px solid var(--md-primary);
+    border-left: 34px solid var(--c-cream);
   }
   svg.tl-branches-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
   .tl-branch-pill {
-    position: absolute; height: 28px; background: #f3e8ff; border: 2px solid var(--accent-purple);
+    position: absolute; height: 28px; background: var(--c-brown); border: 2px solid var(--c-cream);
     border-radius: 8px; padding: 0 10px; display: inline-flex; align-items: center; gap: 4px;
-    font-size: 12px; font-weight: 800; color: var(--accent-purple);
+    font-size: 12px; font-weight: 800; color: var(--c-cream);
     white-space: nowrap; z-index: 3; box-shadow: var(--shadow-1); cursor: pointer;
   }
   .tl-day-node {
-    position: absolute; background: var(--md-surface-lowest);
-    border: 2px solid var(--md-primary); border-radius: var(--radius-md);
+    position: absolute; background: var(--c-espresso);
+    border: 2px solid var(--c-cream); border-radius: var(--radius-md);
     padding: 8px 10px; font-size: 12px; font-weight: 800;
     cursor: grab; z-index: 4; box-shadow: var(--shadow-1);
     text-align: left; display: flex; flex-direction: column; justify-content: flex-start;
     overflow: hidden; user-select: none; touch-action: none;
   }
   .tl-day-node.branch-node { border-color: var(--accent-purple); }
-  .tl-day-head { font-size: 12px; font-weight: 800; color: var(--md-primary); }
+  .tl-day-head { font-size: 12px; font-weight: 800; color: var(--c-cream); }
   .tl-day-node.branch-node .tl-day-head { color: var(--accent-purple); }
   .tl-day-sub { font-size: 11px; font-weight: 600; color: var(--md-on-surface-variant); margin-top: 2px; word-break: break-word; }
 
@@ -323,8 +322,8 @@
     position: fixed; right: var(--space-4);
     bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + var(--space-4));
     z-index: 140; width: 56px; height: 56px; min-height: 56px; padding: 0;
-    border-radius: var(--radius-lg); border: none;
-    background: var(--md-primary-container); color: var(--md-on-primary-container);
+    border-radius: var(--radius-lg); border: 1px solid var(--c-cream);
+    background: var(--c-brown); color: var(--c-cream);
     box-shadow: var(--shadow-fab); font-size: 28px; font-weight: 400;
   }
 
@@ -333,8 +332,8 @@
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 150;
     height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: var(--md-surface-container);
-    border-top: 1px solid var(--md-outline-variant);
+    background: var(--c-espresso);
+    border-top: 1px solid var(--c-brown);
     display: grid; grid-template-columns: repeat(2, 1fr);
   }
   nav.bottom-nav button {
@@ -343,53 +342,54 @@
     gap: 4px; color: var(--md-on-surface-variant); font-size: 12px; font-weight: 600;
   }
   .nav-indicator { width: 64px; height: 32px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; font-size: 18px; }
-  nav.bottom-nav button.active { color: var(--md-on-surface); font-weight: 700; }
-  nav.bottom-nav button.active .nav-indicator { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+  nav.bottom-nav button.active { color: var(--c-cream); font-weight: 700; }
+  nav.bottom-nav button.active .nav-indicator { background: var(--c-brown); color: var(--c-cream); }
 
   /* Modal */
   .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(26, 27, 33, 0.5); z-index: 200;
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 200;
     display: none; align-items: center; justify-content: center; padding: var(--space-3);
   }
   .modal-backdrop.open { display: flex; }
   .modal {
-    background: var(--md-surface-lowest); border-radius: var(--radius-xl);
+    background: var(--c-espresso); border: 1px solid var(--c-brown); border-radius: var(--radius-xl);
     width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
-    padding: var(--space-5); box-shadow: var(--shadow-2);
+    padding: var(--space-5); box-shadow: var(--shadow-2); color: var(--c-cream);
   }
-  .modal h2 { margin: 0 0 var(--space-3); font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+  .modal h2 { margin: 0 0 var(--space-3); font-size: 18px; display: flex; justify-content: space-between; align-items: center; color: var(--c-cream); }
   .form-group { margin-bottom: var(--space-3); }
   .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--md-on-surface-variant); }
   .form-group input[type="text"], .form-group input[type="password"], .form-group input[type="number"], .form-group select, .form-group textarea {
     width: 100%; min-height: 42px; padding: 8px 12px;
-    border: 1px solid var(--md-outline-variant); border-radius: var(--radius-md);
-    font-size: 14px; font-family: inherit; background: var(--md-surface-low);
+    border: 1px solid var(--c-brown); border-radius: var(--radius-md);
+    font-size: 14px; font-family: inherit; background: #0f0a05; color: var(--c-cream);
   }
   .form-group textarea { min-height: 76px; resize: vertical; }
   .multi-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; margin-top: 8px; }
-  .multi-preview-grid img { width: 100%; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--md-outline-variant); }
-  .ocr-status { font-size: 12px; color: var(--md-primary); font-weight: 700; }
+  .multi-preview-grid img { width: 100%; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--c-brown); }
+  .ocr-status { font-size: 12px; color: var(--c-cream); font-weight: 700; }
   .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: var(--space-4); flex-wrap: wrap; }
 
   .incident-section {
-    background: var(--md-surface-low); border-radius: var(--radius-md); padding: 10px 12px; margin-bottom: 8px;
-    border: 1px solid var(--md-outline-variant);
+    background: #0f0a05; border-radius: var(--radius-md); padding: 10px 12px; margin-bottom: 8px;
+    border: 1px solid var(--c-brown);
   }
   .incident-section-head {
     display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;
   }
-  .incident-section h4 { margin: 0; font-size: 12px; color: var(--md-primary); }
+  .incident-section h4 { margin: 0; font-size: 12px; color: var(--c-cream); }
+  .incident-section textarea { color: var(--c-cream); font-family: inherit; font-size: 14px; }
 
-  .preview-section-title { font-size: 13px; font-weight: 800; color: var(--md-primary); margin: 14px 0 6px; padding-bottom: 4px; border-bottom: 1.5px solid var(--md-primary-container); }
-  .preview-item { background: var(--md-surface-low); border: 1px solid var(--md-outline-variant); border-radius: var(--radius-md); padding: 10px; margin-bottom: 8px; }
-  .preview-item-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 700; font-size: 12px; }
-  .preview-item input[type="text"], .preview-item textarea { width: 100%; padding: 6px 8px; margin-top: 4px; border: 1px solid var(--md-outline-variant); border-radius: 8px; background: #fff; font-size: 13px; font-family: inherit; }
+  .preview-section-title { font-size: 13px; font-weight: 800; color: var(--c-cream); margin: 14px 0 6px; padding-bottom: 4px; border-bottom: 1.5px solid var(--c-brown); }
+  .preview-item { background: #0f0a05; border: 1px solid var(--c-brown); border-radius: var(--radius-md); padding: 10px; margin-bottom: 8px; }
+  .preview-item-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 700; font-size: 12px; color: var(--c-cream); }
+  .preview-item input[type="text"], .preview-item textarea { width: 100%; padding: 6px 8px; margin-top: 4px; border: 1px solid var(--c-brown); border-radius: 8px; background: var(--c-espresso); color: var(--c-cream); font-size: 13px; font-family: inherit; }
   .preview-item textarea { min-height: 54px; resize: vertical; }
 
-  .crop-preview-wrap { display: flex; justify-content: center; margin-bottom: 12px; background: #1a1b21; padding: 12px; border-radius: var(--radius-lg); }
-  #cropCanvas { width: 240px; height: 240px; border-radius: var(--radius-full); border: 3px solid #fff; background: #2c2d35; }
-  .slider-row { display: grid; grid-template-columns: 74px 1fr 44px; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 600; }
-  .slider-row input[type="range"] { width: 100%; }
+  .crop-preview-wrap { display: flex; justify-content: center; margin-bottom: 12px; background: #000; padding: 12px; border-radius: var(--radius-lg); }
+  #cropCanvas { width: 240px; height: 240px; border-radius: var(--radius-full); border: 3px solid var(--c-cream); background: var(--c-espresso); }
+  .slider-row { display: grid; grid-template-columns: 74px 1fr 44px; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 600; color: var(--c-cream); }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--c-cream); }
 
   .ai-badge { font-size: 10px; padding: 2px 6px; border-radius: 99px; font-weight: 700; background: var(--accent-purple); color: #fff; }
 </style>
@@ -399,7 +399,7 @@
 <header class="top-app-bar">
   <div class="app-bar-inner">
     <div class="title-block">
-      <h1>捜査ボード v8</h1>
+      <h1>捜査ボード v9</h1>
       <div class="subtitle">AI: ソムニウム ファイル</div>
     </div>
     <div class="app-bar-actions">
@@ -489,7 +489,7 @@
   <button data-tab="timeline"><span class="nav-indicator">🕒</span><span>時系列</span></button>
 </nav>
 
-<!-- MODAL: Paste Timeline Event (Individual Part or All) into Correlation Board -->
+<!-- MODAL: Paste Timeline Event -->
 <div class="modal-backdrop" id="pasteDayModal">
   <div class="modal">
     <h2><span>時系列から相関図に貼り付け</span><button class="small" onclick="closeModal('pasteDayModal')">✕</button></h2>
@@ -629,11 +629,11 @@
       <div class="form-group">
         <label>枠の色</label>
         <select id="editGroupColor">
-          <option value="#3b5ba9">ブルー（ABIS・警察）</option>
-          <option value="#dc2626">レッド（事件関係）</option>
-          <option value="#16a34a">グリーン（家族・知人）</option>
-          <option value="#7c3aed">パープル（その他）</option>
-          <option value="#ea580c">オレンジ（要注意）</option>
+          <option value="#412d15">ブラウン（基本・ABIS）</option>
+          <option value="#991b1b">レッド（事件関係）</option>
+          <option value="#166534">グリーン（家族・知人）</option>
+          <option value="#581c87">パープル（その他）</option>
+          <option value="#9a3412">アンバー（要注意）</option>
         </select>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -649,7 +649,7 @@
   </div>
 </div>
 
-<!-- MODAL: Character Detail (with Alive/Deceased Status Selector) -->
+<!-- MODAL: Character Detail -->
 <div class="modal-backdrop" id="charDetailModal">
   <div class="modal">
     <h2><span id="charDetailHeader">人物詳細</span><button class="small" onclick="closeModal('charDetailModal')">✕</button></h2>
@@ -671,14 +671,14 @@
         <div class="form-group">
           <label>バッジ色</label>
           <select id="editCharColor">
-            <option value="#3b5ba9">ブルー（ABIS・警察）</option>
-            <option value="#dc2626">レッド（事件関係）</option>
-            <option value="#16a34a">グリーン（家族・知人）</option>
-            <option value="#7c3aed">パープル（その他）</option>
+            <option value="#412d15">ブラウン（基本・ABIS）</option>
+            <option value="#991b1b">レッド（事件関係）</option>
+            <option value="#166534">グリーン（家族・知人）</option>
+            <option value="#581c87">パープル（その他）</option>
           </select>
         </div>
         <div class="form-group">
-          <label>状態（カードはグレー＋赤い✕で表示）</label>
+          <label>状態（死亡はグレー＋赤い✕）</label>
           <select id="editCharStatus">
             <option value="alive">生存</option>
             <option value="dead">死亡</option>
@@ -719,10 +719,10 @@
       <div class="form-group">
         <label>線の色</label>
         <select id="relType">
-          <option value="#2563eb">青（捜査・協力）</option>
-          <option value="#dc2626">赤（事件・被害）</option>
-          <option value="#16a34a">緑（家族・知人）</option>
-          <option value="#ea580c">橙（関係）</option>
+          <option value="#e1dcc9">クリーム（捜査・協力）</option>
+          <option value="#ef4444">赤（事件・被害）</option>
+          <option value="#4ade80">緑（家族・知人）</option>
+          <option value="#fb923c">橙（関係）</option>
         </select>
       </div>
       <div class="modal-footer">
@@ -733,7 +733,7 @@
   </div>
 </div>
 
-<!-- MODAL: Day Node Incident Popup (Individual Attach Buttons!) -->
+<!-- MODAL: Day Node Incident Popup -->
 <div class="modal-backdrop" id="dayPopupModal">
   <div class="modal">
     <h2><span id="dayPopupHeader">1日目：事件メモ</span><button class="small" onclick="closeModal('dayPopupModal')">✕</button></h2>
@@ -785,24 +785,24 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'aisf_investigation_board_v8';
+const STORAGE_KEY = 'aisf_investigation_board_v9';
 const API_KEY_STORAGE = 'aisf_gemini_api_key';
 
 const DEFAULT_DATA = {
   groups: [
-    { id: 'g1', name: 'ABIS捜査班', color: '#3b5ba9', x: 140, y: 60, w: 540, h: 250, route: '共通序盤' },
-    { id: 'g2', name: '沖浦家・周辺', color: '#16a34a', x: 140, y: 360, w: 360, h: 240, route: '共通序盤' }
+    { id: 'g1', name: 'ABIS捜査班', color: '#412d15', x: 140, y: 60, w: 540, h: 250, route: '共通序盤' },
+    { id: 'g2', name: '沖浦家・周辺', color: '#166534', x: 140, y: 360, w: 360, h: 240, route: '共通序盤' }
   ],
   characters: [
-    { id: 'c1', name: '伊達 鍵', role: 'ABIS捜査官', color: '#3b5ba9', x: 180, y: 120, route: '共通序盤', photo: '', memo: '主人公。左目にAIボール「アイボゥ」を持つ。', spoiler: false, pinned: false, deceased: false },
-    { id: 'c2', name: 'アイボゥ', role: '自律型AI眼球', color: '#3b5ba9', x: 350, y: 120, route: '共通序盤', photo: '', memo: '伊達の相棒。捜査をサポートする。', spoiler: false, pinned: false, deceased: false },
-    { id: 'c3', name: 'ボス', role: 'ABIS司令官', color: '#3b5ba9', x: 520, y: 120, route: '共通序盤', photo: '', memo: '伊達の上司。', spoiler: false, pinned: false, deceased: false },
-    { id: 'c4', name: '沖浦 みずき', role: '居候の小学生', color: '#16a34a', x: 180, y: 420, route: '共通序盤', photo: '', memo: '伊達の家に住んでいる。', spoiler: false, pinned: false, deceased: false }
+    { id: 'c1', name: '伊達 鍵', role: 'ABIS捜査官', color: '#412d15', x: 180, y: 120, route: '共通序盤', photo: '', memo: '主人公。左目にAIボール「アイボゥ」を持つ。', spoiler: false, pinned: false, deceased: false },
+    { id: 'c2', name: 'アイボゥ', role: '自律型AI眼球', color: '#412d15', x: 350, y: 120, route: '共通序盤', photo: '', memo: '伊達の相棒。捜査をサポートする。', spoiler: false, pinned: false, deceased: false },
+    { id: 'c3', name: 'ボス', role: 'ABIS司令官', color: '#412d15', x: 520, y: 120, route: '共通序盤', photo: '', memo: '伊達の上司。', spoiler: false, pinned: false, deceased: false },
+    { id: 'c4', name: '沖浦 みずき', role: '居候の小学生', color: '#166534', x: 180, y: 420, route: '共通序盤', photo: '', memo: '伊達の家に住んでいる。', spoiler: false, pinned: false, deceased: false }
   ],
   relations: [
-    { id: 'r1', from: 'c1', to: 'c2', label: '相棒', color: '#2563eb', route: '共通序盤', shape: 'straight' },
-    { id: 'r2', from: 'c1', to: 'c3', label: '上司・部下', color: '#2563eb', route: '共通序盤', shape: 'arch-up' },
-    { id: 'r3', from: 'c1', to: 'c4', label: '同居', color: '#16a34a', route: '共通序盤', shape: 'straight' }
+    { id: 'r1', from: 'c1', to: 'c2', label: '相棒', color: '#e1dcc9', route: '共通序盤', shape: 'straight' },
+    { id: 'r2', from: 'c1', to: 'c3', label: '上司・部下', color: '#e1dcc9', route: '共通序盤', shape: 'arch-up' },
+    { id: 'r3', from: 'c1', to: 'c4', label: '同居', color: '#4ade80', route: '共通序盤', shape: 'straight' }
   ],
   boardNotes: [],
   routes: [
@@ -828,7 +828,7 @@ let cropCallback = null;
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('aisf_investigation_board_v7') || localStorage.getItem('aisf_investigation_board_v6') || localStorage.getItem('aisf_investigation_board_v5');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('aisf_investigation_board_v8') || localStorage.getItem('aisf_investigation_board_v7') || localStorage.getItem('aisf_investigation_board_v6');
     if (raw) {
       const p = JSON.parse(raw);
       return {
@@ -912,10 +912,7 @@ setupPinchZoom(document.getElementById('timelineWrapper'), document.getElementBy
 /* Copy Individual Part or All of Timeline Day to Correlation Board */
 function addDayPartAsBoardNote(d, part, overrideText) {
   const route = getSelectedRoute() === 'ALL' ? '' : getSelectedRoute();
-  let title = '';
-  let body = '';
-  let kind = part;
-
+  let title = '', body = '', kind = part;
   if (part === 'what') {
     title = `${d.dayLabel}｜何が起きたか`;
     body = (overrideText !== undefined ? overrideText : (d.whatHappened || '')).trim();
@@ -927,100 +924,61 @@ function addDayPartAsBoardNote(d, part, overrideText) {
     body = (overrideText !== undefined ? overrideText : (d.memo || '')).trim();
   } else {
     title = `${d.dayLabel}：${d.eventTitle || '事件'}`;
-    body = [
-      d.whatHappened ? `【起きたこと】${d.whatHappened}` : '',
-      d.clues ? `【手がかり】${d.clues}` : '',
-      d.memo ? `【メモ】${d.memo}` : ''
-    ].filter(Boolean).join('\n');
+    body = [d.whatHappened ? `【起きたこと】${d.whatHappened}` : '', d.clues ? `【手がかり】${d.clues}` : '', d.memo ? `【メモ】${d.memo}` : ''].filter(Boolean).join('\n');
     kind = 'memo';
   }
-
   if (!body) body = '（内容なし）';
-
-  state.boardNotes.push({
-    id: 'n' + Date.now() + Math.floor(Math.random() * 1000),
-    title,
-    body,
-    kind,
-    x: 180 + (state.boardNotes.length % 4) * 215,
-    y: 540 + Math.floor(state.boardNotes.length / 4) * 145,
-    route
-  });
-  saveState();
-  renderBoard();
+  state.boardNotes.push({ id: 'n' + Date.now() + Math.floor(Math.random() * 1000), title, body, kind, x: 180 + (state.boardNotes.length % 4) * 215, y: 540 + Math.floor(state.boardNotes.length / 4) * 145, route });
+  saveState(); renderBoard();
   alert(`「${title}」を相関図に貼り付けました！`);
 }
 
 document.getElementById('btnSendDayToBoard').addEventListener('click', () => {
-  const d = state.timelineDays.find(x => x.id === activeDayId);
-  if (!d) return;
-  const dpWhat = document.getElementById('dpWhat');
-  const dpClues = document.getElementById('dpClues');
-  const dpMemo = document.getElementById('dpMemo');
-  const dpTitle = document.getElementById('dpTitle');
-  if (dpTitle) d.eventTitle = dpTitle.value.trim();
-  if (dpWhat) d.whatHappened = dpWhat.value;
-  if (dpClues) d.clues = dpClues.value;
-  if (dpMemo) d.memo = dpMemo.value;
-  saveState();
-  addDayPartAsBoardNote(d, 'all');
+  const d = state.timelineDays.find(x => x.id === activeDayId); if (!d) return;
+  const dpTitle = document.getElementById('dpTitle'), dpWhat = document.getElementById('dpWhat'), dpClues = document.getElementById('dpClues'), dpMemo = document.getElementById('dpMemo');
+  if (dpTitle) d.eventTitle = dpTitle.value.trim(); if (dpWhat) d.whatHappened = dpWhat.value; if (dpClues) d.clues = dpClues.value; if (dpMemo) d.memo = dpMemo.value;
+  saveState(); addDayPartAsBoardNote(d, 'all');
 });
 
 document.getElementById('btnPasteDayNote').addEventListener('click', () => {
   if (!state.timelineDays.length) { alert('時系列にn日目がありません。'); return; }
-  document.getElementById('pasteDaySelect').innerHTML = state.timelineDays.map(d =>
-    `<option value="${d.id}">${escapeHtml(d.dayLabel)}：${escapeHtml(d.eventTitle || '事件')}（${escapeHtml(d.route || '共通')}）</option>`
-  ).join('');
+  document.getElementById('pasteDaySelect').innerHTML = state.timelineDays.map(d => `<option value="${d.id}">${escapeHtml(d.dayLabel)}：${escapeHtml(d.eventTitle || '事件')}（${escapeHtml(d.route || '共通')}）</option>`).join('');
   document.getElementById('pasteDayPartSelect').value = 'all';
   openModal('pasteDayModal');
 });
-
 document.getElementById('btnConfirmPasteDay').addEventListener('click', () => {
   const d = state.timelineDays.find(x => x.id === document.getElementById('pasteDaySelect').value);
-  const part = document.getElementById('pasteDayPartSelect').value;
-  if (d) addDayPartAsBoardNote(d, part);
+  if (d) addDayPartAsBoardNote(d, document.getElementById('pasteDayPartSelect').value);
   closeModal('pasteDayModal');
 });
 
-/* Edit / Delete Board Sticky Note */
 function openBoardNoteModal(id) {
   const n = state.boardNotes.find(x => x.id === id); if (!n) return;
-  document.getElementById('editBoardNoteId').value = n.id;
-  document.getElementById('editBoardNoteTitle').value = n.title;
-  document.getElementById('editBoardNoteBody').value = n.body;
+  document.getElementById('editBoardNoteId').value = n.id; document.getElementById('editBoardNoteTitle').value = n.title; document.getElementById('editBoardNoteBody').value = n.body;
   openModal('boardNoteModal');
 }
 document.getElementById('btnSaveBoardNote').addEventListener('click', () => {
   const n = state.boardNotes.find(x => x.id === document.getElementById('editBoardNoteId').value); if (!n) return;
-  n.title = document.getElementById('editBoardNoteTitle').value.trim();
-  n.body = document.getElementById('editBoardNoteBody').value;
+  n.title = document.getElementById('editBoardNoteTitle').value.trim(); n.body = document.getElementById('editBoardNoteBody').value;
   saveState(); renderBoard(); closeModal('boardNoteModal');
 });
 document.getElementById('btnDeleteBoardNote').addEventListener('click', () => {
-  const id = document.getElementById('editBoardNoteId').value;
   if (!confirm('この付箋を相関図から削除しますか？')) return;
-  state.boardNotes = state.boardNotes.filter(x => x.id !== id);
+  state.boardNotes = state.boardNotes.filter(x => x.id !== document.getElementById('editBoardNoteId').value);
   saveState(); renderBoard(); closeModal('boardNoteModal');
 });
 
-/* Copy from ALL routes to new route */
-document.getElementById('btnCopyRoute').addEventListener('click', () => {
-  document.getElementById('copyTargetRouteName').value = '';
-  openModal('copyRouteModal');
-});
+/* Copy from ALL routes */
+document.getElementById('btnCopyRoute').addEventListener('click', () => { document.getElementById('copyTargetRouteName').value = ''; openModal('copyRouteModal'); });
 document.getElementById('copyRouteForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const target = document.getElementById('copyTargetRouteName').value.trim();
-  if (!target) return;
-  const now = Date.now(); const idMap = {};
+  e.preventDefault(); const target = document.getElementById('copyTargetRouteName').value.trim(); if (!target) return;
+  const now = Date.now(), idMap = {};
   const newGroups = state.groups.map((g, i) => ({ ...g, id: `g${now}_${i}`, route: target }));
   const newChars = state.characters.map((c, i) => { const nid = `c${now}_${i}`; idMap[c.id] = nid; return { ...c, id: nid, route: target }; });
   const newRels = state.relations.filter(r => idMap[r.from] && idMap[r.to]).map((r, i) => ({ ...r, id: `r${now}_${i}`, from: idMap[r.from], to: idMap[r.to], route: target }));
   state.groups.push(...newGroups); state.characters.push(...newChars); state.relations.push(...newRels);
   if (!state.routes.some(r => r.title === target)) state.routes.push({ id: 'rt' + now, title: target, dir: 'down', pos: 4, shape: 'l-down' });
-  saveState(); updateRouteFilterOptions();
-  document.getElementById('routeFilter').value = target;
-  renderAll(); closeModal('copyRouteModal');
+  saveState(); updateRouteFilterOptions(); document.getElementById('routeFilter').value = target; renderAll(); closeModal('copyRouteModal');
 });
 
 /* Filters & Tabs */
@@ -1028,8 +986,7 @@ function getSelectedRoute() { return document.getElementById('routeFilter').valu
 function isHideSpoilers() { return document.getElementById('hideSpoilers').checked; }
 function matchesRoute(r) { const f = getSelectedRoute(); return f === 'ALL' || !r || r.includes(f); }
 function updateRouteFilterOptions() {
-  const sel = document.getElementById('routeFilter'); const prev = sel.value;
-  const set = new Set(['共通序盤']);
+  const sel = document.getElementById('routeFilter'), prev = sel.value, set = new Set(['共通序盤']);
   state.routes.forEach(r => r.title && set.add(r.title));
   state.characters.forEach(c => (c.route || '').split(/[,、]/).forEach(x => x.trim() && set.add(x.trim())));
   state.timelineDays.forEach(d => d.route && set.add(d.route));
@@ -1038,29 +995,23 @@ function updateRouteFilterOptions() {
 }
 document.getElementById('routeFilter').addEventListener('change', renderAll);
 document.getElementById('hideSpoilers').addEventListener('change', renderAll);
-
 document.querySelectorAll('nav.bottom-nav button').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    btn.classList.add('active'); document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
   });
 });
 
-/* Render Correlation Board */
+/* Render Board */
 function renderBoard() {
-  const groupsLayer = document.getElementById('groupsLayer');
-  const charsLayer = document.getElementById('charsLayer');
-  const notesLayer = document.getElementById('notesLayer');
+  const groupsLayer = document.getElementById('groupsLayer'), charsLayer = document.getElementById('charsLayer'), notesLayer = document.getElementById('notesLayer');
   groupsLayer.innerHTML = ''; charsLayer.innerHTML = ''; notesLayer.innerHTML = '';
 
   state.groups.filter(g => matchesRoute(g.route)).forEach(g => {
-    const el = document.createElement('div');
-    el.className = 'group-frame';
-    el.style.left = g.x + 'px'; el.style.top = g.y + 'px';
-    el.style.width = g.w + 'px'; el.style.height = g.h + 'px';
-    el.style.borderColor = g.color; el.style.background = hexToRgba(g.color, 0.06);
+    const el = document.createElement('div'); el.className = 'group-frame';
+    el.style.left = g.x + 'px'; el.style.top = g.y + 'px'; el.style.width = g.w + 'px'; el.style.height = g.h + 'px';
+    el.style.borderColor = g.color; el.style.background = hexToRgba(g.color, 0.2);
     el.innerHTML = `<div class="group-header" style="background:${g.color}"><span>${escapeHtml(g.name)}</span><button class="group-edit-btn" type="button">設定</button></div><div class="group-resize-handle"></div>`;
     el.querySelector('.group-edit-btn').addEventListener('click', (e) => { e.stopPropagation(); openGroupModal(g.id); });
     attachGroupDragWithChildren(el.querySelector('.group-header'), el, g);
@@ -1068,38 +1019,26 @@ function renderBoard() {
     groupsLayer.appendChild(el);
   });
 
-  const hideSp = isHideSpoilers();
-  const visibleChars = state.characters.filter(c => matchesRoute(c.route));
+  const hideSp = isHideSpoilers(), visibleChars = state.characters.filter(c => matchesRoute(c.route));
   visibleChars.forEach(c => {
-    const card = document.createElement('div');
-    const isDead = !!c.deceased;
+    const card = document.createElement('div'), isDead = !!c.deceased;
     card.className = 'char-card' + (c.pinned ? ' pinned' : '') + (isDead ? ' deceased' : '');
-    card.dataset.charId = c.id;
-    card.style.left = c.x + 'px'; card.style.top = c.y + 'px';
+    card.dataset.charId = c.id; card.style.left = c.x + 'px'; card.style.top = c.y + 'px';
     const pinBadge = c.pinned ? `<div class="char-pin-badge">📌</div>` : '';
-    const redX = isDead
-      ? `<svg class="char-dead-x" viewBox="0 0 60 60" aria-hidden="true"><line x1="10" y1="10" x2="50" y2="50" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round"/><line x1="50" y1="10" x2="10" y2="50" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round"/></svg>`
-      : '';
-    const avatarInner = c.photo
-      ? `<img src="${c.photo}" alt="">`
-      : `<span class="char-avatar-initial">${escapeHtml((c.name || '?').slice(0, 1))}</span>`;
-    const avatar = `<div class="char-avatar">${avatarInner}${redX}</div>`;
+    const redX = isDead ? `<svg class="char-dead-x" viewBox="0 0 60 60" aria-hidden="true"><line x1="10" y1="10" x2="50" y2="50" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round"/><line x1="50" y1="10" x2="10" y2="50" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round"/></svg>` : '';
+    const avatarInner = c.photo ? `<img src="${c.photo}" alt="">` : `<span class="char-avatar-initial">${escapeHtml((c.name || '?').slice(0, 1))}</span>`;
     const badge = c.memo && c.memo.trim() ? `<div class="char-memo-dot">${c.spoiler && hideSp ? '⚠ 保護中' : '● メモあり'}</div>` : '';
-    card.innerHTML = `${pinBadge}<div class="char-role-pill" style="background:${c.color || '#3b5ba9'}">${escapeHtml(c.role || '職業')}</div>${avatar}<div class="char-name">${escapeHtml(c.name)}</div>${badge}`;
-    attachCharDragAndTap(card, c);
-    charsLayer.appendChild(card);
+    card.innerHTML = `${pinBadge}<div class="char-role-pill" style="background:${c.color || '#412d15'}">${escapeHtml(c.role || '職業')}</div><div class="char-avatar">${avatarInner}${redX}</div><div class="char-name">${escapeHtml(c.name)}</div>${badge}`;
+    attachCharDragAndTap(card, c); charsLayer.appendChild(card);
   });
 
   state.boardNotes.filter(n => matchesRoute(n.route)).forEach(n => {
     const noteEl = document.createElement('div');
-    const kindCls = n.kind ? ` kind-${n.kind}` : '';
-    noteEl.className = 'board-note-card' + kindCls;
+    noteEl.className = 'board-note-card' + (n.kind ? ` kind-${n.kind}` : '');
     noteEl.style.left = n.x + 'px'; noteEl.style.top = n.y + 'px';
     noteEl.innerHTML = `<div class="board-note-title">📌 ${escapeHtml(n.title)}</div><div class="board-note-body">${escapeHtml(n.body)}</div>`;
-    attachBoardNoteDrag(noteEl, n);
-    notesLayer.appendChild(noteEl);
+    attachBoardNoteDrag(noteEl, n); notesLayer.appendChild(noteEl);
   });
-
   renderRelations(visibleChars.map(c => c.id));
 }
 
@@ -1107,13 +1046,7 @@ function attachBoardNoteDrag(el, n) {
   if (!isEditMode) { el.addEventListener('click', () => openBoardNoteModal(n.id)); return; }
   let sx, sy, ox, oy, moved = false, pid = null;
   el.addEventListener('pointerdown', (e) => { pid = e.pointerId; el.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = n.x; oy = n.y; moved = false; el.classList.add('dragging'); });
-  el.addEventListener('pointermove', (e) => {
-    if (pid !== e.pointerId) return;
-    const dx = (e.clientX - sx) / boardZoom, dy = (e.clientY - sy) / boardZoom;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-    n.x = Math.max(8, Math.min(2200, ox + dx)); n.y = Math.max(8, Math.min(1480, oy + dy));
-    el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
-  });
+  el.addEventListener('pointermove', (e) => { if (pid !== e.pointerId) return; const dx = (e.clientX - sx) / boardZoom, dy = (e.clientY - sy) / boardZoom; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true; n.x = Math.max(8, Math.min(2200, ox + dx)); n.y = Math.max(8, Math.min(1480, oy + dy)); el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; });
   const end = (e) => { if (pid !== e.pointerId) return; el.classList.remove('dragging'); pid = null; if (moved) saveState(); else openBoardNoteModal(n.id); };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
@@ -1122,27 +1055,14 @@ function attachGroupDragWithChildren(handle, el, g) {
   let sx, sy, ox, oy, pid = null, carried = [];
   handle.addEventListener('pointerdown', (e) => {
     if (!isEditMode || e.target.tagName === 'BUTTON') return;
-    pid = e.pointerId; handle.setPointerCapture(pid);
-    sx = e.clientX; sy = e.clientY; ox = g.x; oy = g.y; carried = [];
-    state.characters.forEach(c => {
-      if (c.pinned || !matchesRoute(c.route)) return;
-      const cx = c.x + 62, cy = c.y + 56;
-      if (cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h) {
-        const cardEl = document.querySelector(`.char-card[data-char-id="${c.id}"]`);
-        if (cardEl) carried.push({ char: c, el: cardEl, ox: c.x, oy: c.y });
-      }
-    });
+    pid = e.pointerId; handle.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = g.x; oy = g.y; carried = [];
+    state.characters.forEach(c => { if (c.pinned || !matchesRoute(c.route)) return; const cx = c.x + 62, cy = c.y + 56; if (cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h) { const ce = document.querySelector(`.char-card[data-char-id="${c.id}"]`); if (ce) carried.push({ char: c, el: ce, ox: c.x, oy: c.y }); } });
   });
   handle.addEventListener('pointermove', (e) => {
     if (!isEditMode || pid !== e.pointerId) return;
-    const dx = (e.clientX - sx) / boardZoom, dy = (e.clientY - sy) / boardZoom;
-    const nx = Math.max(0, ox + dx), ny = Math.max(0, oy + dy);
+    const dx = (e.clientX - sx) / boardZoom, dy = (e.clientY - sy) / boardZoom, nx = Math.max(0, ox + dx), ny = Math.max(0, oy + dy);
     g.x = nx; g.y = ny; el.style.left = g.x + 'px'; el.style.top = g.y + 'px';
-    carried.forEach(item => {
-      item.char.x = Math.max(8, Math.min(2260, item.ox + (nx - ox)));
-      item.char.y = Math.max(8, Math.min(1440, item.oy + (ny - oy)));
-      item.el.style.left = item.char.x + 'px'; item.el.style.top = item.char.y + 'px';
-    });
+    carried.forEach(it => { it.char.x = Math.max(8, Math.min(2260, it.ox + (nx - ox))); it.char.y = Math.max(8, Math.min(1440, it.oy + (ny - oy))); it.el.style.left = it.char.x + 'px'; it.el.style.top = it.char.y + 'px'; });
     if (carried.length) renderRelations();
   });
   const end = (e) => { if (pid === e.pointerId) { pid = null; carried = []; saveState(); } };
@@ -1161,44 +1081,30 @@ function attachCharDragAndTap(card, c) {
   if (!isEditMode) { card.addEventListener('click', () => openCharDetail(c.id)); return; }
   let sx, sy, ox, oy, moved = false, pid = null;
   card.addEventListener('pointerdown', (e) => { pid = e.pointerId; card.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = c.x; oy = c.y; moved = false; if (!c.pinned) card.classList.add('dragging'); });
-  card.addEventListener('pointermove', (e) => {
-    if (pid !== e.pointerId || c.pinned) return;
-    const dx = (e.clientX - sx) / boardZoom, dy = (e.clientY - sy) / boardZoom;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-    c.x = Math.max(8, Math.min(2260, ox + dx)); c.y = Math.max(8, Math.min(1440, oy + dy));
-    card.style.left = c.x + 'px'; card.style.top = c.y + 'px'; renderRelations();
-  });
+  card.addEventListener('pointermove', (e) => { if (pid !== e.pointerId || c.pinned) return; const dx = (e.clientX - sx) / boardZoom, dy = (e.clientY - sy) / boardZoom; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true; c.x = Math.max(8, Math.min(2260, ox + dx)); c.y = Math.max(8, Math.min(1440, oy + dy)); card.style.left = c.x + 'px'; card.style.top = c.y + 'px'; renderRelations(); });
   const end = (e) => { if (pid !== e.pointerId) return; card.classList.remove('dragging'); pid = null; if (moved && !c.pinned) saveState(); else openCharDetail(c.id); };
   card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
 }
 
 function renderRelations(visibleIds) {
-  const svg = document.getElementById('relationsSvg'); svg.innerHTML = '';
-  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('relationsSvg'); svg.innerHTML = ''; const ns = 'http://www.w3.org/2000/svg';
   const idSet = new Set(visibleIds || state.characters.filter(c => matchesRoute(c.route)).map(c => c.id));
   state.relations.forEach(r => {
     if (!idSet.has(r.from) || !idSet.has(r.to) || !matchesRoute(r.route)) return;
-    const a = state.characters.find(c => c.id === r.from), b = state.characters.find(c => c.id === r.to);
-    if (!a || !b) return;
-    const x1 = a.x + 62, y1 = a.y + 56, x2 = b.x + 62, y2 = b.y + 56;
-    const shape = r.shape || 'straight';
+    const a = state.characters.find(c => c.id === r.from), b = state.characters.find(c => c.id === r.to); if (!a || !b) return;
+    const x1 = a.x + 62, y1 = a.y + 56, x2 = b.x + 62, y2 = b.y + 56, shape = r.shape || 'straight', color = r.color || '#e1dcc9';
     let lx = (x1 + x2) / 2, ly = (y1 + y2) / 2;
     if (shape === 'arch-up' || shape === 'arch-down') {
       const midY = shape === 'arch-up' ? Math.min(y1, y2) - 88 : Math.max(y1, y2) + 88;
-      const path = document.createElementNS(ns, 'path');
-      path.setAttribute('d', `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`);
-      path.setAttribute('fill', 'none'); path.setAttribute('stroke', r.color || '#2563eb'); path.setAttribute('stroke-width', '2.5'); path.setAttribute('stroke-linejoin', 'round');
-      svg.appendChild(path); ly = midY;
+      const path = document.createElementNS(ns, 'path'); path.setAttribute('d', `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`);
+      path.setAttribute('fill', 'none'); path.setAttribute('stroke', color); path.setAttribute('stroke-width', '2.5'); path.setAttribute('stroke-linejoin', 'round'); svg.appendChild(path); ly = midY;
     } else {
-      const line = document.createElementNS(ns, 'line');
-      line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2); line.setAttribute('y2', y2);
-      line.setAttribute('stroke', r.color || '#2563eb'); line.setAttribute('stroke-width', '2.5'); svg.appendChild(line);
+      const line = document.createElementNS(ns, 'line'); line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+      line.setAttribute('stroke', color); line.setAttribute('stroke-width', '2.5'); svg.appendChild(line);
     }
-    const w = Math.max(44, (r.label || '').length * 12 + 16);
-    const rect = document.createElementNS(ns, 'rect');
+    const w = Math.max(44, (r.label || '').length * 12 + 16), rect = document.createElementNS(ns, 'rect');
     rect.setAttribute('x', lx - w / 2); rect.setAttribute('y', ly - 11); rect.setAttribute('width', w); rect.setAttribute('height', 22); rect.setAttribute('class', 'rel-label-bg'); svg.appendChild(rect);
-    const text = document.createElementNS(ns, 'text');
-    text.setAttribute('x', lx); text.setAttribute('y', ly); text.setAttribute('fill', r.color || '#2563eb'); text.setAttribute('class', 'rel-label-text'); text.textContent = r.label;
+    const text = document.createElementNS(ns, 'text'); text.setAttribute('x', lx); text.setAttribute('y', ly); text.setAttribute('fill', color); text.setAttribute('class', 'rel-label-text'); text.textContent = r.label;
     text.addEventListener('click', (e) => { e.stopPropagation(); if (isEditMode && confirm(`関係線「${r.label}」を削除しますか？`)) { state.relations = state.relations.filter(x => x.id !== r.id); saveState(); renderRelations(); } });
     svg.appendChild(text);
   });
@@ -1208,238 +1114,115 @@ function renderRelations(visibleIds) {
 function renderTimeline() {
   const canvas = document.getElementById('timelineCanvas');
   canvas.innerHTML = `<svg class="tl-branches-svg" id="tlBranchesSvg"></svg><div class="tl-main-arrow">共通タイムライン（メインルート）</div>`;
-  const svg = document.getElementById('tlBranchesSvg');
-  const ns = 'http://www.w3.org/2000/svg';
-
-  const branches = state.routes.filter(r => r.dir === 'up' || r.dir === 'down');
-  branches.forEach((b, idx) => {
-    const startX = 140 + (Math.min(10, Math.max(1, b.pos || 3)) - 1) * 145;
-    const isUp = b.dir === 'up';
-    const targetY = isUp ? (230 - (idx % 2) * 105) : (640 + (idx % 2) * 105);
-    const startY = isUp ? 440 : 488;
+  const svg = document.getElementById('tlBranchesSvg'), ns = 'http://www.w3.org/2000/svg';
+  state.routes.filter(r => r.dir === 'up' || r.dir === 'down').forEach((b, idx) => {
+    const startX = 140 + (Math.min(10, Math.max(1, b.pos || 3)) - 1) * 145, isUp = b.dir === 'up';
+    const targetY = isUp ? (230 - (idx % 2) * 105) : (640 + (idx % 2) * 105), startY = isUp ? 440 : 488;
     const shape = b.shape || (isUp ? 'l-up' : 'l-down');
-
     const path = document.createElementNS(ns, 'path');
-    const dStr = (shape === 'l-down' || shape === 'l-up')
-      ? `M ${startX} ${startY} L ${startX} ${targetY} L ${startX + 180} ${targetY}`
-      : `M ${startX} ${startY} L ${startX} ${targetY}`;
-    path.setAttribute('d', dStr); path.setAttribute('fill', 'none'); path.setAttribute('stroke', '#7c3aed'); path.setAttribute('stroke-width', '4'); path.setAttribute('stroke-linejoin', 'round');
-    svg.appendChild(path);
-
-    const pill = document.createElement('div');
-    pill.className = 'tl-branch-pill';
-    pill.style.left = (startX + (shape === 'straight' ? -30 : 20)) + 'px';
-    pill.style.top = (targetY - 14) + 'px';
-    pill.textContent = b.title;
-    pill.addEventListener('click', (e) => { e.stopPropagation(); if (isTlEditMode) openEditBranchModal(b.id); });
-    canvas.appendChild(pill);
+    path.setAttribute('d', (shape === 'l-down' || shape === 'l-up') ? `M ${startX} ${startY} L ${startX} ${targetY} L ${startX + 180} ${targetY}` : `M ${startX} ${startY} L ${startX} ${targetY}`);
+    path.setAttribute('fill', 'none'); path.setAttribute('stroke', '#e1dcc9'); path.setAttribute('stroke-width', '3.5'); path.setAttribute('stroke-linejoin', 'round'); svg.appendChild(path);
+    const pill = document.createElement('div'); pill.className = 'tl-branch-pill';
+    pill.style.left = (startX + (shape === 'straight' ? -30 : 20)) + 'px'; pill.style.top = (targetY - 14) + 'px'; pill.textContent = b.title;
+    pill.addEventListener('click', (e) => { e.stopPropagation(); if (isTlEditMode) openEditBranchModal(b.id); }); canvas.appendChild(pill);
   });
-
   state.timelineDays.forEach(d => {
     if (!matchesRoute(d.route)) return;
-    const node = document.createElement('div');
-    node.className = 'tl-day-node' + (d.dir !== 'main' ? ' branch-node' : '');
-    node.style.left = (d.x || 100) + 'px';
-    node.style.top = (d.y || 520) + 'px';
-    node.style.width = (d.w || 124) + 'px';
-    node.style.height = (d.h || 72) + 'px';
+    const node = document.createElement('div'); node.className = 'tl-day-node' + (d.dir !== 'main' ? ' branch-node' : '');
+    node.style.left = (d.x || 100) + 'px'; node.style.top = (d.y || 520) + 'px'; node.style.width = (d.w || 124) + 'px'; node.style.height = (d.h || 72) + 'px';
     node.innerHTML = `<div class="tl-day-head">${escapeHtml(d.dayLabel)}</div><div class="tl-day-sub">${escapeHtml(d.eventTitle || '事件メモ')}</div><div class="tl-resize-handle"></div>`;
-    attachDayDragAndTap(node, d);
-    attachDayResize(node.querySelector('.tl-resize-handle'), node, d);
-    canvas.appendChild(node);
+    attachDayDragAndTap(node, d); attachDayResize(node.querySelector('.tl-resize-handle'), node, d); canvas.appendChild(node);
   });
 }
 
 function attachDayDragAndTap(el, d) {
   let sx, sy, ox, oy, moved = false, pid = null;
-  el.addEventListener('pointerdown', (e) => {
-    if (e.target.classList.contains('tl-resize-handle')) return;
-    if (!isTlEditMode) return;
-    pid = e.pointerId; el.setPointerCapture(pid);
-    sx = e.clientX; sy = e.clientY; ox = d.x || 100; oy = d.y || 520; moved = false;
-    el.classList.add('dragging');
-  });
-  el.addEventListener('pointermove', (e) => {
-    if (!isTlEditMode || pid !== e.pointerId) return;
-    const dx = (e.clientX - sx) / tlZoom, dy = (e.clientY - sy) / tlZoom;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-    d.x = Math.max(8, Math.min(1860, ox + dx));
-    d.y = Math.max(8, Math.min(860, oy + dy));
-    el.style.left = d.x + 'px'; el.style.top = d.y + 'px';
-  });
-  const end = (e) => {
-    if (pid === e.pointerId) { el.classList.remove('dragging'); pid = null; if (moved) saveState(); else openDayPopup(d.id); }
-  };
-  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-  el.addEventListener('click', () => { if (!isTlEditMode) openDayPopup(d.id); });
+  el.addEventListener('pointerdown', (e) => { if (e.target.classList.contains('tl-resize-handle') || !isTlEditMode) return; pid = e.pointerId; el.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = d.x || 100; oy = d.y || 520; moved = false; el.classList.add('dragging'); });
+  el.addEventListener('pointermove', (e) => { if (!isTlEditMode || pid !== e.pointerId) return; const dx = (e.clientX - sx) / tlZoom, dy = (e.clientY - sy) / tlZoom; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true; d.x = Math.max(8, Math.min(1860, ox + dx)); d.y = Math.max(8, Math.min(860, oy + dy)); el.style.left = d.x + 'px'; el.style.top = d.y + 'px'; });
+  const end = (e) => { if (pid === e.pointerId) { el.classList.remove('dragging'); pid = null; if (moved) saveState(); else openDayPopup(d.id); } };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('click', () => { if (!isTlEditMode) openDayPopup(d.id); });
 }
 
 function attachDayResize(handle, el, d) {
   let sx, sy, ow, oh, pid = null;
-  handle.addEventListener('pointerdown', (e) => {
-    if (!isTlEditMode) return; e.stopPropagation();
-    pid = e.pointerId; handle.setPointerCapture(pid);
-    sx = e.clientX; sy = e.clientY; ow = d.w || 124; oh = d.h || 72;
-  });
-  handle.addEventListener('pointermove', (e) => {
-    if (!isTlEditMode || pid !== e.pointerId) return;
-    d.w = Math.max(88, Math.min(420, ow + (e.clientX - sx) / tlZoom));
-    d.h = Math.max(54, Math.min(280, oh + (e.clientY - sy) / tlZoom));
-    el.style.width = d.w + 'px'; el.style.height = d.h + 'px';
-  });
+  handle.addEventListener('pointerdown', (e) => { if (!isTlEditMode) return; e.stopPropagation(); pid = e.pointerId; handle.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ow = d.w || 124; oh = d.h || 72; });
+  handle.addEventListener('pointermove', (e) => { if (!isTlEditMode || pid !== e.pointerId) return; d.w = Math.max(88, Math.min(420, ow + (e.clientX - sx) / tlZoom)); d.h = Math.max(54, Math.min(280, oh + (e.clientY - sy) / tlZoom)); el.style.width = d.w + 'px'; el.style.height = d.h + 'px'; });
   const end = (e) => { if (pid === e.pointerId) { pid = null; saveState(); } };
   handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
 }
 
-/* Day Popup with INDIVIDUAL Attach Buttons for What / Clues / Memo */
+/* Day Popup */
 function openDayPopup(dayId) {
-  const d = state.timelineDays.find(x => x.id === dayId); if (!d) return;
-  activeDayId = dayId;
+  const d = state.timelineDays.find(x => x.id === dayId); if (!d) return; activeDayId = dayId;
   document.getElementById('dayPopupHeader').textContent = `${d.dayLabel}（${d.route}）`;
   const blurCls = d.spoiler && isHideSpoilers() ? 'spoiler-blur' : '';
   document.getElementById('dayPopupBody').innerHTML = `
     <div class="form-group"><label>日目ラベル</label><input type="text" id="dpDayLabel" value="${escapeHtml(d.dayLabel || '')}"></div>
     <div class="form-group"><label>〜事件タイトル</label><input type="text" id="dpTitle" value="${escapeHtml(d.eventTitle || '')}"></div>
     <div class="incident-section ${blurCls}">
-      <div class="incident-section-head">
-        <h4>何が起きたか（誰が死んだか 等）</h4>
-        <button type="button" class="tonal xs" id="btnAttachWhat">📌 相関図へ貼付</button>
-      </div>
+      <div class="incident-section-head"><h4>何が起きたか（誰が死んだか 等）</h4><button type="button" class="tonal xs" id="btnAttachWhat">📌 相関図へ貼付</button></div>
       <textarea id="dpWhat" style="width:100%; border:none; background:transparent; min-height:60px;">${escapeHtml(d.whatHappened || '')}</textarea>
     </div>
     <div class="incident-section ${blurCls}">
-      <div class="incident-section-head">
-        <h4>どんな手がかりがあったか</h4>
-        <button type="button" class="tonal xs" id="btnAttachClues">📌 相関図へ貼付</button>
-      </div>
+      <div class="incident-section-head"><h4>どんな手がかりがあったか</h4><button type="button" class="tonal xs" id="btnAttachClues">📌 相関図へ貼付</button></div>
       <textarea id="dpClues" style="width:100%; border:none; background:transparent; min-height:60px;">${escapeHtml(d.clues || '')}</textarea>
     </div>
     <div class="incident-section">
-      <div class="incident-section-head">
-        <h4>ちょっとしたメモ</h4>
-        <button type="button" class="tonal xs" id="btnAttachMemo">📌 相関図へ貼付</button>
-      </div>
+      <div class="incident-section-head"><h4>ちょっとしたメモ</h4><button type="button" class="tonal xs" id="btnAttachMemo">📌 相関図へ貼付</button></div>
       <textarea id="dpMemo" style="width:100%; border:none; background:transparent; min-height:60px;">${escapeHtml(d.memo || '')}</textarea>
     </div>
     <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--accent-red); font-weight:700;"><input type="checkbox" id="dpSpoiler" ${d.spoiler ? 'checked' : ''}> ネタバレぼかし対象</label>
   `;
-
-  document.getElementById('btnAttachWhat').addEventListener('click', () => {
-    const val = document.getElementById('dpWhat').value;
-    d.whatHappened = val; saveState();
-    addDayPartAsBoardNote(d, 'what', val);
-  });
-  document.getElementById('btnAttachClues').addEventListener('click', () => {
-    const val = document.getElementById('dpClues').value;
-    d.clues = val; saveState();
-    addDayPartAsBoardNote(d, 'clues', val);
-  });
-  document.getElementById('btnAttachMemo').addEventListener('click', () => {
-    const val = document.getElementById('dpMemo').value;
-    d.memo = val; saveState();
-    addDayPartAsBoardNote(d, 'memo', val);
-  });
-
+  document.getElementById('btnAttachWhat').addEventListener('click', () => { const v = document.getElementById('dpWhat').value; d.whatHappened = v; saveState(); addDayPartAsBoardNote(d, 'what', v); });
+  document.getElementById('btnAttachClues').addEventListener('click', () => { const v = document.getElementById('dpClues').value; d.clues = v; saveState(); addDayPartAsBoardNote(d, 'clues', v); });
+  document.getElementById('btnAttachMemo').addEventListener('click', () => { const v = document.getElementById('dpMemo').value; d.memo = v; saveState(); addDayPartAsBoardNote(d, 'memo', v); });
   openModal('dayPopupModal');
 }
 document.getElementById('btnSaveDay').addEventListener('click', () => {
   const d = state.timelineDays.find(x => x.id === activeDayId); if (!d) return;
-  d.dayLabel = document.getElementById('dpDayLabel').value.trim() || d.dayLabel;
-  d.eventTitle = document.getElementById('dpTitle').value.trim();
-  d.whatHappened = document.getElementById('dpWhat').value;
-  d.clues = document.getElementById('dpClues').value;
-  d.memo = document.getElementById('dpMemo').value;
-  d.spoiler = document.getElementById('dpSpoiler').checked;
-  saveState(); renderTimeline(); closeModal('dayPopupModal');
+  d.dayLabel = document.getElementById('dpDayLabel').value.trim() || d.dayLabel; d.eventTitle = document.getElementById('dpTitle').value.trim();
+  d.whatHappened = document.getElementById('dpWhat').value; d.clues = document.getElementById('dpClues').value; d.memo = document.getElementById('dpMemo').value;
+  d.spoiler = document.getElementById('dpSpoiler').checked; saveState(); renderTimeline(); closeModal('dayPopupModal');
 });
-document.getElementById('btnDeleteDay').addEventListener('click', () => {
-  if (!confirm('この日を削除しますか？')) return;
-  state.timelineDays = state.timelineDays.filter(x => x.id !== activeDayId);
-  saveState(); renderTimeline(); closeModal('dayPopupModal');
-});
+document.getElementById('btnDeleteDay').addEventListener('click', () => { if (!confirm('この日を削除しますか？')) return; state.timelineDays = state.timelineDays.filter(x => x.id !== activeDayId); saveState(); renderTimeline(); closeModal('dayPopupModal'); });
 
 /* Branch Add / Edit / Delete */
 document.getElementById('btnAddBranch').addEventListener('click', () => {
-  document.getElementById('branchMode').value = 'branch';
-  document.getElementById('editBranchId').value = '';
-  document.getElementById('branchModalTitle').textContent = 'ルート分岐を追加';
-  document.getElementById('branchLabel1').textContent = 'ルート名';
-  document.getElementById('branchName').value = '';
-  document.getElementById('branchDirGroup').style.display = 'block';
-  document.getElementById('branchShapeGroup').style.display = 'block';
-  document.getElementById('branchParentGroup').style.display = 'none';
-  document.getElementById('branchEventGroup').style.display = 'none';
-  document.getElementById('btnDeleteBranch').style.display = 'none';
+  document.getElementById('branchMode').value = 'branch'; document.getElementById('editBranchId').value = '';
+  document.getElementById('branchModalTitle').textContent = 'ルート分岐を追加'; document.getElementById('branchLabel1').textContent = 'ルート名'; document.getElementById('branchName').value = '';
+  document.getElementById('branchDirGroup').style.display = 'block'; document.getElementById('branchShapeGroup').style.display = 'block';
+  document.getElementById('branchParentGroup').style.display = 'none'; document.getElementById('branchEventGroup').style.display = 'none'; document.getElementById('btnDeleteBranch').style.display = 'none';
   openModal('branchModal');
 });
 function openEditBranchModal(id) {
   const b = state.routes.find(x => x.id === id); if (!b) return;
-  document.getElementById('branchMode').value = 'edit-branch';
-  document.getElementById('editBranchId').value = b.id;
-  document.getElementById('branchModalTitle').textContent = 'ルート分岐を編集・削除';
-  document.getElementById('branchLabel1').textContent = 'ルート名';
-  document.getElementById('branchName').value = b.title;
-  document.getElementById('branchDir').value = b.dir;
-  document.getElementById('branchShape').value = b.shape || 'l-down';
-  document.getElementById('branchPos').value = b.pos || 4;
-  document.getElementById('branchDirGroup').style.display = 'block';
-  document.getElementById('branchShapeGroup').style.display = 'block';
-  document.getElementById('branchParentGroup').style.display = 'none';
-  document.getElementById('branchEventGroup').style.display = 'none';
-  document.getElementById('btnDeleteBranch').style.display = 'inline-flex';
+  document.getElementById('branchMode').value = 'edit-branch'; document.getElementById('editBranchId').value = b.id;
+  document.getElementById('branchModalTitle').textContent = 'ルート分岐を編集・削除'; document.getElementById('branchLabel1').textContent = 'ルート名';
+  document.getElementById('branchName').value = b.title; document.getElementById('branchDir').value = b.dir; document.getElementById('branchShape').value = b.shape || 'l-down'; document.getElementById('branchPos').value = b.pos || 4;
+  document.getElementById('branchDirGroup').style.display = 'block'; document.getElementById('branchShapeGroup').style.display = 'block';
+  document.getElementById('branchParentGroup').style.display = 'none'; document.getElementById('branchEventGroup').style.display = 'none'; document.getElementById('btnDeleteBranch').style.display = 'inline-flex';
   openModal('branchModal');
 }
-document.getElementById('btnDeleteBranch').addEventListener('click', () => {
-  const id = document.getElementById('editBranchId').value;
-  if (!confirm('このルート分岐を削除しますか？')) return;
-  state.routes = state.routes.filter(r => r.id !== id);
-  saveState(); renderAll(); closeModal('branchModal');
-});
+document.getElementById('btnDeleteBranch').addEventListener('click', () => { if (!confirm('このルート分岐を削除しますか？')) return; state.routes = state.routes.filter(r => r.id !== document.getElementById('editBranchId').value); saveState(); renderAll(); closeModal('branchModal'); });
 document.getElementById('btnAddDay').addEventListener('click', () => {
-  document.getElementById('branchMode').value = 'day';
-  document.getElementById('editBranchId').value = '';
-  document.getElementById('branchModalTitle').textContent = 'n日目（事件）を追加';
-  document.getElementById('branchLabel1').textContent = '日目ラベル（例：2日目）';
-  document.getElementById('branchName').value = '';
-  document.getElementById('branchDirGroup').style.display = 'block';
-  document.getElementById('branchShapeGroup').style.display = 'none';
-  document.getElementById('branchParentGroup').style.display = 'block';
-  document.getElementById('branchEventGroup').style.display = 'block';
-  document.getElementById('btnDeleteBranch').style.display = 'none';
+  document.getElementById('branchMode').value = 'day'; document.getElementById('editBranchId').value = '';
+  document.getElementById('branchModalTitle').textContent = 'n日目（事件）を追加'; document.getElementById('branchLabel1').textContent = '日目ラベル（例：2日目）'; document.getElementById('branchName').value = '';
+  document.getElementById('branchDirGroup').style.display = 'block'; document.getElementById('branchShapeGroup').style.display = 'none';
+  document.getElementById('branchParentGroup').style.display = 'block'; document.getElementById('branchEventGroup').style.display = 'block'; document.getElementById('btnDeleteBranch').style.display = 'none';
   document.getElementById('branchParent').innerHTML = state.routes.map(r => `<option value="${escapeHtml(r.title)}">${escapeHtml(r.title)}</option>`).join('');
   openModal('branchModal');
 });
 document.getElementById('branchForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const mode = document.getElementById('branchMode').value;
-  const name = document.getElementById('branchName').value.trim();
-  const dir = document.getElementById('branchDir').value;
-  const shape = document.getElementById('branchShape').value;
-  const pos = parseInt(document.getElementById('branchPos').value, 10) || 4;
-  if (mode === 'branch') {
-    state.routes.push({ id: 'rt' + Date.now(), title: name, dir, pos, shape });
-  } else if (mode === 'edit-branch') {
-    const b = state.routes.find(x => x.id === document.getElementById('editBranchId').value);
-    if (b) { b.title = name; b.dir = dir; b.pos = pos; b.shape = shape; }
-  } else {
-    state.timelineDays.push({
-      id: 'd' + Date.now(), route: document.getElementById('branchParent').value,
-      dayLabel: name, x: 100 + (pos - 1) * 145, y: dir === 'up' ? 180 : dir === 'down' ? 640 : 520,
-      w: 124, h: 72, dir: dir === 'up' || dir === 'down' ? dir : 'main',
-      eventTitle: document.getElementById('branchEventTitle').value.trim() || '事件メモ',
-      whatHappened: '', clues: '', memo: '', spoiler: false
-    });
-  }
+  e.preventDefault(); const mode = document.getElementById('branchMode').value, name = document.getElementById('branchName').value.trim(), dir = document.getElementById('branchDir').value, shape = document.getElementById('branchShape').value, pos = parseInt(document.getElementById('branchPos').value, 10) || 4;
+  if (mode === 'branch') state.routes.push({ id: 'rt' + Date.now(), title: name, dir, pos, shape });
+  else if (mode === 'edit-branch') { const b = state.routes.find(x => x.id === document.getElementById('editBranchId').value); if (b) { b.title = name; b.dir = dir; b.pos = pos; b.shape = shape; } }
+  else state.timelineDays.push({ id: 'd' + Date.now(), route: document.getElementById('branchParent').value, dayLabel: name, x: 100 + (pos - 1) * 145, y: dir === 'up' ? 180 : dir === 'down' ? 640 : 520, w: 124, h: 72, dir: dir === 'up' || dir === 'down' ? dir : 'main', eventTitle: document.getElementById('branchEventTitle').value.trim() || '事件メモ', whatHappened: '', clues: '', memo: '', spoiler: false });
   saveState(); renderAll(); closeModal('branchModal');
 });
 
-/* Gemini AI & Helpers */
+/* AI, Cropper, CRUD, Export/Import */
 function getApiKey() { return (localStorage.getItem(API_KEY_STORAGE) || '').trim(); }
-function refreshAiUi() {
-  const hasKey = !!getApiKey();
-  document.getElementById('aiStatusBadge').style.display = hasKey ? 'inline-block' : 'none';
-  document.getElementById('btnRunGemini').style.display = hasKey ? 'inline-flex' : 'none';
-}
+function refreshAiUi() { const hasKey = !!getApiKey(); document.getElementById('aiStatusBadge').style.display = hasKey ? 'inline-block' : 'none'; document.getElementById('btnRunGemini').style.display = hasKey ? 'inline-flex' : 'none'; }
 document.getElementById('btnAiSettings').addEventListener('click', () => { document.getElementById('geminiApiKeyInput').value = getApiKey(); openModal('aiSettingsModal'); });
 document.getElementById('btnSaveApiKey').addEventListener('click', () => { localStorage.setItem(API_KEY_STORAGE, document.getElementById('geminiApiKeyInput').value.trim()); refreshAiUi(); closeModal('aiSettingsModal'); });
 document.getElementById('btnClearApiKey').addEventListener('click', () => { localStorage.removeItem(API_KEY_STORAGE); document.getElementById('geminiApiKeyInput').value = ''; refreshAiUi(); closeModal('aiSettingsModal'); });
@@ -1450,14 +1233,10 @@ function openCropper(file, callback) {
   reader.readAsDataURL(file);
 }
 function drawCropPreview() {
-  if (!cropSourceImg) return;
-  const canvas = document.getElementById('cropCanvas'), ctx = canvas.getContext('2d');
+  if (!cropSourceImg) return; const canvas = document.getElementById('cropCanvas'), ctx = canvas.getContext('2d');
   const zoom = parseFloat(document.getElementById('cropZoom').value), px = parseFloat(document.getElementById('cropX').value) / 100, py = parseFloat(document.getElementById('cropY').value) / 100;
-  document.getElementById('cropZoomVal').textContent = zoom.toFixed(1) + 'x';
-  document.getElementById('cropXVal').textContent = Math.round(px * 100) + '%';
-  document.getElementById('cropYVal').textContent = Math.round(py * 100) + '%';
-  const side = Math.min(cropSourceImg.width, cropSourceImg.height) / zoom;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  document.getElementById('cropZoomVal').textContent = zoom.toFixed(1) + 'x'; document.getElementById('cropXVal').textContent = Math.round(px * 100) + '%'; document.getElementById('cropYVal').textContent = Math.round(py * 100) + '%';
+  const side = Math.min(cropSourceImg.width, cropSourceImg.height) / zoom; ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(cropSourceImg, Math.max(0, cropSourceImg.width - side) * px, Math.max(0, cropSourceImg.height - side) * py, side, side, 0, 0, canvas.width, canvas.height);
 }
 ['cropZoom', 'cropX', 'cropY'].forEach(id => document.getElementById(id).addEventListener('input', drawCropPreview));
@@ -1466,30 +1245,19 @@ document.getElementById('btnApplyCrop').addEventListener('click', () => { const 
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-document.getElementById('fabAdd').addEventListener('click', () => {
-  pendingFiles = []; pendingCroppedUrls = []; pendingBase64Images = [];
-  document.getElementById('addForm').reset(); document.getElementById('multiPreviewGrid').innerHTML = '';
-  document.getElementById('btnRunOcr').disabled = true; document.getElementById('btnRunGemini').disabled = true;
-  document.getElementById('ocrStatus').textContent = ''; refreshAiUi(); openModal('addModal');
-});
+document.getElementById('fabAdd').addEventListener('click', () => { pendingFiles = []; pendingCroppedUrls = []; pendingBase64Images = []; document.getElementById('addForm').reset(); document.getElementById('multiPreviewGrid').innerHTML = ''; document.getElementById('btnRunOcr').disabled = true; document.getElementById('btnRunGemini').disabled = true; document.getElementById('ocrStatus').textContent = ''; refreshAiUi(); openModal('addModal'); });
 document.getElementById('btnAddChar').addEventListener('click', () => { document.getElementById('fabAdd').click(); document.getElementById('addCategory').value = 'char'; });
 document.getElementById('btnAddGroup').addEventListener('click', () => openGroupModal(null));
 
 function openGroupModal(id) {
   const g = id ? state.groups.find(x => x.id === id) : null;
-  document.getElementById('editGroupId').value = g ? g.id : '';
-  document.getElementById('groupModalTitle').textContent = g ? 'グループ枠を編集' : 'グループ枠を追加';
-  document.getElementById('editGroupName').value = g ? g.name : '';
-  document.getElementById('editGroupColor').value = g ? g.color : '#3b5ba9';
-  document.getElementById('editGroupW').value = g ? g.w : 420;
-  document.getElementById('editGroupH').value = g ? g.h : 260;
-  document.getElementById('btnDeleteGroup').style.display = g ? 'inline-flex' : 'none';
-  openModal('groupModal');
+  document.getElementById('editGroupId').value = g ? g.id : ''; document.getElementById('groupModalTitle').textContent = g ? 'グループ枠を編集' : 'グループ枠を追加';
+  document.getElementById('editGroupName').value = g ? g.name : ''; document.getElementById('editGroupColor').value = g ? g.color : '#412d15';
+  document.getElementById('editGroupW').value = g ? g.w : 420; document.getElementById('editGroupH').value = g ? g.h : 260;
+  document.getElementById('btnDeleteGroup').style.display = g ? 'inline-flex' : 'none'; openModal('groupModal');
 }
 document.getElementById('groupForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const id = document.getElementById('editGroupId').value;
-  const route = getSelectedRoute() === 'ALL' ? '' : getSelectedRoute();
+  e.preventDefault(); const id = document.getElementById('editGroupId').value, route = getSelectedRoute() === 'ALL' ? '' : getSelectedRoute();
   const obj = { name: document.getElementById('editGroupName').value.trim(), color: document.getElementById('editGroupColor').value, w: parseInt(document.getElementById('editGroupW').value, 10) || 420, h: parseInt(document.getElementById('editGroupH').value, 10) || 260 };
   if (id) Object.assign(state.groups.find(x => x.id === id), obj); else state.groups.push({ id: 'g' + Date.now(), x: 180, y: 180, route, ...obj });
   saveState(); renderBoard(); closeModal('groupModal');
@@ -1500,40 +1268,33 @@ document.getElementById('addPhotoInput').addEventListener('change', async (e) =>
   pendingFiles = Array.from(e.target.files || []); pendingCroppedUrls = []; pendingBase64Images = [];
   const grid = document.getElementById('multiPreviewGrid'); grid.innerHTML = '';
   const has = pendingFiles.length > 0; document.getElementById('btnRunOcr').disabled = !has; document.getElementById('btnRunGemini').disabled = !has;
-  for (const file of pendingFiles) {
-    const cropped = await autoCropPortraitDataUrl(file, 360); pendingCroppedUrls.push(cropped);
-    pendingBase64Images.push(await fileToResizedBase64(file, 960));
-    const img = document.createElement('img'); img.src = cropped; grid.appendChild(img);
-  }
+  for (const file of pendingFiles) { const cropped = await autoCropPortraitDataUrl(file, 360); pendingCroppedUrls.push(cropped); pendingBase64Images.push(await fileToResizedBase64(file, 960)); const img = document.createElement('img'); img.src = cropped; grid.appendChild(img); }
 });
 
 document.getElementById('btnRunGemini').addEventListener('click', async () => {
   const apiKey = getApiKey(); if (!apiKey || !pendingBase64Images.length) return;
-  const status = document.getElementById('ocrStatus'), btn = document.getElementById('btnRunGemini');
-  btn.disabled = true; status.textContent = 'Gemini AIで解析中...';
+  const status = document.getElementById('ocrStatus'), btn = document.getElementById('btnRunGemini'); btn.disabled = true; status.textContent = 'Gemini AIで解析中...';
   pendingAiRoute = document.getElementById('addSub2').value.trim() || '共通序盤';
   try {
     const parts = [{ text: '添付された推理ゲームのスクショから情報を読み取り、JSONのみ返してください。\n{"characters":[{"name":"人物名","role":"職業","memo":"アリバイや証言"}],"timeline":[{"dayLabel":"1日目","eventTitle":"事件名","whatHappened":"何が起きたか","clues":"手がかり","memo":"メモ"}]}' }];
     pendingBase64Images.forEach(u => parts.push({ inline_data: { mime_type: 'image/jpeg', data: u.split(',')[1] } }));
     const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts }] }) });
     if (!resp.ok) throw new Error();
-    const data = await resp.json();
-    const parsed = JSON.parse((data.candidates?.[0]?.content?.parts?.[0]?.text || '{}').replace(/```json|```/g, '').trim());
-    status.textContent = '解析完了。'; openAiPreviewModal(parsed);
+    const data = await resp.json(); openAiPreviewModal(JSON.parse((data.candidates?.[0]?.content?.parts?.[0]?.text || '{}').replace(/```json|```/g, '').trim())); status.textContent = '解析完了。';
   } catch { status.textContent = 'AI解析に失敗しました。'; } finally { btn.disabled = false; }
 });
 
 function openAiPreviewModal(parsed) {
   const c = parsed.characters || [], t = parsed.timeline || [];
-  let html = `<div class="preview-section-title">👥 人物（${c.length}件）</div>` + c.map((x, i) => `<div class="preview-item" data-type="char"><div class="preview-item-head"><input type="checkbox" class="pv-check" checked> 登録</div><input type="text" class="pv-name" value="${escapeHtml(x.name||'')}"><input type="text" class="pv-role" value="${escapeHtml(x.role||'')}"><textarea class="pv-memo">${escapeHtml(x.memo||'')}</textarea></div>`).join('');
-  html += `<div class="preview-section-title">🕒 時系列の事件（${t.length}件）</div>` + t.map((x, i) => `<div class="preview-item" data-type="timeline"><div class="preview-item-head"><input type="checkbox" class="pv-check" checked> 登録</div><input type="text" class="pv-day" value="${escapeHtml(x.dayLabel||'')}"><input type="text" class="pv-event" value="${escapeHtml(x.eventTitle||'')}"><textarea class="pv-what">${escapeHtml(x.whatHappened||'')}</textarea><textarea class="pv-clues">${escapeHtml(x.clues||'')}</textarea><textarea class="pv-tmemo">${escapeHtml(x.memo||'')}</textarea></div>`).join('');
+  let html = `<div class="preview-section-title">👥 人物（${c.length}件）</div>` + c.map((x) => `<div class="preview-item" data-type="char"><div class="preview-item-head"><input type="checkbox" class="pv-check" checked> 登録</div><input type="text" class="pv-name" value="${escapeHtml(x.name||'')}"><input type="text" class="pv-role" value="${escapeHtml(x.role||'')}"><textarea class="pv-memo">${escapeHtml(x.memo||'')}</textarea></div>`).join('');
+  html += `<div class="preview-section-title">🕒 時系列の事件（${t.length}件）</div>` + t.map((x) => `<div class="preview-item" data-type="timeline"><div class="preview-item-head"><input type="checkbox" class="pv-check" checked> 登録</div><input type="text" class="pv-day" value="${escapeHtml(x.dayLabel||'')}"><input type="text" class="pv-event" value="${escapeHtml(x.eventTitle||'')}"><textarea class="pv-what">${escapeHtml(x.whatHappened||'')}</textarea><textarea class="pv-clues">${escapeHtml(x.clues||'')}</textarea><textarea class="pv-tmemo">${escapeHtml(x.memo||'')}</textarea></div>`).join('');
   document.getElementById('aiPreviewContainer').innerHTML = html; openModal('aiPreviewModal');
 }
 document.getElementById('btnCommitAiPreview').addEventListener('click', () => {
   const box = document.getElementById('aiPreviewContainer');
   box.querySelectorAll('.preview-item[data-type="char"]').forEach((el, idx) => {
     if (!el.querySelector('.pv-check').checked) return;
-    state.characters.push({ id: 'c' + Date.now() + idx, name: el.querySelector('.pv-name').value.trim(), role: el.querySelector('.pv-role').value.trim(), color: '#3b5ba9', route: pendingAiRoute, x: 140 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo: pendingCroppedUrls[idx] || pendingCroppedUrls[0] || '', memo: el.querySelector('.pv-memo').value.trim(), spoiler: false, pinned: false, deceased: false });
+    state.characters.push({ id: 'c' + Date.now() + idx, name: el.querySelector('.pv-name').value.trim(), role: el.querySelector('.pv-role').value.trim(), color: '#412d15', route: pendingAiRoute, x: 140 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo: pendingCroppedUrls[idx] || pendingCroppedUrls[0] || '', memo: el.querySelector('.pv-memo').value.trim(), spoiler: false, pinned: false, deceased: false });
   });
   box.querySelectorAll('.preview-item[data-type="timeline"]').forEach((el, idx) => {
     if (!el.querySelector('.pv-check').checked) return;
@@ -1548,23 +1309,17 @@ document.getElementById('btnRunOcr').addEventListener('click', async () => {
   for (let i = 0; i < pendingFiles.length; i++) {
     status.textContent = `OCR解析中 (${i + 1}/${pendingFiles.length})...`;
     try {
-      const res = await Tesseract.recognize(pendingFiles[i], 'jpn+eng');
-      const text = (res.data.text || '').trim(), first = (text.split('\n')[0] || '新規').slice(0, 20);
-      const route = document.getElementById('addSub2').value.trim() || '共通序盤';
-      if (/事件|遺体|発見|殺害|現場|手がかり|証拠|アリバイ|証言|日目/.test(text)) {
-        state.timelineDays.push({ id: 'd' + Date.now() + i, route, dayLabel: (text.match(/\d+\s*日目/) || [`メモ${i+1}`])[0], x: 100 + (state.timelineDays.length % 6) * 145, y: 520, w: 124, h: 72, dir: 'main', eventTitle: first, whatHappened: text, clues: '', memo: '', spoiler: false });
-      } else {
-        state.characters.push({ id: 'c' + Date.now() + i, name: first, role: '自動登録', color: '#3b5ba9', route, x: 120 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo: pendingCroppedUrls[i] || '', memo: text, spoiler: false, pinned: false, deceased: false });
-      }
+      const res = await Tesseract.recognize(pendingFiles[i], 'jpn+eng'), text = (res.data.text || '').trim(), first = (text.split('\n')[0] || '新規').slice(0, 20), route = document.getElementById('addSub2').value.trim() || '共通序盤';
+      if (/事件|遺体|発見|殺害|現場|手がかり|証拠|アリバイ|証言|日目/.test(text)) state.timelineDays.push({ id: 'd' + Date.now() + i, route, dayLabel: (text.match(/\d+\s*日目/) || [`メモ${i+1}`])[0], x: 100 + (state.timelineDays.length % 6) * 145, y: 520, w: 124, h: 72, dir: 'main', eventTitle: first, whatHappened: text, clues: '', memo: '', spoiler: false });
+      else state.characters.push({ id: 'c' + Date.now() + i, name: first, role: '自動登録', color: '#412d15', route, x: 120 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo: pendingCroppedUrls[i] || '', memo: text, spoiler: false, pinned: false, deceased: false });
     } catch {}
   }
   saveState(); renderAll(); status.textContent = 'OCR完了！'; btn.disabled = false;
 });
 
 document.getElementById('addForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const cat = document.getElementById('addCategory').value, title = document.getElementById('addTitle').value.trim() || '新規メモ', sub1 = document.getElementById('addSub1').value.trim(), route = document.getElementById('addSub2').value.trim() || '共通序盤', note = document.getElementById('addNote').value.trim(), spoiler = document.getElementById('addIsSpoiler').checked;
-  if (cat === 'char') state.characters.push({ id: 'c' + Date.now(), name: title, role: sub1 || '職業', color: '#3b5ba9', route, x: 180 + (state.characters.length % 6) * 150, y: 120 + Math.floor(state.characters.length / 6) * 150, photo: pendingCroppedUrls[0] || '', memo: note, spoiler, pinned: false, deceased: false });
+  e.preventDefault(); const cat = document.getElementById('addCategory').value, title = document.getElementById('addTitle').value.trim() || '新規メモ', sub1 = document.getElementById('addSub1').value.trim(), route = document.getElementById('addSub2').value.trim() || '共通序盤', note = document.getElementById('addNote').value.trim(), spoiler = document.getElementById('addIsSpoiler').checked;
+  if (cat === 'char') state.characters.push({ id: 'c' + Date.now(), name: title, role: sub1 || '職業', color: '#412d15', route, x: 180 + (state.characters.length % 6) * 150, y: 120 + Math.floor(state.characters.length / 6) * 150, photo: pendingCroppedUrls[0] || '', memo: note, spoiler, pinned: false, deceased: false });
   else state.timelineDays.push({ id: 'd' + Date.now(), route, dayLabel: sub1 || 'n日目', x: 100 + (state.timelineDays.length % 6) * 145, y: 520, w: 124, h: 72, dir: 'main', eventTitle: title, whatHappened: note, clues: '', memo: '', spoiler });
   saveState(); renderAll(); closeModal('addModal');
 });
@@ -1573,7 +1328,7 @@ function openCharDetail(id) {
   const c = state.characters.find(x => x.id === id); if (!c) return;
   document.getElementById('editCharId').value = c.id; document.getElementById('charDetailHeader').textContent = c.name;
   document.getElementById('editCharName').value = c.name; document.getElementById('editCharRole').value = c.role || '';
-  document.getElementById('editCharRoute').value = c.route || '共通序盤'; document.getElementById('editCharColor').value = c.color || '#3b5ba9';
+  document.getElementById('editCharRoute').value = c.route || '共通序盤'; document.getElementById('editCharColor').value = c.color || '#412d15';
   document.getElementById('editCharStatus').value = c.deceased ? 'dead' : 'alive';
   document.getElementById('editCharMemo').value = c.memo || ''; document.getElementById('editCharPinned').checked = !!c.pinned;
   document.getElementById('editCharSpoiler').checked = !!c.spoiler;
@@ -1610,7 +1365,7 @@ document.getElementById('relForm').addEventListener('submit', (e) => {
   saveState(); renderRelations(); closeModal('relModal');
 });
 
-document.getElementById('btnExport').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'aisf_backup_v8.json'; a.click(); });
+document.getElementById('btnExport').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'aisf_backup_v9.json'; a.click(); });
 document.getElementById('btnImportTrigger').addEventListener('click', () => document.getElementById('importFile').click());
 document.getElementById('importFile').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { state = JSON.parse(r.result); saveState(); renderAll(); alert('読み込みました。'); } catch { alert('JSON形式が不正です。'); } }; r.readAsText(f); });
 
