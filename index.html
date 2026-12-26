@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>AI: ソムニウム ファイル 捜査ボード v7</title>
+<title>AI: ソムニウム ファイル 捜査ボード v8</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -94,6 +94,7 @@
   button.tonal { background: var(--md-secondary-container); color: var(--md-on-secondary-container); border-color: transparent; }
   button.danger { background: var(--md-error-container); color: var(--md-on-error-container); border-color: transparent; }
   button.small { min-height: 32px; padding: 0 10px; font-size: 12px; }
+  button.xs { min-height: 26px; padding: 0 8px; font-size: 11px; }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
 
   /* Filter Bar */
@@ -146,7 +147,7 @@
     margin-bottom: var(--space-2);
   }
 
-  /* EXPANDED CORRELATION BOARD */
+  /* EXPANDED CORRELATION BOARD & TIMELINE */
   .board-wrapper, .timeline-board {
     position: relative; width: 100%; height: 64vh; min-height: 420px;
     background: var(--md-surface-lowest);
@@ -209,11 +210,31 @@
     box-shadow: 0 0 0 2px rgba(234,88,12,0.22), var(--shadow-1);
     cursor: pointer;
   }
+  /* Deceased Style (Gray + Red X over photo, NO text label) */
+  .char-card.deceased {
+    background: #ececef;
+    border-color: #9ca3af;
+  }
+  .char-card.deceased .char-role-pill {
+    filter: grayscale(100%) opacity(0.7);
+  }
+  .char-card.deceased .char-name {
+    color: #52525b;
+  }
+  .char-card.deceased .char-avatar img,
+  .char-card.deceased .char-avatar-initial {
+    filter: grayscale(100%) brightness(0.82);
+  }
+  .char-dead-x {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 2;
+  }
+
   .char-pin-badge {
     position: absolute; top: -8px; right: -6px;
     background: var(--accent-orange); color: #fff;
     font-size: 11px; line-height: 1; padding: 3px 5px;
-    border-radius: 99px; box-shadow: var(--shadow-1);
+    border-radius: 99px; box-shadow: var(--shadow-1); z-index: 4;
   }
   .char-card.dragging, .tl-day-node.dragging, .board-note-card.dragging { cursor: grabbing; z-index: 30; box-shadow: var(--shadow-2); opacity: 0.94; }
   .char-role-pill {
@@ -222,6 +243,7 @@
     margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .char-avatar {
+    position: relative;
     width: 58px; height: 58px; margin: 0 auto 4px;
     border-radius: var(--radius-full);
     background: var(--md-primary-container); color: var(--md-on-primary-container);
@@ -233,7 +255,7 @@
   .char-name { font-size: 13px; font-weight: 700; color: var(--md-on-surface); }
   .char-memo-dot { margin-top: 2px; font-size: 10px; font-weight: 700; color: var(--md-primary); }
 
-  /* Sticky Clue Note Card on Board (copied from Timeline) */
+  /* Sticky Clue Note Card on Board (Color-coded by type) */
   .board-note-card {
     position: absolute; width: 200px;
     background: #fef9c3; border: 2px solid #eab308;
@@ -242,6 +264,16 @@
     cursor: grab; user-select: none; touch-action: none;
     text-align: left;
   }
+  .board-note-card.kind-what { background: #fee2e2; border-color: #ef4444; }
+  .board-note-card.kind-what .board-note-title { color: #7f1d1d; }
+  .board-note-card.kind-what .board-note-body { color: #991b1b; }
+  .board-note-card.kind-clues { background: #dbeafe; border-color: #3b82f6; }
+  .board-note-card.kind-clues .board-note-title { color: #1e3a8a; }
+  .board-note-card.kind-clues .board-note-body { color: #1e40af; }
+  .board-note-card.kind-memo { background: #fef9c3; border-color: #eab308; }
+  .board-note-card.kind-memo .board-note-title { color: #713f12; }
+  .board-note-card.kind-memo .board-note-body { color: #854d0e; }
+
   .board-note-title { font-size: 12px; font-weight: 800; color: #713f12; margin-bottom: 4px; }
   .board-note-body { font-size: 11px; color: #854d0e; white-space: pre-wrap; max-height: 92px; overflow: hidden; text-overflow: ellipsis; }
 
@@ -343,7 +375,10 @@
     background: var(--md-surface-low); border-radius: var(--radius-md); padding: 10px 12px; margin-bottom: 8px;
     border: 1px solid var(--md-outline-variant);
   }
-  .incident-section h4 { margin: 0 0 4px; font-size: 12px; color: var(--md-primary); }
+  .incident-section-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;
+  }
+  .incident-section h4 { margin: 0; font-size: 12px; color: var(--md-primary); }
 
   .preview-section-title { font-size: 13px; font-weight: 800; color: var(--md-primary); margin: 14px 0 6px; padding-bottom: 4px; border-bottom: 1.5px solid var(--md-primary-container); }
   .preview-item { background: var(--md-surface-low); border: 1px solid var(--md-outline-variant); border-radius: var(--radius-md); padding: 10px; margin-bottom: 8px; }
@@ -364,7 +399,7 @@
 <header class="top-app-bar">
   <div class="app-bar-inner">
     <div class="title-block">
-      <h1>捜査ボード v7</h1>
+      <h1>捜査ボード v8</h1>
       <div class="subtitle">AI: ソムニウム ファイル</div>
     </div>
     <div class="app-bar-actions">
@@ -437,7 +472,7 @@
       </div>
     </div>
     <div class="hint-banner" id="tlModeHintBanner">
-      <strong>読み取りモード中：</strong>指2本で拡大縮小できます。<strong>n日目</strong>をタップすると事件・手がかりの中身を見たり相関図へ貼り付けられます。
+      <strong>読み取りモード中：</strong>指2本で拡大縮小できます。<strong>n日目</strong>をタップすると事件・手がかりの中身を見たり個別に相関図へ貼り付けられます。
     </div>
     <div class="timeline-board mode-read" id="timelineWrapper">
       <div class="timeline-viewport" id="timelineViewport">
@@ -454,13 +489,22 @@
   <button data-tab="timeline"><span class="nav-indicator">🕒</span><span>時系列</span></button>
 </nav>
 
-<!-- MODAL: Paste Timeline Event into Correlation Board -->
+<!-- MODAL: Paste Timeline Event (Individual Part or All) into Correlation Board -->
 <div class="modal-backdrop" id="pasteDayModal">
   <div class="modal">
-    <h2><span>時系列の事件を相関図に貼り付け</span><button class="small" onclick="closeModal('pasteDayModal')">✕</button></h2>
+    <h2><span>時系列から相関図に貼り付け</span><button class="small" onclick="closeModal('pasteDayModal')">✕</button></h2>
     <div class="form-group">
-      <label>貼り付ける「n日目」を選択</label>
+      <label>対象の「n日目」を選択</label>
       <select id="pasteDaySelect"></select>
+    </div>
+    <div class="form-group">
+      <label>取り出す項目を選択</label>
+      <select id="pasteDayPartSelect">
+        <option value="all">すべてまとめて貼り付ける</option>
+        <option value="what">何が起きたか のみ</option>
+        <option value="clues">どんな手がかりがあったか のみ</option>
+        <option value="memo">ちょっとしたメモ のみ</option>
+      </select>
     </div>
     <div class="modal-footer">
       <button type="button" onclick="closeModal('pasteDayModal')">キャンセル</button>
@@ -475,7 +519,7 @@
     <h2><span>相関図の事件付箋</span><button class="small" onclick="closeModal('boardNoteModal')">✕</button></h2>
     <input type="hidden" id="editBoardNoteId">
     <div class="form-group"><label>タイトル</label><input type="text" id="editBoardNoteTitle"></div>
-    <div class="form-group"><label>内容（事件・手がかり）</label><textarea id="editBoardNoteBody" style="min-height:110px;"></textarea></div>
+    <div class="form-group"><label>内容</label><textarea id="editBoardNoteBody" style="min-height:110px;"></textarea></div>
     <div class="modal-footer">
       <button type="button" class="danger" id="btnDeleteBoardNote">削除</button>
       <button type="button" onclick="closeModal('boardNoteModal')">閉じる</button>
@@ -540,7 +584,7 @@
   </div>
 </div>
 
-<!-- MODAL: Quick Add / Batch Photo OCR or Gemini AI -->
+<!-- MODAL: Quick Add -->
 <div class="modal-backdrop" id="addModal">
   <div class="modal">
     <h2><span>写真まとめ読込・追加</span><button class="small" onclick="closeModal('addModal')">✕</button></h2>
@@ -605,7 +649,7 @@
   </div>
 </div>
 
-<!-- MODAL: Character Detail -->
+<!-- MODAL: Character Detail (with Alive/Deceased Status Selector) -->
 <div class="modal-backdrop" id="charDetailModal">
   <div class="modal">
     <h2><span id="charDetailHeader">人物詳細</span><button class="small" onclick="closeModal('charDetailModal')">✕</button></h2>
@@ -623,14 +667,23 @@
         <div class="form-group"><label>職業・肩書き</label><input type="text" id="editCharRole"></div>
         <div class="form-group"><label>関連ルート</label><input type="text" id="editCharRoute"></div>
       </div>
-      <div class="form-group">
-        <label>バッジ色</label>
-        <select id="editCharColor">
-          <option value="#3b5ba9">ブルー（ABIS・警察）</option>
-          <option value="#dc2626">レッド（事件関係）</option>
-          <option value="#16a34a">グリーン（家族・知人）</option>
-          <option value="#7c3aed">パープル（その他）</option>
-        </select>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>バッジ色</label>
+          <select id="editCharColor">
+            <option value="#3b5ba9">ブルー（ABIS・警察）</option>
+            <option value="#dc2626">レッド（事件関係）</option>
+            <option value="#16a34a">グリーン（家族・知人）</option>
+            <option value="#7c3aed">パープル（その他）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>状態（カードはグレー＋赤い✕で表示）</label>
+          <select id="editCharStatus">
+            <option value="alive">生存</option>
+            <option value="dead">死亡</option>
+          </select>
+        </div>
       </div>
       <div class="form-group"><label>アリバイ・証言・事件メモ</label><textarea id="editCharMemo"></textarea></div>
       <div class="form-group" style="display:flex; gap:16px; flex-wrap:wrap;">
@@ -680,13 +733,13 @@
   </div>
 </div>
 
-<!-- MODAL: Day Node Incident Popup (with Copy to Correlation Board button!) -->
+<!-- MODAL: Day Node Incident Popup (Individual Attach Buttons!) -->
 <div class="modal-backdrop" id="dayPopupModal">
   <div class="modal">
     <h2><span id="dayPopupHeader">1日目：事件メモ</span><button class="small" onclick="closeModal('dayPopupModal')">✕</button></h2>
     <div id="dayPopupBody"></div>
     <div class="modal-footer" style="justify-content: space-between;">
-      <button type="button" class="tonal" id="btnSendDayToBoard">📋 相関図へ貼り付け</button>
+      <button type="button" class="tonal small" id="btnSendDayToBoard">📋 全部まとめて貼付</button>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="danger" id="btnDeleteDay">削除</button>
         <button type="button" onclick="closeModal('dayPopupModal')">閉じる</button>
@@ -732,7 +785,7 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'aisf_investigation_board_v7';
+const STORAGE_KEY = 'aisf_investigation_board_v8';
 const API_KEY_STORAGE = 'aisf_gemini_api_key';
 
 const DEFAULT_DATA = {
@@ -741,10 +794,10 @@ const DEFAULT_DATA = {
     { id: 'g2', name: '沖浦家・周辺', color: '#16a34a', x: 140, y: 360, w: 360, h: 240, route: '共通序盤' }
   ],
   characters: [
-    { id: 'c1', name: '伊達 鍵', role: 'ABIS捜査官', color: '#3b5ba9', x: 180, y: 120, route: '共通序盤', photo: '', memo: '主人公。左目にAIボール「アイボゥ」を持つ。', spoiler: false, pinned: false },
-    { id: 'c2', name: 'アイボゥ', role: '自律型AI眼球', color: '#3b5ba9', x: 350, y: 120, route: '共通序盤', photo: '', memo: '伊達の相棒。捜査をサポートする。', spoiler: false, pinned: false },
-    { id: 'c3', name: 'ボス', role: 'ABIS司令官', color: '#3b5ba9', x: 520, y: 120, route: '共通序盤', photo: '', memo: '伊達の上司。', spoiler: false, pinned: false },
-    { id: 'c4', name: '沖浦 みずき', role: '居候の小学生', color: '#16a34a', x: 180, y: 420, route: '共通序盤', photo: '', memo: '伊達の家に住んでいる。', spoiler: false, pinned: false }
+    { id: 'c1', name: '伊達 鍵', role: 'ABIS捜査官', color: '#3b5ba9', x: 180, y: 120, route: '共通序盤', photo: '', memo: '主人公。左目にAIボール「アイボゥ」を持つ。', spoiler: false, pinned: false, deceased: false },
+    { id: 'c2', name: 'アイボゥ', role: '自律型AI眼球', color: '#3b5ba9', x: 350, y: 120, route: '共通序盤', photo: '', memo: '伊達の相棒。捜査をサポートする。', spoiler: false, pinned: false, deceased: false },
+    { id: 'c3', name: 'ボス', role: 'ABIS司令官', color: '#3b5ba9', x: 520, y: 120, route: '共通序盤', photo: '', memo: '伊達の上司。', spoiler: false, pinned: false, deceased: false },
+    { id: 'c4', name: '沖浦 みずき', role: '居候の小学生', color: '#16a34a', x: 180, y: 420, route: '共通序盤', photo: '', memo: '伊達の家に住んでいる。', spoiler: false, pinned: false, deceased: false }
   ],
   relations: [
     { id: 'r1', from: 'c1', to: 'c2', label: '相棒', color: '#2563eb', route: '共通序盤', shape: 'straight' },
@@ -775,12 +828,12 @@ let cropCallback = null;
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('aisf_investigation_board_v6') || localStorage.getItem('aisf_investigation_board_v5');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('aisf_investigation_board_v7') || localStorage.getItem('aisf_investigation_board_v6') || localStorage.getItem('aisf_investigation_board_v5');
     if (raw) {
       const p = JSON.parse(raw);
       return {
         groups: (p.groups || []).map(g => ({ route: g.route || '', ...g })),
-        characters: (p.characters || []).map(c => ({ pinned: false, ...c })),
+        characters: (p.characters || []).map(c => ({ pinned: false, deceased: false, ...c })),
         relations: (p.relations || []).map(r => ({ shape: 'straight', ...r })),
         boardNotes: p.boardNotes || [],
         routes: (p.routes || [{ id: 'rt1', title: '共通序盤', dir: 'main', pos: 1 }]).map(r => ({ shape: r.dir === 'up' ? 'l-up' : 'l-down', ...r })),
@@ -828,7 +881,7 @@ function setTlMode(edit) {
 document.getElementById('btnTlModeRead').addEventListener('click', () => setTlMode(false));
 document.getElementById('btnTlModeEdit').addEventListener('click', () => setTlMode(true));
 
-/* Reusable Two-finger Pinch-to-Zoom helper */
+/* Two-finger Pinch-to-Zoom */
 function setupPinchZoom(wrapperEl, viewportEl, labelEl, getZoom, setZoom) {
   let startDist = 0, startZoom = 1.0;
   const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
@@ -856,37 +909,76 @@ function setupPinchZoom(wrapperEl, viewportEl, labelEl, getZoom, setZoom) {
 setupPinchZoom(document.getElementById('boardWrapper'), document.getElementById('boardViewport'), document.getElementById('zoomLabel'), () => boardZoom, (z) => { boardZoom = z; });
 setupPinchZoom(document.getElementById('timelineWrapper'), document.getElementById('timelineViewport'), document.getElementById('tlZoomLabel'), () => tlZoom, (z) => { tlZoom = z; });
 
-/* Copy Timeline Day into Correlation Board */
-function addDayAsBoardNote(d) {
-  const route = getSelectedRoute() === 'ALL' ? (d.route || '共通序盤') : getSelectedRoute();
-  const body = [
-    d.whatHappened ? `【起きたこと】${d.whatHappened}` : '',
-    d.clues ? `【手がかり】${d.clues}` : '',
-    d.memo ? `【メモ】${d.memo}` : ''
-  ].filter(Boolean).join('\n');
+/* Copy Individual Part or All of Timeline Day to Correlation Board */
+function addDayPartAsBoardNote(d, part, overrideText) {
+  const route = getSelectedRoute() === 'ALL' ? '' : getSelectedRoute();
+  let title = '';
+  let body = '';
+  let kind = part;
+
+  if (part === 'what') {
+    title = `${d.dayLabel}｜何が起きたか`;
+    body = (overrideText !== undefined ? overrideText : (d.whatHappened || '')).trim();
+  } else if (part === 'clues') {
+    title = `${d.dayLabel}｜手がかり`;
+    body = (overrideText !== undefined ? overrideText : (d.clues || '')).trim();
+  } else if (part === 'memo') {
+    title = `${d.dayLabel}｜メモ`;
+    body = (overrideText !== undefined ? overrideText : (d.memo || '')).trim();
+  } else {
+    title = `${d.dayLabel}：${d.eventTitle || '事件'}`;
+    body = [
+      d.whatHappened ? `【起きたこと】${d.whatHappened}` : '',
+      d.clues ? `【手がかり】${d.clues}` : '',
+      d.memo ? `【メモ】${d.memo}` : ''
+    ].filter(Boolean).join('\n');
+    kind = 'memo';
+  }
+
+  if (!body) body = '（内容なし）';
+
   state.boardNotes.push({
-    id: 'n' + Date.now(),
-    title: `${d.dayLabel}：${d.eventTitle || '事件'}`,
-    body: body || '（内容なし）',
-    x: 200 + (state.boardNotes.length % 4) * 210,
-    y: 580 + Math.floor(state.boardNotes.length / 4) * 140,
+    id: 'n' + Date.now() + Math.floor(Math.random() * 1000),
+    title,
+    body,
+    kind,
+    x: 180 + (state.boardNotes.length % 4) * 215,
+    y: 540 + Math.floor(state.boardNotes.length / 4) * 145,
     route
   });
-  saveState(); renderBoard();
-  alert(`「${d.dayLabel}」の情報を相関図に付箋として貼り付けました！`);
+  saveState();
+  renderBoard();
+  alert(`「${title}」を相関図に貼り付けました！`);
 }
+
 document.getElementById('btnSendDayToBoard').addEventListener('click', () => {
   const d = state.timelineDays.find(x => x.id === activeDayId);
-  if (d) addDayAsBoardNote(d);
+  if (!d) return;
+  const dpWhat = document.getElementById('dpWhat');
+  const dpClues = document.getElementById('dpClues');
+  const dpMemo = document.getElementById('dpMemo');
+  const dpTitle = document.getElementById('dpTitle');
+  if (dpTitle) d.eventTitle = dpTitle.value.trim();
+  if (dpWhat) d.whatHappened = dpWhat.value;
+  if (dpClues) d.clues = dpClues.value;
+  if (dpMemo) d.memo = dpMemo.value;
+  saveState();
+  addDayPartAsBoardNote(d, 'all');
 });
+
 document.getElementById('btnPasteDayNote').addEventListener('click', () => {
   if (!state.timelineDays.length) { alert('時系列にn日目がありません。'); return; }
-  document.getElementById('pasteDaySelect').innerHTML = state.timelineDays.map(d => `<option value="${d.id}">${escapeHtml(d.dayLabel)}：${escapeHtml(d.eventTitle || '事件')}（${escapeHtml(d.route)}）</option>`).join('');
+  document.getElementById('pasteDaySelect').innerHTML = state.timelineDays.map(d =>
+    `<option value="${d.id}">${escapeHtml(d.dayLabel)}：${escapeHtml(d.eventTitle || '事件')}（${escapeHtml(d.route || '共通')}）</option>`
+  ).join('');
+  document.getElementById('pasteDayPartSelect').value = 'all';
   openModal('pasteDayModal');
 });
+
 document.getElementById('btnConfirmPasteDay').addEventListener('click', () => {
   const d = state.timelineDays.find(x => x.id === document.getElementById('pasteDaySelect').value);
-  if (d) addDayAsBoardNote(d);
+  const part = document.getElementById('pasteDayPartSelect').value;
+  if (d) addDayPartAsBoardNote(d, part);
   closeModal('pasteDayModal');
 });
 
@@ -980,11 +1072,18 @@ function renderBoard() {
   const visibleChars = state.characters.filter(c => matchesRoute(c.route));
   visibleChars.forEach(c => {
     const card = document.createElement('div');
-    card.className = 'char-card' + (c.pinned ? ' pinned' : '');
+    const isDead = !!c.deceased;
+    card.className = 'char-card' + (c.pinned ? ' pinned' : '') + (isDead ? ' deceased' : '');
     card.dataset.charId = c.id;
     card.style.left = c.x + 'px'; card.style.top = c.y + 'px';
     const pinBadge = c.pinned ? `<div class="char-pin-badge">📌</div>` : '';
-    const avatar = c.photo ? `<div class="char-avatar"><img src="${c.photo}" alt=""></div>` : `<div class="char-avatar">${escapeHtml((c.name || '?').slice(0, 1))}</div>`;
+    const redX = isDead
+      ? `<svg class="char-dead-x" viewBox="0 0 60 60" aria-hidden="true"><line x1="10" y1="10" x2="50" y2="50" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round"/><line x1="50" y1="10" x2="10" y2="50" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round"/></svg>`
+      : '';
+    const avatarInner = c.photo
+      ? `<img src="${c.photo}" alt="">`
+      : `<span class="char-avatar-initial">${escapeHtml((c.name || '?').slice(0, 1))}</span>`;
+    const avatar = `<div class="char-avatar">${avatarInner}${redX}</div>`;
     const badge = c.memo && c.memo.trim() ? `<div class="char-memo-dot">${c.spoiler && hideSp ? '⚠ 保護中' : '● メモあり'}</div>` : '';
     card.innerHTML = `${pinBadge}<div class="char-role-pill" style="background:${c.color || '#3b5ba9'}">${escapeHtml(c.role || '職業')}</div>${avatar}<div class="char-name">${escapeHtml(c.name)}</div>${badge}`;
     attachCharDragAndTap(card, c);
@@ -993,7 +1092,8 @@ function renderBoard() {
 
   state.boardNotes.filter(n => matchesRoute(n.route)).forEach(n => {
     const noteEl = document.createElement('div');
-    noteEl.className = 'board-note-card';
+    const kindCls = n.kind ? ` kind-${n.kind}` : '';
+    noteEl.className = 'board-note-card' + kindCls;
     noteEl.style.left = n.x + 'px'; noteEl.style.top = n.y + 'px';
     noteEl.innerHTML = `<div class="board-note-title">📌 ${escapeHtml(n.title)}</div><div class="board-note-body">${escapeHtml(n.body)}</div>`;
     attachBoardNoteDrag(noteEl, n);
@@ -1104,7 +1204,7 @@ function renderRelations(visibleIds) {
   });
 }
 
-/* Render Timeline (Straight / L-down ↳ / L-up ↱ branches + draggable/resizable n-day nodes) */
+/* Render Timeline */
 function renderTimeline() {
   const canvas = document.getElementById('timelineCanvas');
   canvas.innerHTML = `<svg class="tl-branches-svg" id="tlBranchesSvg"></svg><div class="tl-main-arrow">共通タイムライン（メインルート）</div>`;
@@ -1120,18 +1220,10 @@ function renderTimeline() {
     const shape = b.shape || (isUp ? 'l-up' : 'l-down');
 
     const path = document.createElementNS(ns, 'path');
-    let dStr = '';
-    if (shape === 'l-down' || shape === 'l-up') {
-      const endX = startX + 180;
-      dStr = `M ${startX} ${startY} L ${startX} ${targetY} L ${endX} ${targetY}`;
-    } else {
-      dStr = `M ${startX} ${startY} L ${startX} ${targetY}`;
-    }
-    path.setAttribute('d', dStr);
-    path.setAttribute('fill', 'none');
-    path.setAttribute('stroke', '#7c3aed');
-    path.setAttribute('stroke-width', '4');
-    path.setAttribute('stroke-linejoin', 'round');
+    const dStr = (shape === 'l-down' || shape === 'l-up')
+      ? `M ${startX} ${startY} L ${startX} ${targetY} L ${startX + 180} ${targetY}`
+      : `M ${startX} ${startY} L ${startX} ${targetY}`;
+    path.setAttribute('d', dStr); path.setAttribute('fill', 'none'); path.setAttribute('stroke', '#7c3aed'); path.setAttribute('stroke-width', '4'); path.setAttribute('stroke-linejoin', 'round');
     svg.appendChild(path);
 
     const pill = document.createElement('div');
@@ -1139,10 +1231,7 @@ function renderTimeline() {
     pill.style.left = (startX + (shape === 'straight' ? -30 : 20)) + 'px';
     pill.style.top = (targetY - 14) + 'px';
     pill.textContent = b.title;
-    pill.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (isTlEditMode) openEditBranchModal(b.id);
-    });
+    pill.addEventListener('click', (e) => { e.stopPropagation(); if (isTlEditMode) openEditBranchModal(b.id); });
     canvas.appendChild(pill);
   });
 
@@ -1202,7 +1291,7 @@ function attachDayResize(handle, el, d) {
   handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
 }
 
-/* Day Popup */
+/* Day Popup with INDIVIDUAL Attach Buttons for What / Clues / Memo */
 function openDayPopup(dayId) {
   const d = state.timelineDays.find(x => x.id === dayId); if (!d) return;
   activeDayId = dayId;
@@ -1211,11 +1300,46 @@ function openDayPopup(dayId) {
   document.getElementById('dayPopupBody').innerHTML = `
     <div class="form-group"><label>日目ラベル</label><input type="text" id="dpDayLabel" value="${escapeHtml(d.dayLabel || '')}"></div>
     <div class="form-group"><label>〜事件タイトル</label><input type="text" id="dpTitle" value="${escapeHtml(d.eventTitle || '')}"></div>
-    <div class="incident-section ${blurCls}"><h4>何が起きたか（誰が死んだか 等）</h4><textarea id="dpWhat" style="width:100%; border:none; background:transparent; min-height:60px;">${escapeHtml(d.whatHappened || '')}</textarea></div>
-    <div class="incident-section ${blurCls}"><h4>どんな手がかりがあったか</h4><textarea id="dpClues" style="width:100%; border:none; background:transparent; min-height:60px;">${escapeHtml(d.clues || '')}</textarea></div>
-    <div class="incident-section"><h4>ちょっとしたメモ</h4><textarea id="dpMemo" style="width:100%; border:none; background:transparent; min-height:60px;">${escapeHtml(d.memo || '')}</textarea></div>
+    <div class="incident-section ${blurCls}">
+      <div class="incident-section-head">
+        <h4>何が起きたか（誰が死んだか 等）</h4>
+        <button type="button" class="tonal xs" id="btnAttachWhat">📌 相関図へ貼付</button>
+      </div>
+      <textarea id="dpWhat" style="width:100%; border:none; background:transparent; min-height:60px;">${escapeHtml(d.whatHappened || '')}</textarea>
+    </div>
+    <div class="incident-section ${blurCls}">
+      <div class="incident-section-head">
+        <h4>どんな手がかりがあったか</h4>
+        <button type="button" class="tonal xs" id="btnAttachClues">📌 相関図へ貼付</button>
+      </div>
+      <textarea id="dpClues" style="width:100%; border:none; background:transparent; min-height:60px;">${escapeHtml(d.clues || '')}</textarea>
+    </div>
+    <div class="incident-section">
+      <div class="incident-section-head">
+        <h4>ちょっとしたメモ</h4>
+        <button type="button" class="tonal xs" id="btnAttachMemo">📌 相関図へ貼付</button>
+      </div>
+      <textarea id="dpMemo" style="width:100%; border:none; background:transparent; min-height:60px;">${escapeHtml(d.memo || '')}</textarea>
+    </div>
     <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--accent-red); font-weight:700;"><input type="checkbox" id="dpSpoiler" ${d.spoiler ? 'checked' : ''}> ネタバレぼかし対象</label>
   `;
+
+  document.getElementById('btnAttachWhat').addEventListener('click', () => {
+    const val = document.getElementById('dpWhat').value;
+    d.whatHappened = val; saveState();
+    addDayPartAsBoardNote(d, 'what', val);
+  });
+  document.getElementById('btnAttachClues').addEventListener('click', () => {
+    const val = document.getElementById('dpClues').value;
+    d.clues = val; saveState();
+    addDayPartAsBoardNote(d, 'clues', val);
+  });
+  document.getElementById('btnAttachMemo').addEventListener('click', () => {
+    const val = document.getElementById('dpMemo').value;
+    d.memo = val; saveState();
+    addDayPartAsBoardNote(d, 'memo', val);
+  });
+
   openModal('dayPopupModal');
 }
 document.getElementById('btnSaveDay').addEventListener('click', () => {
@@ -1309,7 +1433,7 @@ document.getElementById('branchForm').addEventListener('submit', (e) => {
   saveState(); renderAll(); closeModal('branchModal');
 });
 
-/* Gemini AI & Helpers (Same as v6) */
+/* Gemini AI & Helpers */
 function getApiKey() { return (localStorage.getItem(API_KEY_STORAGE) || '').trim(); }
 function refreshAiUi() {
   const hasKey = !!getApiKey();
@@ -1409,7 +1533,7 @@ document.getElementById('btnCommitAiPreview').addEventListener('click', () => {
   const box = document.getElementById('aiPreviewContainer');
   box.querySelectorAll('.preview-item[data-type="char"]').forEach((el, idx) => {
     if (!el.querySelector('.pv-check').checked) return;
-    state.characters.push({ id: 'c' + Date.now() + idx, name: el.querySelector('.pv-name').value.trim(), role: el.querySelector('.pv-role').value.trim(), color: '#3b5ba9', route: pendingAiRoute, x: 140 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo: pendingCroppedUrls[idx] || pendingCroppedUrls[0] || '', memo: el.querySelector('.pv-memo').value.trim(), spoiler: false, pinned: false });
+    state.characters.push({ id: 'c' + Date.now() + idx, name: el.querySelector('.pv-name').value.trim(), role: el.querySelector('.pv-role').value.trim(), color: '#3b5ba9', route: pendingAiRoute, x: 140 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo: pendingCroppedUrls[idx] || pendingCroppedUrls[0] || '', memo: el.querySelector('.pv-memo').value.trim(), spoiler: false, pinned: false, deceased: false });
   });
   box.querySelectorAll('.preview-item[data-type="timeline"]').forEach((el, idx) => {
     if (!el.querySelector('.pv-check').checked) return;
@@ -1430,7 +1554,7 @@ document.getElementById('btnRunOcr').addEventListener('click', async () => {
       if (/事件|遺体|発見|殺害|現場|手がかり|証拠|アリバイ|証言|日目/.test(text)) {
         state.timelineDays.push({ id: 'd' + Date.now() + i, route, dayLabel: (text.match(/\d+\s*日目/) || [`メモ${i+1}`])[0], x: 100 + (state.timelineDays.length % 6) * 145, y: 520, w: 124, h: 72, dir: 'main', eventTitle: first, whatHappened: text, clues: '', memo: '', spoiler: false });
       } else {
-        state.characters.push({ id: 'c' + Date.now() + i, name: first, role: '自動登録', color: '#3b5ba9', route, x: 120 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo: pendingCroppedUrls[i] || '', memo: text, spoiler: false, pinned: false });
+        state.characters.push({ id: 'c' + Date.now() + i, name: first, role: '自動登録', color: '#3b5ba9', route, x: 120 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo: pendingCroppedUrls[i] || '', memo: text, spoiler: false, pinned: false, deceased: false });
       }
     } catch {}
   }
@@ -1440,7 +1564,7 @@ document.getElementById('btnRunOcr').addEventListener('click', async () => {
 document.getElementById('addForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const cat = document.getElementById('addCategory').value, title = document.getElementById('addTitle').value.trim() || '新規メモ', sub1 = document.getElementById('addSub1').value.trim(), route = document.getElementById('addSub2').value.trim() || '共通序盤', note = document.getElementById('addNote').value.trim(), spoiler = document.getElementById('addIsSpoiler').checked;
-  if (cat === 'char') state.characters.push({ id: 'c' + Date.now(), name: title, role: sub1 || '職業', color: '#3b5ba9', route, x: 180 + (state.characters.length % 6) * 150, y: 120 + Math.floor(state.characters.length / 6) * 150, photo: pendingCroppedUrls[0] || '', memo: note, spoiler, pinned: false });
+  if (cat === 'char') state.characters.push({ id: 'c' + Date.now(), name: title, role: sub1 || '職業', color: '#3b5ba9', route, x: 180 + (state.characters.length % 6) * 150, y: 120 + Math.floor(state.characters.length / 6) * 150, photo: pendingCroppedUrls[0] || '', memo: note, spoiler, pinned: false, deceased: false });
   else state.timelineDays.push({ id: 'd' + Date.now(), route, dayLabel: sub1 || 'n日目', x: 100 + (state.timelineDays.length % 6) * 145, y: 520, w: 124, h: 72, dir: 'main', eventTitle: title, whatHappened: note, clues: '', memo: '', spoiler });
   saveState(); renderAll(); closeModal('addModal');
 });
@@ -1450,6 +1574,7 @@ function openCharDetail(id) {
   document.getElementById('editCharId').value = c.id; document.getElementById('charDetailHeader').textContent = c.name;
   document.getElementById('editCharName').value = c.name; document.getElementById('editCharRole').value = c.role || '';
   document.getElementById('editCharRoute').value = c.route || '共通序盤'; document.getElementById('editCharColor').value = c.color || '#3b5ba9';
+  document.getElementById('editCharStatus').value = c.deceased ? 'dead' : 'alive';
   document.getElementById('editCharMemo').value = c.memo || ''; document.getElementById('editCharPinned').checked = !!c.pinned;
   document.getElementById('editCharSpoiler').checked = !!c.spoiler;
   document.getElementById('editCharMemo').classList.toggle('spoiler-blur', !!c.spoiler && isHideSpoilers());
@@ -1462,6 +1587,7 @@ document.getElementById('charDetailForm').addEventListener('submit', (e) => {
   e.preventDefault(); const c = state.characters.find(x => x.id === document.getElementById('editCharId').value); if (!c) return;
   c.name = document.getElementById('editCharName').value.trim(); c.role = document.getElementById('editCharRole').value.trim();
   c.route = document.getElementById('editCharRoute').value.trim(); c.color = document.getElementById('editCharColor').value;
+  c.deceased = document.getElementById('editCharStatus').value === 'dead';
   c.memo = document.getElementById('editCharMemo').value; c.pinned = document.getElementById('editCharPinned').checked; c.spoiler = document.getElementById('editCharSpoiler').checked;
   saveState(); renderAll(); closeModal('charDetailModal');
 });
@@ -1484,7 +1610,7 @@ document.getElementById('relForm').addEventListener('submit', (e) => {
   saveState(); renderRelations(); closeModal('relModal');
 });
 
-document.getElementById('btnExport').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'aisf_backup_v7.json'; a.click(); });
+document.getElementById('btnExport').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'aisf_backup_v8.json'; a.click(); });
 document.getElementById('btnImportTrigger').addEventListener('click', () => document.getElementById('importFile').click());
 document.getElementById('importFile').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { state = JSON.parse(r.result); saveState(); renderAll(); alert('読み込みました。'); } catch { alert('JSON形式が不正です。'); } }; r.readAsText(f); });
 
