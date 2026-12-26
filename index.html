@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>AI: ソムニウム ファイル 捜査ボード v4</title>
+<title>AI: ソムニウム ファイル 捜査ボード v6</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -32,7 +32,6 @@
     --accent-orange: #ea580c;
     --accent-purple: #7c3aed;
 
-    --space-1: 4px;
     --space-2: 8px;
     --space-3: 12px;
     --space-4: 16px;
@@ -124,8 +123,24 @@
     margin-bottom: var(--space-2); padding: var(--space-2) var(--space-3);
     background: var(--md-surface-lowest); border-radius: var(--radius-lg); box-shadow: var(--shadow-1);
   }
-  .zoom-controls { display: inline-flex; align-items: center; gap: 6px; }
-  .zoom-label { font-size: 12px; font-weight: 700; min-width: 44px; text-align: center; }
+
+  /* Mode Switch */
+  .mode-switch {
+    display: inline-flex; background: var(--md-surface-container);
+    border-radius: var(--radius-full); padding: 3px; border: 1px solid var(--md-outline-variant);
+  }
+  .mode-switch button {
+    border: none; background: transparent; min-height: 30px; padding: 0 12px;
+    font-size: 12px; border-radius: var(--radius-full); color: var(--md-on-surface-variant);
+  }
+  .mode-switch button.active {
+    background: var(--md-primary); color: #fff; box-shadow: var(--shadow-1);
+  }
+
+  .zoom-pill {
+    font-size: 11px; font-weight: 700; color: var(--md-on-surface-variant);
+    background: var(--md-surface-container); padding: 4px 10px; border-radius: var(--radius-full);
+  }
 
   .hint-banner {
     font-size: 12px; color: var(--md-on-secondary-container);
@@ -134,9 +149,9 @@
     margin-bottom: var(--space-2);
   }
 
-  /* EXPANDED CORRELATION BOARD (2400x1600 + Zoom) */
+  /* EXPANDED CORRELATION BOARD (2400x1600 + Pinch Zoom) */
   .board-wrapper {
-    position: relative; width: 100%; height: 62vh; min-height: 420px;
+    position: relative; width: 100%; height: 64vh; min-height: 420px;
     background: var(--md-surface-lowest);
     border-radius: var(--radius-xl);
     border: 1px solid var(--md-outline-variant);
@@ -148,6 +163,13 @@
     background-image: radial-gradient(var(--md-outline-variant) 1.2px, transparent 1.2px);
     background-size: 28px 28px;
   }
+
+  /* Read-Only Mode Styles */
+  .board-wrapper.mode-read .group-header { cursor: default; }
+  .board-wrapper.mode-read .group-edit-btn,
+  .board-wrapper.mode-read .group-resize-handle { display: none !important; }
+  .board-wrapper.mode-read .char-card { cursor: pointer; touch-action: auto; }
+  .board-wrapper.mode-read .group-frame { touch-action: auto; }
 
   .group-frame {
     position: absolute; border: 2.5px solid var(--md-primary);
@@ -182,6 +204,17 @@
     box-shadow: var(--shadow-1); border: 1.5px solid var(--md-outline-variant);
     cursor: grab; user-select: none; touch-action: none;
   }
+  .char-card.pinned {
+    border-color: var(--accent-orange);
+    box-shadow: 0 0 0 2px rgba(234,88,12,0.22), var(--shadow-1);
+    cursor: pointer;
+  }
+  .char-pin-badge {
+    position: absolute; top: -8px; right: -6px;
+    background: var(--accent-orange); color: #fff;
+    font-size: 11px; line-height: 1; padding: 3px 5px;
+    border-radius: 99px; box-shadow: var(--shadow-1);
+  }
   .char-card.dragging { cursor: grabbing; z-index: 30; box-shadow: var(--shadow-2); opacity: 0.94; }
   .char-role-pill {
     font-size: 10px; font-weight: 700; color: #fff;
@@ -204,7 +237,7 @@
 
   /* HORIZONTAL BRANCHING TIMELINE */
   .timeline-board {
-    position: relative; width: 100%; height: 62vh; min-height: 400px;
+    position: relative; width: 100%; height: 64vh; min-height: 400px;
     background: var(--md-surface-lowest);
     border-radius: var(--radius-xl); border: 1px solid var(--md-outline-variant);
     overflow: auto; -webkit-overflow-scrolling: touch; box-shadow: var(--shadow-1);
@@ -244,23 +277,6 @@
   .tl-day-node.branch-node { border-color: var(--accent-purple); }
   .tl-day-sub { font-size: 10px; font-weight: 600; color: var(--md-on-surface-variant); max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  /* Feed Cards */
-  .cards-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-3); }
-  .info-card {
-    background: var(--md-surface-lowest); border-radius: var(--radius-lg); padding: var(--space-4);
-    box-shadow: var(--shadow-1); border: 1px solid rgba(197,198,208,0.5);
-    display: flex; flex-direction: column; gap: var(--space-2);
-  }
-  .info-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); }
-  .info-card-title { font-size: 16px; font-weight: 700; margin: 0; }
-  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; }
-  .tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: var(--radius-sm); background: var(--md-surface-container); color: var(--md-on-surface-variant); }
-  .tag.route { background: var(--md-primary-container); color: var(--md-on-primary-container); }
-  .tag.place { background: #fef3c7; color: #92400e; }
-  .tag.spoiler { background: var(--md-error-container); color: var(--md-on-error-container); }
-  .info-body { font-size: 14px; color: var(--md-on-surface-variant); white-space: pre-wrap; }
-  .info-photo { width: 100%; max-height: 180px; object-fit: cover; border-radius: var(--radius-md); }
-
   /* FAB */
   .fab {
     position: fixed; right: var(--space-4);
@@ -271,21 +287,21 @@
     box-shadow: var(--shadow-fab); font-size: 28px; font-weight: 400;
   }
 
-  /* Bottom Navigation */
+  /* Bottom Navigation (2 Tabs: 相関図 & 時系列) */
   nav.bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 150;
     height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
     padding-bottom: env(safe-area-inset-bottom, 0px);
     background: var(--md-surface-container);
     border-top: 1px solid var(--md-outline-variant);
-    display: grid; grid-template-columns: repeat(4, 1fr);
+    display: grid; grid-template-columns: repeat(2, 1fr);
   }
   nav.bottom-nav button {
     border: none; background: transparent; border-radius: 0; min-height: 100%;
     padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 4px; color: var(--md-on-surface-variant); font-size: 11px; font-weight: 600;
+    gap: 4px; color: var(--md-on-surface-variant); font-size: 12px; font-weight: 600;
   }
-  .nav-indicator { width: 56px; height: 30px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .nav-indicator { width: 64px; height: 32px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; font-size: 18px; }
   nav.bottom-nav button.active { color: var(--md-on-surface); font-weight: 700; }
   nav.bottom-nav button.active .nav-indicator { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 
@@ -297,7 +313,7 @@
   .modal-backdrop.open { display: flex; }
   .modal {
     background: var(--md-surface-lowest); border-radius: var(--radius-xl);
-    width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
+    width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
     padding: var(--space-5); box-shadow: var(--shadow-2);
   }
   .modal h2 { margin: 0 0 var(--space-3); font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
@@ -308,7 +324,7 @@
     border: 1px solid var(--md-outline-variant); border-radius: var(--radius-md);
     font-size: 14px; font-family: inherit; background: var(--md-surface-low);
   }
-  .form-group textarea { min-height: 80px; resize: vertical; }
+  .form-group textarea { min-height: 76px; resize: vertical; }
   .multi-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; margin-top: 8px; }
   .multi-preview-grid img { width: 100%; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--md-outline-variant); }
   .ocr-status { font-size: 12px; color: var(--md-primary); font-weight: 700; }
@@ -319,6 +335,23 @@
     border: 1px solid var(--md-outline-variant);
   }
   .incident-section h4 { margin: 0 0 4px; font-size: 12px; color: var(--md-primary); }
+
+  /* AI Preview List Styles */
+  .preview-section-title {
+    font-size: 13px; font-weight: 800; color: var(--md-primary);
+    margin: 14px 0 6px; padding-bottom: 4px; border-bottom: 1.5px solid var(--md-primary-container);
+  }
+  .preview-item {
+    background: var(--md-surface-low); border: 1px solid var(--md-outline-variant);
+    border-radius: var(--radius-md); padding: 10px; margin-bottom: 8px;
+  }
+  .preview-item-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 700; font-size: 12px; }
+  .preview-item input[type="text"], .preview-item textarea {
+    width: 100%; padding: 6px 8px; margin-top: 4px;
+    border: 1px solid var(--md-outline-variant); border-radius: 8px;
+    background: #fff; font-size: 13px; font-family: inherit;
+  }
+  .preview-item textarea { min-height: 54px; resize: vertical; }
 
   /* Cropper UI */
   .crop-preview-wrap {
@@ -336,9 +369,6 @@
     font-size: 10px; padding: 2px 6px; border-radius: 99px; font-weight: 700;
     background: var(--accent-purple); color: #fff;
   }
-
-  @media (min-width: 600px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 840px) { .cards-grid { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); } }
 </style>
 </head>
 <body>
@@ -346,7 +376,7 @@
 <header class="top-app-bar">
   <div class="app-bar-inner">
     <div class="title-block">
-      <h1>捜査ボード v4</h1>
+      <h1>捜査ボード v6</h1>
       <div class="subtitle">AI: ソムニウム ファイル</div>
     </div>
     <div class="app-bar-actions">
@@ -363,6 +393,7 @@
     <option value="ALL">すべてのルート</option>
     <option value="共通序盤">共通序盤</option>
   </select>
+  <button class="tonal small" id="btnCopyRoute" title="すべてのルートの配置を新ルートに複製">別ルートへコピー</button>
   <label class="spoiler-chip">
     <input type="checkbox" id="hideSpoilers" checked>
     ネタバレぼかし
@@ -373,22 +404,23 @@
   <!-- TAB 1: CORRELATION BOARD -->
   <section id="tab-board" class="tab-panel active">
     <div class="toolbar">
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <div class="mode-switch" role="group" aria-label="操作モード">
+          <button type="button" id="btnModeRead" class="active">👁 読み取り</button>
+          <button type="button" id="btnModeEdit">✏️ 編集</button>
+        </div>
+        <span class="zoom-pill" id="zoomLabel">100%（2本指で拡大縮小）</span>
+      </div>
+      <div id="editTools" style="display:none; gap:6px; flex-wrap:wrap;">
         <button class="tonal small" id="btnAddGroup">＋ グループ枠</button>
         <button class="tonal small" id="btnAddChar">＋ 人物</button>
         <button class="tonal small" id="btnAddRel">＋ 関係線</button>
       </div>
-      <div class="zoom-controls">
-        <button class="small" id="btnZoomOut">－</button>
-        <span class="zoom-label" id="zoomLabel">100%</span>
-        <button class="small" id="btnZoomIn">＋</button>
-        <button class="small" id="btnZoomReset">リセット</button>
-      </div>
     </div>
-    <div class="hint-banner">
-      広いキャンバス（2400×1600）です。<strong>グループ枠</strong>はヘッダーで移動・右下角でサイズ変更、<strong>人物カード</strong>はタップでメモ・顔写真の手動トリミングができます。
+    <div class="hint-banner" id="modeHintBanner">
+      <strong>読み取りモード中：</strong>誤操作を防いでいます。指2本（ピンチ）で拡大縮小、カードのタップで詳細メモを表示できます。配置を変える時は「編集」に切り替えてください。
     </div>
-    <div class="board-wrapper" id="boardWrapper">
+    <div class="board-wrapper mode-read" id="boardWrapper">
       <div class="board-viewport" id="boardViewport">
         <div class="board-canvas" id="boardCanvas">
           <div id="groupsLayer"></div>
@@ -399,22 +431,12 @@
     </div>
   </section>
 
-  <!-- TAB 2: INCIDENTS -->
-  <section id="tab-incidents" class="tab-panel">
-    <div class="cards-grid" id="incidentsList"></div>
-  </section>
-
-  <!-- TAB 3: ROUTES -->
-  <section id="tab-routes" class="tab-panel">
-    <div class="cards-grid" id="routesList"></div>
-  </section>
-
-  <!-- TAB 4: HORIZONTAL BRANCHING TIMELINE -->
+  <!-- TAB 2: HORIZONTAL BRANCHING TIMELINE (Incidents & Routes unified) -->
   <section id="tab-timeline" class="tab-panel">
     <div class="toolbar">
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button class="tonal small" id="btnAddBranch">＋ ルート分岐</button>
-        <button class="tonal small" id="btnAddDay">＋ n日目</button>
+        <button class="tonal small" id="btnAddDay">＋ n日目（事件）</button>
       </div>
       <span style="font-size:12px; color:var(--md-on-surface-variant); font-weight:600;">n日目をタップで事件ポップアップ</span>
     </div>
@@ -428,21 +450,38 @@
 
 <nav class="bottom-nav" role="tablist">
   <button class="active" data-tab="board"><span class="nav-indicator">👥</span><span>相関図</span></button>
-  <button data-tab="incidents"><span class="nav-indicator">🔍</span><span>事件</span></button>
-  <button data-tab="routes"><span class="nav-indicator">🔀</span><span>ルート</span></button>
   <button data-tab="timeline"><span class="nav-indicator">🕒</span><span>時系列</span></button>
 </nav>
 
-<!-- MODAL: AI Settings (Gemini API Key) -->
-<div class="modal-backdrop" id="aiSettingsModal">
+<!-- MODAL: Copy From All Routes -->
+<div class="modal-backdrop" id="copyRouteModal">
   <div class="modal">
     <h2>
-      <span>Gemini API連携設定</span>
-      <button class="small" onclick="closeModal('aiSettingsModal')">✕</button>
+      <span>すべてのルートからコピー</span>
+      <button class="small" onclick="closeModal('copyRouteModal')">✕</button>
     </h2>
     <div class="hint-banner">
-      APIキーを登録すると、複数スクショから<strong>「事件・犯行時刻・アリバイ・証言・人物名」</strong>をAIが高精度に構造化して自動振り分けします。<br>
-      ※キーはお使いの端末内（ブラウザ）のみに保存され、外部には送信されません。未設定でも従来のOCRで動作します。
+      現在「すべてのルート」に表示されている人物・グループ枠・関係線をそのまま新しいルートへ丸ごと複製します。1から並べ直す手間が省けます。
+    </div>
+    <form id="copyRouteForm">
+      <div class="form-group">
+        <label>コピー先の新ルート名</label>
+        <input type="text" id="copyTargetRouteName" placeholder="例：〇〇ルート、イリス編" required>
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="closeModal('copyRouteModal')">キャンセル</button>
+        <button type="submit" class="filled">このルートへ複製する</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: AI Settings -->
+<div class="modal-backdrop" id="aiSettingsModal">
+  <div class="modal">
+    <h2><span>Gemini API連携設定</span><button class="small" onclick="closeModal('aiSettingsModal')">✕</button></h2>
+    <div class="hint-banner">
+      APIキーを登録すると、複数スクショから<strong>「人物・時系列の事件」</strong>を解析し、<strong>登録前プレビュー画面</strong>で確認・編集できます。キーは端末内のみに保存されます。
     </div>
     <div class="form-group">
       <label>Gemini API キー</label>
@@ -456,31 +495,27 @@
   </div>
 </div>
 
-<!-- MODAL: Manual Face Cropper -->
-<div class="modal-backdrop" id="cropModal" style="z-index: 250;">
+<!-- MODAL: AI Analysis Preview -->
+<div class="modal-backdrop" id="aiPreviewModal" style="z-index: 260;">
   <div class="modal">
-    <h2>
-      <span>顔写真の切り抜き位置を調整</span>
-      <button class="small" onclick="closeModal('cropModal')">✕</button>
-    </h2>
-    <div class="crop-preview-wrap">
-      <canvas id="cropCanvas" width="280" height="280"></canvas>
+    <h2><span>AI解析プレビュー・登録確認</span><button class="small" onclick="closeModal('aiPreviewModal')">✕</button></h2>
+    <div class="hint-banner">チェックを入れた項目だけ登録されます。内容を修正してから「選択項目を登録」を押してください。</div>
+    <div id="aiPreviewContainer"></div>
+    <div class="modal-footer">
+      <button type="button" onclick="closeModal('aiPreviewModal')">キャンセル</button>
+      <button type="button" class="filled" id="btnCommitAiPreview">選択項目を登録</button>
     </div>
-    <div class="slider-row">
-      <span>ズーム</span>
-      <input type="range" id="cropZoom" min="1" max="3.5" step="0.05" value="1">
-      <span id="cropZoomVal">1.0x</span>
-    </div>
-    <div class="slider-row">
-      <span>左右位置</span>
-      <input type="range" id="cropX" min="0" max="100" step="1" value="50">
-      <span id="cropXVal">50%</span>
-    </div>
-    <div class="slider-row">
-      <span>上下位置</span>
-      <input type="range" id="cropY" min="0" max="100" step="1" value="25">
-      <span id="cropYVal">25%</span>
-    </div>
+  </div>
+</div>
+
+<!-- MODAL: Manual Face Cropper -->
+<div class="modal-backdrop" id="cropModal" style="z-index: 270;">
+  <div class="modal">
+    <h2><span>顔写真の切り抜き位置を調整</span><button class="small" onclick="closeModal('cropModal')">✕</button></h2>
+    <div class="crop-preview-wrap"><canvas id="cropCanvas" width="280" height="280"></canvas></div>
+    <div class="slider-row"><span>ズーム</span><input type="range" id="cropZoom" min="1" max="3.5" step="0.05" value="1"><span id="cropZoomVal">1.0x</span></div>
+    <div class="slider-row"><span>左右位置</span><input type="range" id="cropX" min="0" max="100" step="1" value="50"><span id="cropXVal">50%</span></div>
+    <div class="slider-row"><span>上下位置</span><input type="range" id="cropY" min="0" max="100" step="1" value="25"><span id="cropYVal">25%</span></div>
     <div class="modal-footer">
       <button type="button" onclick="closeModal('cropModal')">キャンセル</button>
       <button type="button" class="filled" id="btnApplyCrop">この位置で切り抜く</button>
@@ -488,23 +523,18 @@
   </div>
 </div>
 
-<!-- MODAL: Quick Add / Batch Photo OCR or Gemini AI Auto-Distribution -->
+<!-- MODAL: Quick Add / Batch Photo OCR or Gemini AI -->
 <div class="modal-backdrop" id="addModal">
   <div class="modal">
-    <h2>
-      <span>写真まとめ読込・自動振り分け</span>
-      <button class="small" onclick="closeModal('addModal')">✕</button>
-    </h2>
-    <div class="hint-banner" id="addModalHint">
-      <strong>複数の写真を一括選択</strong>できます。Gemini APIキー設定時は高精度な構造化要約、未設定時はOCR＋キーワード判定で自動振り分けします。
-    </div>
+    <h2><span>写真まとめ読込・追加</span><button class="small" onclick="closeModal('addModal')">✕</button></h2>
+    <div class="hint-banner"><strong>複数の写真を一括選択</strong>できます。解析結果は<strong>相関図（人物）</strong>と<strong>時系列（n日目の事件）</strong>に振り分けられます。</div>
     <form id="addForm">
       <div class="form-group">
         <label>写真を選択（複数枚OK）</label>
         <input type="file" id="addPhotoInput" accept="image/*" multiple>
         <div class="multi-preview-grid" id="multiPreviewGrid"></div>
         <div style="display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap:wrap;">
-          <button type="button" class="filled small" id="btnRunGemini" disabled style="display:none;">Gemini AIで高精度に自動振り分け</button>
+          <button type="button" class="filled small" id="btnRunGemini" disabled style="display:none;">Gemini AIで解析（プレビュー確認）</button>
           <button type="button" class="tonal small" id="btnRunOcr" disabled>OCR解析して自動振り分け</button>
           <span class="ocr-status" id="ocrStatus"></span>
         </div>
@@ -513,31 +543,16 @@
         <label>手動追加カテゴリー</label>
         <select id="addCategory">
           <option value="char">人物（相関図）</option>
-          <option value="incident">事件（何が起きたか・手がかり・メモ）</option>
-          <option value="route">ルート</option>
-          <option value="timeline">時系列（n日目の事件）</option>
+          <option value="timeline">事件・出来事（時系列のn日目）</option>
         </select>
       </div>
-      <div class="form-group">
-        <label>タイトル / 人物名 / 事件名</label>
-        <input type="text" id="addTitle" placeholder="例：伊達 鍵、ブルームパークの事件">
-      </div>
-      <div class="form-group">
-        <label>肩書き / 日目（例：1日目）/ 場所</label>
-        <input type="text" id="addSub1" placeholder="例：ABIS捜査官 / 1日目 / 現場名">
-      </div>
-      <div class="form-group">
-        <label>関連ルート</label>
-        <input type="text" id="addSub2" value="共通序盤">
-      </div>
-      <div class="form-group">
-        <label>内容・手がかり・アリバイ・証言・メモ</label>
-        <textarea id="addNote" placeholder="手動で書くこともできます。"></textarea>
-      </div>
+      <div class="form-group"><label>タイトル / 人物名 / 事件名</label><input type="text" id="addTitle" placeholder="例：伊達 鍵、ブルームパークの事件"></div>
+      <div class="form-group"><label>肩書き / 日目（例：1日目）</label><input type="text" id="addSub1" placeholder="例：ABIS捜査官 / 1日目"></div>
+      <div class="form-group"><label>関連ルート</label><input type="text" id="addSub2" value="共通序盤"></div>
+      <div class="form-group"><label>内容・手がかり・アリバイ・証言・メモ</label><textarea id="addNote"></textarea></div>
       <div class="form-group">
         <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--accent-red);">
-          <input type="checkbox" id="addIsSpoiler">
-          ネタバレぼかし対象にする
+          <input type="checkbox" id="addIsSpoiler"> ネタバレぼかし対象にする
         </label>
       </div>
       <div class="modal-footer">
@@ -551,10 +566,7 @@
 <!-- MODAL: Group Frame -->
 <div class="modal-backdrop" id="groupModal">
   <div class="modal">
-    <h2>
-      <span id="groupModalTitle">グループ枠の設定</span>
-      <button class="small" onclick="closeModal('groupModal')">✕</button>
-    </h2>
+    <h2><span id="groupModalTitle">グループ枠の設定</span><button class="small" onclick="closeModal('groupModal')">✕</button></h2>
     <form id="groupForm">
       <input type="hidden" id="editGroupId">
       <div class="form-group"><label>所属・グループ名</label><input type="text" id="editGroupName" required></div>
@@ -584,10 +596,7 @@
 <!-- MODAL: Character Detail -->
 <div class="modal-backdrop" id="charDetailModal">
   <div class="modal">
-    <h2>
-      <span id="charDetailHeader">人物詳細</span>
-      <button class="small" onclick="closeModal('charDetailModal')">✕</button>
-    </h2>
+    <h2><span id="charDetailHeader">人物詳細</span><button class="small" onclick="closeModal('charDetailModal')">✕</button></h2>
     <form id="charDetailForm">
       <input type="hidden" id="editCharId">
       <div style="display:flex; gap:12px; align-items:center; margin-bottom:12px;">
@@ -611,13 +620,13 @@
           <option value="#7c3aed">パープル（その他）</option>
         </select>
       </div>
-      <div class="form-group">
-        <label>アリバイ・証言・今までの事件メモ</label>
-        <textarea id="editCharMemo" placeholder="事件当時のアリバイ、証言、手がかりメモなど"></textarea>
-      </div>
-      <div class="form-group">
-        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--accent-red);">
-          <input type="checkbox" id="editCharSpoiler"> ネタバレぼかし対象にする
+      <div class="form-group"><label>アリバイ・証言・事件メモ</label><textarea id="editCharMemo"></textarea></div>
+      <div class="form-group" style="display:flex; gap:16px; flex-wrap:wrap;">
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--accent-orange);">
+          <input type="checkbox" id="editCharPinned"> 📌 位置をピン留め（移動・追従をロック）
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--accent-red);">
+          <input type="checkbox" id="editCharSpoiler"> ネタバレぼかし対象
         </label>
       </div>
       <div class="modal-footer">
@@ -629,18 +638,23 @@
   </div>
 </div>
 
-<!-- MODAL: Relation Add -->
+<!-- MODAL: Relation Add (Straight / Arch Up ︹ / Arch Down ︺) -->
 <div class="modal-backdrop" id="relModal">
   <div class="modal">
-    <h2>
-      <span>関係線を追加</span>
-      <button class="small" onclick="closeModal('relModal')">✕</button>
-    </h2>
+    <h2><span>関係線を追加</span><button class="small" onclick="closeModal('relModal')">✕</button></h2>
     <form id="relForm">
       <div class="form-group"><label>人物A</label><select id="relFrom"></select></div>
       <div class="form-group"><label>人物B</label><select id="relTo"></select></div>
-      <div class="form-group"><label>関係ラベル</label><input type="text" id="relLabel" required></div>
-      <div class="form-group"><label>関連ルート</label><input type="text" id="relRoute"></div>
+      <div class="form-group"><label>関係ラベル</label><input type="text" id="relLabel" placeholder="例：相棒、親子、容疑" required></div>
+      <div class="form-group">
+        <label>線の形</label>
+        <select id="relShape">
+          <option value="straight">直線（─）</option>
+          <option value="arch-up">上アーチ・コ字（︹）</option>
+          <option value="arch-down">下アーチ・コ字（︺）</option>
+        </select>
+      </div>
+      <div class="form-group"><label>関連ルート</label><input type="text" id="relRoute" placeholder="空欄で全ルート表示"></div>
       <div class="form-group">
         <label>線の色</label>
         <select id="relType">
@@ -661,10 +675,7 @@
 <!-- MODAL: Day Node Incident Popup -->
 <div class="modal-backdrop" id="dayPopupModal">
   <div class="modal">
-    <h2>
-      <span id="dayPopupHeader">1日目：事件メモ</span>
-      <button class="small" onclick="closeModal('dayPopupModal')">✕</button>
-    </h2>
+    <h2><span id="dayPopupHeader">1日目：事件メモ</span><button class="small" onclick="closeModal('dayPopupModal')">✕</button></h2>
     <div id="dayPopupBody"></div>
     <div class="modal-footer">
       <button type="button" class="danger" id="btnDeleteDay">この日を削除</button>
@@ -677,10 +688,7 @@
 <!-- MODAL: Add Branch / Day -->
 <div class="modal-backdrop" id="branchModal">
   <div class="modal">
-    <h2>
-      <span id="branchModalTitle">ルート分岐を追加</span>
-      <button class="small" onclick="closeModal('branchModal')">✕</button>
-    </h2>
+    <h2><span id="branchModalTitle">ルート分岐を追加</span><button class="small" onclick="closeModal('branchModal')">✕</button></h2>
     <form id="branchForm">
       <input type="hidden" id="branchMode">
       <div class="form-group"><label id="branchLabel1">ルート名</label><input type="text" id="branchName" required></div>
@@ -700,30 +708,27 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'aisf_investigation_board_v4';
+const STORAGE_KEY = 'aisf_investigation_board_v6';
 const API_KEY_STORAGE = 'aisf_gemini_api_key';
 
 const DEFAULT_DATA = {
   groups: [
-    { id: 'g1', name: 'ABIS捜査班', color: '#3b5ba9', x: 140, y: 60, w: 540, h: 250 },
-    { id: 'g2', name: '沖浦家・周辺', color: '#16a34a', x: 140, y: 360, w: 360, h: 240 }
+    { id: 'g1', name: 'ABIS捜査班', color: '#3b5ba9', x: 140, y: 60, w: 540, h: 250, route: '共通序盤' },
+    { id: 'g2', name: '沖浦家・周辺', color: '#16a34a', x: 140, y: 360, w: 360, h: 240, route: '共通序盤' }
   ],
   characters: [
-    { id: 'c1', name: '伊達 鍵', role: 'ABIS捜査官', color: '#3b5ba9', x: 180, y: 120, route: '共通序盤', photo: '', memo: '主人公。左目にAIボール「アイボゥ」を持つ。', spoiler: false },
-    { id: 'c2', name: 'アイボゥ', role: '自律型AI眼球', color: '#3b5ba9', x: 350, y: 120, route: '共通序盤', photo: '', memo: '伊達の相棒。捜査をサポートする。', spoiler: false },
-    { id: 'c3', name: 'ボス', role: 'ABIS司令官', color: '#3b5ba9', x: 520, y: 120, route: '共通序盤', photo: '', memo: '伊達の上司。', spoiler: false },
-    { id: 'c4', name: '沖浦 みずき', role: '居候の小学生', color: '#16a34a', x: 180, y: 420, route: '共通序盤', photo: '', memo: '伊達の家に住んでいる。', spoiler: false }
+    { id: 'c1', name: '伊達 鍵', role: 'ABIS捜査官', color: '#3b5ba9', x: 180, y: 120, route: '共通序盤', photo: '', memo: '主人公。左目にAIボール「アイボゥ」を持つ。', spoiler: false, pinned: false },
+    { id: 'c2', name: 'アイボゥ', role: '自律型AI眼球', color: '#3b5ba9', x: 350, y: 120, route: '共通序盤', photo: '', memo: '伊達の相棒。捜査をサポートする。', spoiler: false, pinned: false },
+    { id: 'c3', name: 'ボス', role: 'ABIS司令官', color: '#3b5ba9', x: 520, y: 120, route: '共通序盤', photo: '', memo: '伊達の上司。', spoiler: false, pinned: false },
+    { id: 'c4', name: '沖浦 みずき', role: '居候の小学生', color: '#16a34a', x: 180, y: 420, route: '共通序盤', photo: '', memo: '伊達の家に住んでいる。', spoiler: false, pinned: false }
   ],
   relations: [
-    { id: 'r1', from: 'c1', to: 'c2', label: '相棒', color: '#2563eb', route: '共通序盤' },
-    { id: 'r2', from: 'c1', to: 'c3', label: '上司・部下', color: '#2563eb', route: '共通序盤' },
-    { id: 'r3', from: 'c1', to: 'c4', label: '同居', color: '#16a34a', route: '共通序盤' }
-  ],
-  incidents: [
-    { id: 'i1', title: '捜査開始：最初の事件', place: '現場の場所', route: '共通序盤', note: 'ゲームを進めながら、何が起きたか・手がかり・アリバイを追記できます。', photo: '', spoiler: false }
+    { id: 'r1', from: 'c1', to: 'c2', label: '相棒', color: '#2563eb', route: '共通序盤', shape: 'straight' },
+    { id: 'r2', from: 'c1', to: 'c3', label: '上司・部下', color: '#2563eb', route: '共通序盤', shape: 'arch-up' },
+    { id: 'r3', from: 'c1', to: 'c4', label: '同居', color: '#16a34a', route: '共通序盤', shape: 'straight' }
   ],
   routes: [
-    { id: 'rt1', title: '共通序盤', branch: '1日目〜', dir: 'main', pos: 1, note: 'メインの時間軸です。上下に分岐を追加できます。', spoiler: false }
+    { id: 'rt1', title: '共通序盤', dir: 'main', pos: 1 }
   ],
   timelineDays: [
     { id: 'd1', route: '共通序盤', dayLabel: '1日目', pos: 1, dir: 'main', eventTitle: '捜査開始', whatHappened: 'ここから判明した事件の内容を記録します。', clues: '現場で見つけた手がかり', memo: '気になったこと', spoiler: false }
@@ -732,23 +737,26 @@ const DEFAULT_DATA = {
 
 let state = loadState();
 let boardZoom = 1.0;
+let isEditMode = false;
 let pendingFiles = [];
 let pendingCroppedUrls = [];
 let pendingBase64Images = [];
+let pendingAiRoute = '共通序盤';
 let activeDayId = null;
-
-// Cropper state
 let cropSourceImg = null;
 let cropCallback = null;
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('aisf_investigation_board_v3');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('aisf_investigation_board_v5') || localStorage.getItem('aisf_investigation_board_v4');
     if (raw) {
       const p = JSON.parse(raw);
       return {
-        groups: p.groups || [], characters: p.characters || [], relations: p.relations || [],
-        incidents: p.incidents || [], routes: p.routes || [], timelineDays: p.timelineDays || []
+        groups: (p.groups || []).map(g => ({ route: g.route || '', ...g })),
+        characters: (p.characters || []).map(c => ({ pinned: false, ...c })),
+        relations: (p.relations || []).map(r => ({ shape: 'straight', ...r })),
+        routes: p.routes || [{ id: 'rt1', title: '共通序盤', dir: 'main', pos: 1 }],
+        timelineDays: p.timelineDays || []
       };
     }
   } catch (e) {}
@@ -758,6 +766,102 @@ function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   catch (e) { alert('保存容量が上限に近づきました。JSON保存でバックアップしてください。'); }
 }
+
+/* Mode Toggle (Read-Only vs Edit) */
+const btnModeRead = document.getElementById('btnModeRead');
+const btnModeEdit = document.getElementById('btnModeEdit');
+const editTools = document.getElementById('editTools');
+const boardWrapper = document.getElementById('boardWrapper');
+const modeHintBanner = document.getElementById('modeHintBanner');
+
+function setMode(edit) {
+  isEditMode = edit;
+  btnModeRead.classList.toggle('active', !edit);
+  btnModeEdit.classList.toggle('active', edit);
+  boardWrapper.classList.toggle('mode-read', !edit);
+  editTools.style.display = edit ? 'inline-flex' : 'none';
+  modeHintBanner.innerHTML = edit
+    ? '<strong>編集モード中：</strong>グループ枠の移動・サイズ変更、人物カードのドラッグ、追加ボタンが使えます。'
+    : '<strong>読み取りモード中：</strong>誤操作を防いでいます。指2本（ピンチ）で拡大縮小、カードのタップで詳細メモを表示できます。';
+}
+btnModeRead.addEventListener('click', () => setMode(false));
+btnModeEdit.addEventListener('click', () => setMode(true));
+
+/* Two-finger Pinch-to-Zoom (and Ctrl+Wheel for PC) */
+let pinchStartDist = 0;
+let pinchStartZoom = 1.0;
+
+function getTouchDist(touches) {
+  const dx = touches[0].clientX - touches[1].clientX;
+  const dy = touches[0].clientY - touches[1].clientY;
+  return Math.hypot(dx, dy);
+}
+function applyZoom() {
+  document.getElementById('boardViewport').style.transform = `scale(${boardZoom})`;
+  document.getElementById('zoomLabel').textContent = `${Math.round(boardZoom * 100)}%（2本指で拡大縮小）`;
+}
+boardWrapper.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 2) {
+    pinchStartDist = getTouchDist(e.touches);
+    pinchStartZoom = boardZoom;
+  }
+}, { passive: true });
+boardWrapper.addEventListener('touchmove', (e) => {
+  if (e.touches.length === 2 && pinchStartDist > 0) {
+    e.preventDefault();
+    const scale = getTouchDist(e.touches) / pinchStartDist;
+    boardZoom = Math.min(2.5, Math.max(0.35, +(pinchStartZoom * scale).toFixed(2)));
+    applyZoom();
+  }
+}, { passive: false });
+boardWrapper.addEventListener('touchend', () => { pinchStartDist = 0; }, { passive: true });
+boardWrapper.addEventListener('wheel', (e) => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  const delta = e.deltaY < 0 ? 0.1 : -0.1;
+  boardZoom = Math.min(2.5, Math.max(0.35, +(boardZoom + delta).toFixed(2)));
+  applyZoom();
+}, { passive: false });
+
+/* Copy from ALL routes to a new route */
+document.getElementById('btnCopyRoute').addEventListener('click', () => {
+  document.getElementById('copyTargetRouteName').value = '';
+  openModal('copyRouteModal');
+});
+document.getElementById('copyRouteForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const target = document.getElementById('copyTargetRouteName').value.trim();
+  if (!target) return;
+  const now = Date.now();
+  const idMap = {};
+
+  const srcChars = state.characters;
+  const srcGroups = state.groups;
+  const srcRels = state.relations;
+
+  const newGroups = srcGroups.map((g, i) => ({ ...g, id: `g${now}_${i}`, route: target }));
+  const newChars = srcChars.map((c, i) => {
+    const newId = `c${now}_${i}`;
+    idMap[c.id] = newId;
+    return { ...c, id: newId, route: target };
+  });
+  const newRels = srcRels
+    .filter(r => idMap[r.from] && idMap[r.to])
+    .map((r, i) => ({ ...r, id: `r${now}_${i}`, from: idMap[r.from], to: idMap[r.to], route: target }));
+
+  state.groups.push(...newGroups);
+  state.characters.push(...newChars);
+  state.relations.push(...newRels);
+  if (!state.routes.some(r => r.title === target)) {
+    state.routes.push({ id: 'rt' + now, title: target, dir: 'down', pos: 4 });
+  }
+  saveState();
+  updateRouteFilterOptions();
+  document.getElementById('routeFilter').value = target;
+  renderAll();
+  closeModal('copyRouteModal');
+  alert(`すべてのルートから「${target}」へ人物${newChars.length}件・枠${newGroups.length}件・線${newRels.length}本をコピーしました。`);
+});
 
 /* Gemini API Key Management */
 function getApiKey() { return (localStorage.getItem(API_KEY_STORAGE) || '').trim(); }
@@ -780,19 +884,17 @@ document.getElementById('btnClearApiKey').addEventListener('click', () => {
   refreshAiUi(); closeModal('aiSettingsModal');
 });
 
-/* Manual Face Cropper Logic */
+/* Manual Face Cropper */
 function openCropper(file, callback) {
   const reader = new FileReader();
   reader.onload = (ev) => {
     const img = new Image();
     img.onload = () => {
-      cropSourceImg = img;
-      cropCallback = callback;
+      cropSourceImg = img; cropCallback = callback;
       document.getElementById('cropZoom').value = 1;
       document.getElementById('cropX').value = 50;
       document.getElementById('cropY').value = 25;
-      drawCropPreview();
-      openModal('cropModal');
+      drawCropPreview(); openModal('cropModal');
     };
     img.src = ev.target.result;
   };
@@ -808,19 +910,13 @@ function drawCropPreview() {
   document.getElementById('cropZoomVal').textContent = zoom.toFixed(1) + 'x';
   document.getElementById('cropXVal').textContent = Math.round(px * 100) + '%';
   document.getElementById('cropYVal').textContent = Math.round(py * 100) + '%';
-
   const side = Math.min(cropSourceImg.width, cropSourceImg.height) / zoom;
-  const maxSx = Math.max(0, cropSourceImg.width - side);
-  const maxSy = Math.max(0, cropSourceImg.height - side);
-  const sx = maxSx * px;
-  const sy = maxSy * py;
-
+  const sx = Math.max(0, cropSourceImg.width - side) * px;
+  const sy = Math.max(0, cropSourceImg.height - side) * py;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(cropSourceImg, sx, sy, side, side, 0, 0, canvas.width, canvas.height);
 }
-['cropZoom', 'cropX', 'cropY'].forEach(id => {
-  document.getElementById(id).addEventListener('input', drawCropPreview);
-});
+['cropZoom', 'cropX', 'cropY'].forEach(id => document.getElementById(id).addEventListener('input', drawCropPreview));
 document.getElementById('btnApplyCrop').addEventListener('click', () => {
   const dataUrl = document.getElementById('cropCanvas').toDataURL('image/jpeg', 0.85);
   closeModal('cropModal');
@@ -830,13 +926,9 @@ document.getElementById('btnApplyCrop').addEventListener('click', () => {
 /* Filters & Tabs */
 function getSelectedRoute() { return document.getElementById('routeFilter').value; }
 function isHideSpoilers() { return document.getElementById('hideSpoilers').checked; }
-function matchesRoute(r) {
-  const f = getSelectedRoute();
-  return f === 'ALL' || !r || r.includes(f);
-}
+function matchesRoute(r) { const f = getSelectedRoute(); return f === 'ALL' || !r || r.includes(f); }
 function updateRouteFilterOptions() {
-  const sel = document.getElementById('routeFilter');
-  const prev = sel.value;
+  const sel = document.getElementById('routeFilter'); const prev = sel.value;
   const set = new Set(['共通序盤']);
   state.routes.forEach(r => r.title && set.add(r.title));
   state.characters.forEach(c => (c.route || '').split(/[,、]/).forEach(x => x.trim() && set.add(x.trim())));
@@ -857,22 +949,13 @@ document.querySelectorAll('nav.bottom-nav button').forEach(btn => {
   });
 });
 
-/* Zoom */
-function applyZoom() {
-  document.getElementById('boardViewport').style.transform = `scale(${boardZoom})`;
-  document.getElementById('zoomLabel').textContent = Math.round(boardZoom * 100) + '%';
-}
-document.getElementById('btnZoomIn').addEventListener('click', () => { boardZoom = Math.min(2.0, +(boardZoom + 0.15).toFixed(2)); applyZoom(); });
-document.getElementById('btnZoomOut').addEventListener('click', () => { boardZoom = Math.max(0.4, +(boardZoom - 0.15).toFixed(2)); applyZoom(); });
-document.getElementById('btnZoomReset').addEventListener('click', () => { boardZoom = 1.0; applyZoom(); });
-
 /* Render Board */
 function renderBoard() {
   const groupsLayer = document.getElementById('groupsLayer');
   const charsLayer = document.getElementById('charsLayer');
   groupsLayer.innerHTML = ''; charsLayer.innerHTML = '';
 
-  state.groups.forEach(g => {
+  state.groups.filter(g => matchesRoute(g.route)).forEach(g => {
     const el = document.createElement('div');
     el.className = 'group-frame';
     el.style.left = g.x + 'px'; el.style.top = g.y + 'px';
@@ -881,7 +964,7 @@ function renderBoard() {
     el.style.background = hexToRgba(g.color, 0.06);
     el.innerHTML = `<div class="group-header" style="background:${g.color}"><span>${escapeHtml(g.name)}</span><button class="group-edit-btn" type="button">設定</button></div><div class="group-resize-handle"></div>`;
     el.querySelector('.group-edit-btn').addEventListener('click', (e) => { e.stopPropagation(); openGroupModal(g.id); });
-    attachGroupDrag(el.querySelector('.group-header'), el, g);
+    attachGroupDragWithChildren(el.querySelector('.group-header'), el, g);
     attachGroupResize(el.querySelector('.group-resize-handle'), el, g);
     groupsLayer.appendChild(el);
   });
@@ -890,45 +973,87 @@ function renderBoard() {
   const visibleChars = state.characters.filter(c => matchesRoute(c.route));
   visibleChars.forEach(c => {
     const card = document.createElement('div');
-    card.className = 'char-card';
+    card.className = 'char-card' + (c.pinned ? ' pinned' : '');
+    card.dataset.charId = c.id;
     card.style.left = c.x + 'px'; card.style.top = c.y + 'px';
+    const pinBadge = c.pinned ? `<div class="char-pin-badge" title="ピン留め中">📌</div>` : '';
     const avatar = c.photo ? `<div class="char-avatar"><img src="${c.photo}" alt=""></div>` : `<div class="char-avatar">${escapeHtml((c.name || '?').slice(0, 1))}</div>`;
     const badge = c.memo && c.memo.trim() ? `<div class="char-memo-dot">${c.spoiler && hideSp ? '⚠ 保護中' : '● メモあり'}</div>` : '';
-    card.innerHTML = `<div class="char-role-pill" style="background:${c.color || '#3b5ba9'}">${escapeHtml(c.role || '職業')}</div>${avatar}<div class="char-name">${escapeHtml(c.name)}</div>${badge}`;
+    card.innerHTML = `${pinBadge}<div class="char-role-pill" style="background:${c.color || '#3b5ba9'}">${escapeHtml(c.role || '職業')}</div>${avatar}<div class="char-name">${escapeHtml(c.name)}</div>${badge}`;
     attachCharDragAndTap(card, c);
     charsLayer.appendChild(card);
   });
   renderRelations(visibleChars.map(c => c.id));
 }
 
-function attachGroupDrag(handle, el, g) {
-  let sx, sy, ox, oy, pid = null;
-  handle.addEventListener('pointerdown', (e) => { if (e.target.tagName === 'BUTTON') return; pid = e.pointerId; handle.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = g.x; oy = g.y; });
-  handle.addEventListener('pointermove', (e) => { if (pid !== e.pointerId) return; g.x = Math.max(0, ox + (e.clientX - sx) / boardZoom); g.y = Math.max(0, oy + (e.clientY - sy) / boardZoom); el.style.left = g.x + 'px'; el.style.top = g.y + 'px'; });
-  const end = (e) => { if (pid === e.pointerId) { pid = null; saveState(); } };
+function attachGroupDragWithChildren(handle, el, g) {
+  let sx, sy, ox, oy, pid = null, carried = [];
+  handle.addEventListener('pointerdown', (e) => {
+    if (!isEditMode || e.target.tagName === 'BUTTON') return;
+    pid = e.pointerId; handle.setPointerCapture(pid);
+    sx = e.clientX; sy = e.clientY; ox = g.x; oy = g.y;
+    carried = [];
+    state.characters.forEach(c => {
+      if (c.pinned || !matchesRoute(c.route)) return;
+      const cx = c.x + 62, cy = c.y + 56;
+      if (cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h) {
+        const cardEl = document.querySelector(`.char-card[data-char-id="${c.id}"]`);
+        if (cardEl) carried.push({ char: c, el: cardEl, ox: c.x, oy: c.y });
+      }
+    });
+  });
+  handle.addEventListener('pointermove', (e) => {
+    if (!isEditMode || pid !== e.pointerId) return;
+    const dx = (e.clientX - sx) / boardZoom, dy = (e.clientY - sy) / boardZoom;
+    const newGx = Math.max(0, ox + dx), newGy = Math.max(0, oy + dy);
+    const adx = newGx - ox, ady = newGy - oy;
+    g.x = newGx; g.y = newGy; el.style.left = g.x + 'px'; el.style.top = g.y + 'px';
+    carried.forEach(item => {
+      item.char.x = Math.max(8, Math.min(2260, item.ox + adx));
+      item.char.y = Math.max(8, Math.min(1440, item.oy + ady));
+      item.el.style.left = item.char.x + 'px'; item.el.style.top = item.char.y + 'px';
+    });
+    if (carried.length) renderRelations();
+  });
+  const end = (e) => { if (pid === e.pointerId) { pid = null; carried = []; saveState(); } };
   handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
 }
+
 function attachGroupResize(handle, el, g) {
   let sx, sy, ow, oh, pid = null;
-  handle.addEventListener('pointerdown', (e) => { e.stopPropagation(); pid = e.pointerId; handle.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ow = g.w; oh = g.h; });
-  handle.addEventListener('pointermove', (e) => { if (pid !== e.pointerId) return; g.w = Math.max(180, ow + (e.clientX - sx) / boardZoom); g.h = Math.max(160, oh + (e.clientY - sy) / boardZoom); el.style.width = g.w + 'px'; el.style.height = g.h + 'px'; });
+  handle.addEventListener('pointerdown', (e) => { if (!isEditMode) return; e.stopPropagation(); pid = e.pointerId; handle.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ow = g.w; oh = g.h; });
+  handle.addEventListener('pointermove', (e) => { if (!isEditMode || pid !== e.pointerId) return; g.w = Math.max(180, ow + (e.clientX - sx) / boardZoom); g.h = Math.max(160, oh + (e.clientY - sy) / boardZoom); el.style.width = g.w + 'px'; el.style.height = g.h + 'px'; });
   const end = (e) => { if (pid === e.pointerId) { pid = null; saveState(); } };
   handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
 }
+
 function attachCharDragAndTap(card, c) {
+  if (!isEditMode) {
+    card.addEventListener('click', () => openCharDetail(c.id));
+    return;
+  }
   let sx, sy, ox, oy, moved = false, pid = null;
-  card.addEventListener('pointerdown', (e) => { pid = e.pointerId; card.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = c.x; oy = c.y; moved = false; card.classList.add('dragging'); });
+  card.addEventListener('pointerdown', (e) => {
+    pid = e.pointerId; card.setPointerCapture(pid);
+    sx = e.clientX; sy = e.clientY; ox = c.x; oy = c.y; moved = false;
+    if (!c.pinned) card.classList.add('dragging');
+  });
   card.addEventListener('pointermove', (e) => {
-    if (pid !== e.pointerId) return;
+    if (pid !== e.pointerId || c.pinned) return;
     const dx = (e.clientX - sx) / boardZoom, dy = (e.clientY - sy) / boardZoom;
     if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
     c.x = Math.max(8, Math.min(2260, ox + dx)); c.y = Math.max(8, Math.min(1440, oy + dy));
     card.style.left = c.x + 'px'; card.style.top = c.y + 'px'; renderRelations();
   });
-  const end = (e) => { if (pid !== e.pointerId) return; card.classList.remove('dragging'); pid = null; if (moved) saveState(); else openCharDetail(c.id); };
+  const end = (e) => {
+    if (pid !== e.pointerId) return;
+    card.classList.remove('dragging'); pid = null;
+    if (moved && !c.pinned) saveState(); else openCharDetail(c.id);
+  };
   card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
 }
 
+/* Relations SVG: Straight, Arch-Up (︹), Arch-Down (︺) */
 function renderRelations(visibleIds) {
   const svg = document.getElementById('relationsSvg'); svg.innerHTML = '';
   const ns = 'http://www.w3.org/2000/svg';
@@ -937,16 +1062,43 @@ function renderRelations(visibleIds) {
     if (!idSet.has(r.from) || !idSet.has(r.to) || !matchesRoute(r.route)) return;
     const a = state.characters.find(c => c.id === r.from), b = state.characters.find(c => c.id === r.to);
     if (!a || !b) return;
-    const x1 = a.x + 62, y1 = a.y + 56, x2 = b.x + 62, y2 = b.y + 56;
-    const line = document.createElementNS(ns, 'line');
-    line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2); line.setAttribute('y2', y2);
-    line.setAttribute('stroke', r.color || '#2563eb'); line.setAttribute('stroke-width', '2.5'); svg.appendChild(line);
-    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, w = Math.max(44, (r.label || '').length * 12 + 16);
+
+    const x1 = a.x + 62, y1 = a.y + 56;
+    const x2 = b.x + 62, y2 = b.y + 56;
+    const shape = r.shape || 'straight';
+    let lx = (x1 + x2) / 2, ly = (y1 + y2) / 2;
+
+    if (shape === 'arch-up' || shape === 'arch-down') {
+      const offset = 88;
+      const midY = shape === 'arch-up' ? Math.min(y1, y2) - offset : Math.max(y1, y2) + offset;
+      const path = document.createElementNS(ns, 'path');
+      const d = `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`;
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', r.color || '#2563eb');
+      path.setAttribute('stroke-width', '2.5');
+      path.setAttribute('stroke-linejoin', 'round');
+      svg.appendChild(path);
+      ly = midY;
+    } else {
+      const line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+      line.setAttribute('stroke', r.color || '#2563eb'); line.setAttribute('stroke-width', '2.5');
+      svg.appendChild(line);
+    }
+
+    const w = Math.max(44, (r.label || '').length * 12 + 16);
     const rect = document.createElementNS(ns, 'rect');
-    rect.setAttribute('x', mx - w / 2); rect.setAttribute('y', my - 11); rect.setAttribute('width', w); rect.setAttribute('height', 22); rect.setAttribute('class', 'rel-label-bg'); svg.appendChild(rect);
+    rect.setAttribute('x', lx - w / 2); rect.setAttribute('y', ly - 11); rect.setAttribute('width', w); rect.setAttribute('height', 22); rect.setAttribute('class', 'rel-label-bg');
+    svg.appendChild(rect);
     const text = document.createElementNS(ns, 'text');
-    text.setAttribute('x', mx); text.setAttribute('y', my); text.setAttribute('fill', r.color || '#2563eb'); text.setAttribute('class', 'rel-label-text'); text.textContent = r.label;
-    text.addEventListener('click', (e) => { e.stopPropagation(); if (confirm(`関係線「${r.label}」を削除しますか？`)) { state.relations = state.relations.filter(x => x.id !== r.id); saveState(); renderRelations(); } });
+    text.setAttribute('x', lx); text.setAttribute('y', ly); text.setAttribute('fill', r.color || '#2563eb'); text.setAttribute('class', 'rel-label-text'); text.textContent = r.label;
+    text.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isEditMode && confirm(`関係線「${r.label}」を削除しますか？`)) {
+        state.relations = state.relations.filter(x => x.id !== r.id); saveState(); renderRelations();
+      }
+    });
     svg.appendChild(text);
   });
 }
@@ -1010,27 +1162,6 @@ document.getElementById('btnDeleteDay').addEventListener('click', () => {
   saveState(); renderTimeline(); closeModal('dayPopupModal');
 });
 
-/* Render Incidents & Routes */
-function renderIncidents() {
-  const el = document.getElementById('incidentsList'); const hideSp = isHideSpoilers();
-  const list = state.incidents.filter(i => matchesRoute(i.route));
-  el.innerHTML = list.length ? list.map(item => `
-    <div class="info-card">
-      <div class="info-card-header"><h3 class="info-card-title">${escapeHtml(item.title)}</h3><button class="danger small" onclick="deleteItem('incidents','${item.id}')">削除</button></div>
-      <div class="tag-row">${item.place ? `<span class="tag place">📍 ${escapeHtml(item.place)}</span>` : ''}${item.route ? `<span class="tag route">${escapeHtml(item.route)}</span>` : ''}${item.spoiler ? `<span class="tag spoiler">ネタバレ</span>` : ''}</div>
-      ${item.photo ? `<img class="info-photo ${item.spoiler && hideSp ? 'spoiler-blur' : ''}" src="${item.photo}">` : ''}
-      <div class="info-body ${item.spoiler && hideSp ? 'spoiler-blur' : ''}">${escapeHtml(item.note || '')}</div>
-    </div>`).join('') : '<div class="hint-banner">まだ事件メモがありません。右下の「＋」から追加できます。</div>';
-}
-function renderRoutes() {
-  document.getElementById('routesList').innerHTML = state.routes.map(r => `
-    <div class="info-card">
-      <div class="info-card-header"><h3 class="info-card-title">${escapeHtml(r.title)}</h3><span class="tag route">${r.dir === 'up' ? '上分岐' : r.dir === 'down' ? '下分岐' : 'メイン'}</span></div>
-      <div class="info-body">${escapeHtml(r.note || '')}</div>
-    </div>`).join('');
-}
-function deleteItem(col, id) { if (!confirm('削除しますか？')) return; state[col] = state[col].filter(x => x.id !== id); saveState(); renderAll(); }
-
 /* Modals */
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
@@ -1042,8 +1173,7 @@ document.getElementById('fabAdd').addEventListener('click', () => {
   document.getElementById('btnRunOcr').disabled = true;
   document.getElementById('btnRunGemini').disabled = true;
   document.getElementById('ocrStatus').textContent = '';
-  refreshAiUi();
-  openModal('addModal');
+  refreshAiUi(); openModal('addModal');
 });
 document.getElementById('btnAddChar').addEventListener('click', () => { document.getElementById('fabAdd').click(); document.getElementById('addCategory').value = 'char'; });
 document.getElementById('btnAddGroup').addEventListener('click', () => openGroupModal(null));
@@ -1062,8 +1192,9 @@ function openGroupModal(id) {
 document.getElementById('groupForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const id = document.getElementById('editGroupId').value;
+  const route = getSelectedRoute() === 'ALL' ? '' : getSelectedRoute();
   const obj = { name: document.getElementById('editGroupName').value.trim(), color: document.getElementById('editGroupColor').value, w: parseInt(document.getElementById('editGroupW').value, 10) || 420, h: parseInt(document.getElementById('editGroupH').value, 10) || 260 };
-  if (id) Object.assign(state.groups.find(x => x.id === id), obj); else state.groups.push({ id: 'g' + Date.now(), x: 180, y: 180, ...obj });
+  if (id) Object.assign(state.groups.find(x => x.id === id), obj); else state.groups.push({ id: 'g' + Date.now(), x: 180, y: 180, route, ...obj });
   saveState(); renderBoard(); closeModal('groupModal');
 });
 document.getElementById('btnDeleteGroup').addEventListener('click', () => {
@@ -1082,7 +1213,7 @@ document.getElementById('btnAddBranch').addEventListener('click', () => {
 });
 document.getElementById('btnAddDay').addEventListener('click', () => {
   document.getElementById('branchMode').value = 'day';
-  document.getElementById('branchModalTitle').textContent = 'n日目を追加';
+  document.getElementById('branchModalTitle').textContent = 'n日目（事件）を追加';
   document.getElementById('branchLabel1').textContent = '日目ラベル（例：2日目）';
   document.getElementById('branchParentGroup').style.display = 'block';
   document.getElementById('branchEventGroup').style.display = 'block';
@@ -1095,7 +1226,7 @@ document.getElementById('branchForm').addEventListener('submit', (e) => {
   const name = document.getElementById('branchName').value.trim();
   const dir = document.getElementById('branchDir').value;
   const pos = parseInt(document.getElementById('branchPos').value, 10) || 4;
-  if (mode === 'branch') state.routes.push({ id: 'rt' + Date.now(), title: name, dir, pos, note: '分岐ルート' });
+  if (mode === 'branch') state.routes.push({ id: 'rt' + Date.now(), title: name, dir, pos });
   else state.timelineDays.push({ id: 'd' + Date.now(), route: document.getElementById('branchParent').value, dayLabel: name, pos, dir: dir === 'up' || dir === 'down' ? dir : 'main', eventTitle: document.getElementById('branchEventTitle').value.trim() || '事件メモ', whatHappened: '', clues: '', memo: '', spoiler: false });
   saveState(); renderAll(); closeModal('branchModal');
 });
@@ -1117,53 +1248,97 @@ document.getElementById('addPhotoInput').addEventListener('change', async (e) =>
   }
 });
 
-/* Gemini AI Structured Auto-Distribution */
+/* Gemini AI Parse -> Preview */
 document.getElementById('btnRunGemini').addEventListener('click', async () => {
   const apiKey = getApiKey();
   if (!apiKey || !pendingBase64Images.length) return;
   const status = document.getElementById('ocrStatus');
   const btn = document.getElementById('btnRunGemini');
-  btn.disabled = true; status.textContent = 'Gemini AIで解析・要約中...';
-  const route = document.getElementById('addSub2').value.trim() || '共通序盤';
+  btn.disabled = true; status.textContent = 'Gemini AIで解析中...';
+  pendingAiRoute = document.getElementById('addSub2').value.trim() || '共通序盤';
 
   try {
     const parts = [
-      { text: 'あなたは推理ゲームの捜査メモ整理AIです。添付されたゲームのスクリーンショットから情報を読み取り、以下のJSON形式のみを返してください（マークダウンの```json等は不要）。\n{"characters":[{"name":"人物名","role":"職業・立場","memo":"アリバイや証言・特徴"}],"incidents":[{"title":"事件名","place":"場所","note":"何が起きたか・手がかり"}],"timeline":[{"dayLabel":"1日目など","eventTitle":"事件タイトル","whatHappened":"何が起きたか","clues":"手がかり","memo":"メモ"}]}' }
+      { text: 'あなたは推理ゲームの捜査メモ整理AIです。添付されたゲームのスクリーンショットから情報を読み取り、以下のJSON形式のみを返してください（マークダウンの```json等は不要）。\n{"characters":[{"name":"人物名","role":"職業・立場","memo":"アリバイや証言・特徴"}],"timeline":[{"dayLabel":"1日目など","eventTitle":"事件タイトル","whatHappened":"何が起きたか","clues":"手がかり","memo":"メモ"}]}' }
     ];
-    pendingBase64Images.forEach(dataUrl => {
-      parts.push({ inline_data: { mime_type: 'image/jpeg', data: dataUrl.split(',')[1] } });
-    });
-
+    pendingBase64Images.forEach(dataUrl => parts.push({ inline_data: { mime_type: 'image/jpeg', data: dataUrl.split(',')[1] } }));
     const resp = await fetch(`[https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=$](https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=$){encodeURIComponent(apiKey)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts }] })
     });
     if (!resp.ok) throw new Error('APIエラー: ' + resp.status);
     const data = await resp.json();
-    let raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-    raw = raw.replace(/```json|```/g, '').trim();
+    let raw = (data.candidates?.[0]?.content?.parts?.[0]?.text || '{}').replace(/```json|```/g, '').trim();
     const parsed = JSON.parse(raw);
-
-    let cCnt = 0, iCnt = 0, tCnt = 0;
-    (parsed.characters || []).forEach((c, idx) => {
-      state.characters.push({ id: 'c' + Date.now() + idx, name: c.name || '不明', role: c.role || '関係者', color: '#3b5ba9', route, x: 140 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo: pendingCroppedUrls[idx] || pendingCroppedUrls[0] || '', memo: c.memo || '', spoiler: false });
-      cCnt++;
-    });
-    (parsed.incidents || []).forEach((inc, idx) => {
-      state.incidents.unshift({ id: 'i' + Date.now() + idx, title: inc.title || '事件メモ', place: inc.place || '', route, note: inc.note || '', photo: pendingCroppedUrls[0] || '', spoiler: false });
-      iCnt++;
-    });
-    (parsed.timeline || []).forEach((tl, idx) => {
-      state.timelineDays.push({ id: 'd' + Date.now() + idx, route, dayLabel: tl.dayLabel || 'n日目', pos: Math.min(10, state.timelineDays.length + 1), dir: 'main', eventTitle: tl.eventTitle || '事件', whatHappened: tl.whatHappened || '', clues: tl.clues || '', memo: tl.memo || '', spoiler: false });
-      tCnt++;
-    });
-    saveState(); renderAll();
-    status.textContent = `AI振り分け完了！人物${cCnt}・事件${iCnt}・時系列${tCnt}を追加しました。`;
+    status.textContent = '解析完了。プレビューを確認してください。';
+    openAiPreviewModal(parsed);
   } catch (err) {
     console.error(err);
     status.textContent = 'AI解析に失敗しました。キーを確認するかOCRをお試しください。';
   } finally { btn.disabled = false; }
+});
+
+function openAiPreviewModal(parsed) {
+  const container = document.getElementById('aiPreviewContainer');
+  let html = '';
+  const chars = parsed.characters || [];
+  html += `<div class="preview-section-title">👥 人物（${chars.length}件）</div>`;
+  html += chars.length ? chars.map((c, i) => `
+    <div class="preview-item" data-type="char" data-idx="${i}">
+      <div class="preview-item-head"><input type="checkbox" class="pv-check" checked> 登録する</div>
+      <input type="text" class="pv-name" value="${escapeHtml(c.name || '')}" placeholder="人物名">
+      <input type="text" class="pv-role" value="${escapeHtml(c.role || '')}" placeholder="職業・立場">
+      <textarea class="pv-memo" placeholder="アリバイ・証言・メモ">${escapeHtml(c.memo || '')}</textarea>
+    </div>`).join('') : '<div style="font-size:12px; color:var(--md-on-surface-variant);">抽出された人物はありません</div>';
+
+  const tls = parsed.timeline || [];
+  html += `<div class="preview-section-title">🕒 時系列の事件（${tls.length}件）</div>`;
+  html += tls.length ? tls.map((t, i) => `
+    <div class="preview-item" data-type="timeline" data-idx="${i}">
+      <div class="preview-item-head"><input type="checkbox" class="pv-check" checked> 登録する</div>
+      <input type="text" class="pv-day" value="${escapeHtml(t.dayLabel || '')}" placeholder="1日目など">
+      <input type="text" class="pv-event" value="${escapeHtml(t.eventTitle || '')}" placeholder="事件タイトル">
+      <textarea class="pv-what" placeholder="何が起きたか">${escapeHtml(t.whatHappened || '')}</textarea>
+      <textarea class="pv-clues" placeholder="手がかり">${escapeHtml(t.clues || '')}</textarea>
+      <textarea class="pv-tmemo" placeholder="メモ">${escapeHtml(t.memo || '')}</textarea>
+    </div>`).join('') : '<div style="font-size:12px; color:var(--md-on-surface-variant);">抽出された事件はありません</div>';
+
+  container.innerHTML = html;
+  openModal('aiPreviewModal');
+}
+
+document.getElementById('btnCommitAiPreview').addEventListener('click', () => {
+  const container = document.getElementById('aiPreviewContainer');
+  let cCnt = 0, tCnt = 0;
+  container.querySelectorAll('.preview-item[data-type="char"]').forEach((el, idx) => {
+    if (!el.querySelector('.pv-check').checked) return;
+    state.characters.push({
+      id: 'c' + Date.now() + idx,
+      name: el.querySelector('.pv-name').value.trim() || '不明',
+      role: el.querySelector('.pv-role').value.trim() || '関係者',
+      color: '#3b5ba9', route: pendingAiRoute,
+      x: 140 + (state.characters.length % 6) * 155,
+      y: 120 + Math.floor(state.characters.length / 6) * 155,
+      photo: pendingCroppedUrls[idx] || pendingCroppedUrls[0] || '',
+      memo: el.querySelector('.pv-memo').value.trim(), spoiler: false, pinned: false
+    });
+    cCnt++;
+  });
+  container.querySelectorAll('.preview-item[data-type="timeline"]').forEach((el, idx) => {
+    if (!el.querySelector('.pv-check').checked) return;
+    state.timelineDays.push({
+      id: 'd' + Date.now() + idx, route: pendingAiRoute,
+      dayLabel: el.querySelector('.pv-day').value.trim() || 'n日目',
+      pos: Math.min(10, state.timelineDays.length + 1), dir: 'main',
+      eventTitle: el.querySelector('.pv-event').value.trim() || '事件',
+      whatHappened: el.querySelector('.pv-what').value.trim(),
+      clues: el.querySelector('.pv-clues').value.trim(),
+      memo: el.querySelector('.pv-tmemo').value.trim(), spoiler: false
+    });
+    tCnt++;
+  });
+  saveState(); renderAll(); closeModal('aiPreviewModal'); closeModal('addModal');
+  alert(`登録完了！人物${cCnt}件・時系列の事件${tCnt}件を追加しました。`);
 });
 
 /* Fallback Tesseract OCR */
@@ -1172,7 +1347,7 @@ document.getElementById('btnRunOcr').addEventListener('click', async () => {
   const btn = document.getElementById('btnRunOcr');
   const status = document.getElementById('ocrStatus');
   btn.disabled = true;
-  let addedInc = 0, addedChar = 0, addedDay = 0;
+  let addedChar = 0, addedDay = 0;
   for (let i = 0; i < pendingFiles.length; i++) {
     status.textContent = `OCR解析中 (${i + 1}/${pendingFiles.length})...`;
     try {
@@ -1181,15 +1356,18 @@ document.getElementById('btnRunOcr').addEventListener('click', async () => {
       const firstLine = (text.split('\n')[0] || '新規情報').slice(0, 20);
       const photo = pendingCroppedUrls[i] || '';
       const route = document.getElementById('addSub2').value.trim() || '共通序盤';
-      if (/事件|遺体|発見|殺害|現場|手がかり|証拠/.test(text)) { state.incidents.unshift({ id: 'i' + Date.now() + i, title: firstLine, place: '', route, note: text, photo, spoiler: false }); addedInc++; }
-      else if (/アリバイ|証言|供述|話していた|見かけた|日目/.test(text)) {
+      if (/事件|遺体|発見|殺害|現場|手がかり|証拠|アリバイ|証言|供述|日目/.test(text)) {
         const dayMatch = text.match(/\d+\s*日目/);
-        state.timelineDays.push({ id: 'd' + Date.now() + i, route, dayLabel: dayMatch ? dayMatch[0] : `メモ${i + 1}`, pos: Math.min(10, state.timelineDays.length + 1), dir: 'main', eventTitle: firstLine, whatHappened: text, clues: '', memo: 'OCR自動追加', spoiler: false }); addedDay++;
-      } else { state.characters.push({ id: 'c' + Date.now() + i, name: firstLine, role: '自動登録', color: '#3b5ba9', route, x: 120 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo, memo: text, spoiler: false }); addedChar++; }
+        state.timelineDays.push({ id: 'd' + Date.now() + i, route, dayLabel: dayMatch ? dayMatch[0] : `メモ${i + 1}`, pos: Math.min(10, state.timelineDays.length + 1), dir: 'main', eventTitle: firstLine, whatHappened: text, clues: '', memo: 'OCR自動追加', spoiler: false });
+        addedDay++;
+      } else {
+        state.characters.push({ id: 'c' + Date.now() + i, name: firstLine, role: '自動登録', color: '#3b5ba9', route, x: 120 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo, memo: text, spoiler: false, pinned: false });
+        addedChar++;
+      }
     } catch (err) { console.error(err); }
   }
   saveState(); renderAll();
-  status.textContent = `OCR完了！事件${addedInc}・人物${addedChar}・時系列${addedDay}に振り分けました。`;
+  status.textContent = `OCR完了！人物${addedChar}・時系列の事件${addedDay}に振り分けました。`;
   btn.disabled = false;
 });
 
@@ -1202,14 +1380,12 @@ document.getElementById('addForm').addEventListener('submit', (e) => {
   const note = document.getElementById('addNote').value.trim();
   const spoiler = document.getElementById('addIsSpoiler').checked;
   const photo = pendingCroppedUrls[0] || '';
-  if (cat === 'char') state.characters.push({ id: 'c' + Date.now(), name: title, role: sub1 || '職業', color: '#3b5ba9', route, x: 180 + (state.characters.length % 6) * 150, y: 120 + Math.floor(state.characters.length / 6) * 150, photo, memo: note, spoiler });
-  else if (cat === 'incident') state.incidents.unshift({ id: 'i' + Date.now(), title, place: sub1, route, note, photo, spoiler });
-  else if (cat === 'route') state.routes.push({ id: 'rt' + Date.now(), title, dir: 'down', pos: 4, note });
+  if (cat === 'char') state.characters.push({ id: 'c' + Date.now(), name: title, role: sub1 || '職業', color: '#3b5ba9', route, x: 180 + (state.characters.length % 6) * 150, y: 120 + Math.floor(state.characters.length / 6) * 150, photo, memo: note, spoiler, pinned: false });
   else state.timelineDays.push({ id: 'd' + Date.now(), route, dayLabel: sub1 || 'n日目', pos: Math.min(10, state.timelineDays.length + 1), dir: 'main', eventTitle: title, whatHappened: note, clues: '', memo: '', spoiler });
   saveState(); renderAll(); closeModal('addModal');
 });
 
-/* Character Detail (triggers Manual Cropper when picking a photo) */
+/* Character Detail */
 function openCharDetail(id) {
   const c = state.characters.find(x => x.id === id); if (!c) return;
   document.getElementById('editCharId').value = c.id;
@@ -1219,6 +1395,7 @@ function openCharDetail(id) {
   document.getElementById('editCharRoute').value = c.route || '共通序盤';
   document.getElementById('editCharColor').value = c.color || '#3b5ba9';
   document.getElementById('editCharMemo').value = c.memo || '';
+  document.getElementById('editCharPinned').checked = !!c.pinned;
   document.getElementById('editCharSpoiler').checked = !!c.spoiler;
   document.getElementById('editCharMemo').classList.toggle('spoiler-blur', !!c.spoiler && isHideSpoilers());
   document.getElementById('editCharPhoto').value = '';
@@ -1242,6 +1419,7 @@ document.getElementById('charDetailForm').addEventListener('submit', (e) => {
   c.route = document.getElementById('editCharRoute').value.trim();
   c.color = document.getElementById('editCharColor').value;
   c.memo = document.getElementById('editCharMemo').value;
+  c.pinned = document.getElementById('editCharPinned').checked;
   c.spoiler = document.getElementById('editCharSpoiler').checked;
   saveState(); renderAll(); closeModal('charDetailModal');
 });
@@ -1255,25 +1433,34 @@ document.getElementById('btnDeleteChar').addEventListener('click', () => {
 
 /* Relations */
 document.getElementById('btnAddRel').addEventListener('click', () => {
-  if (state.characters.length < 2) { alert('人物が2人以上必要です。'); return; }
-  const opts = state.characters.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+  const visible = state.characters.filter(c => matchesRoute(c.route));
+  if (visible.length < 2) { alert('表示中のルートに人物が2人以上必要です。'); return; }
+  const opts = visible.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
   document.getElementById('relFrom').innerHTML = opts;
   document.getElementById('relTo').innerHTML = opts;
   document.getElementById('relTo').selectedIndex = 1;
+  document.getElementById('relShape').value = 'straight';
+  document.getElementById('relRoute').value = getSelectedRoute() === 'ALL' ? '' : getSelectedRoute();
   openModal('relModal');
 });
 document.getElementById('relForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const from = document.getElementById('relFrom').value, to = document.getElementById('relTo').value;
   if (from === to) { alert('別の人物を選んでください。'); return; }
-  state.relations.push({ id: 'r' + Date.now(), from, to, label: document.getElementById('relLabel').value.trim(), route: document.getElementById('relRoute').value.trim(), color: document.getElementById('relType').value });
+  state.relations.push({
+    id: 'r' + Date.now(), from, to,
+    label: document.getElementById('relLabel').value.trim(),
+    shape: document.getElementById('relShape').value,
+    route: document.getElementById('relRoute').value.trim(),
+    color: document.getElementById('relType').value
+  });
   saveState(); renderRelations(); closeModal('relModal');
 });
 
 /* Export / Import */
 document.getElementById('btnExport').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'aisf_backup_v4.json'; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'aisf_backup_v6.json'; a.click();
 });
 document.getElementById('btnImportTrigger').addEventListener('click', () => document.getElementById('importFile').click());
 document.getElementById('importFile').addEventListener('change', (e) => {
@@ -1325,7 +1512,7 @@ function hexToRgba(hex, a) {
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 }
-function renderAll() { updateRouteFilterOptions(); renderBoard(); renderIncidents(); renderRoutes(); renderTimeline(); }
+function renderAll() { updateRouteFilterOptions(); renderBoard(); renderTimeline(); }
 refreshAiUi();
 renderAll();
 </script>
