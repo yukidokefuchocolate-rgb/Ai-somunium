@@ -3,590 +3,342 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>AI: ソムニウム ファイル 捜査ボード</title>
+<title>AI: ソムニウム ファイル 捜査ボード v4</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
-  /* Material Design 3 Modern Light Theme Tokens */
   :root {
-    --md-sys-color-primary: #3b5ba9;
-    --md-sys-color-on-primary: #ffffff;
-    --md-sys-color-primary-container: #dae2ff;
-    --md-sys-color-on-primary-container: #001849;
-    --md-sys-color-secondary-container: #dce2f9;
-    --md-sys-color-on-secondary-container: #151b2c;
-    --md-sys-color-surface: #faf8ff;
-    --md-sys-color-surface-container-low: #f4f3fa;
-    --md-sys-color-surface-container: #eeedf4;
-    --md-sys-color-surface-container-high: #e8e7ef;
-    --md-sys-color-surface-container-lowest: #ffffff;
-    --md-sys-color-on-surface: #1a1b21;
-    --md-sys-color-on-surface-variant: #45464f;
-    --md-sys-color-outline: #757680;
-    --md-sys-color-outline-variant: #c5c6d0;
-    --md-sys-color-error: #ba1a1a;
-    --md-sys-color-error-container: #ffdad6;
-    --md-sys-color-on-error-container: #410002;
+    --md-primary: #3b5ba9;
+    --md-on-primary: #ffffff;
+    --md-primary-container: #dae2ff;
+    --md-on-primary-container: #001849;
+    --md-secondary-container: #dce2f9;
+    --md-on-secondary-container: #151b2c;
+    --md-surface: #faf8ff;
+    --md-surface-low: #f4f3fa;
+    --md-surface-container: #eeedf4;
+    --md-surface-lowest: #ffffff;
+    --md-on-surface: #1a1b21;
+    --md-on-surface-variant: #45464f;
+    --md-outline-variant: #c5c6d0;
+    --md-error: #ba1a1a;
+    --md-error-container: #ffdad6;
+    --md-on-error-container: #410002;
 
-    /* Semantic Accent Colors */
     --accent-blue: #2563eb;
     --accent-red: #dc2626;
     --accent-green: #16a34a;
     --accent-orange: #ea580c;
     --accent-purple: #7c3aed;
 
-    /* Spacing Scale (4px base) */
     --space-1: 4px;
     --space-2: 8px;
     --space-3: 12px;
     --space-4: 16px;
     --space-5: 20px;
-    --space-6: 24px;
 
-    /* M3 Shape / Radius */
     --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 16px;
     --radius-xl: 24px;
     --radius-full: 9999px;
 
-    /* Typography */
-    --text-xs: 12px;
-    --text-sm: 13px;
-    --text-base: 14px;
-    --text-md: 16px;
-    --text-lg: 20px;
-
-    /* Layout & Elevation */
-    --tap-min: 44px;
     --bottom-nav-h: 72px;
     --shadow-1: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
-    --shadow-2: 0 4px 12px rgba(0,0,0,0.12), 0 2px 4px rgba(0,0,0,0.06);
-    --shadow-fab: 0 6px 16px rgba(59,91,169,0.28), 0 2px 6px rgba(0,0,0,0.12);
+    --shadow-2: 0 6px 18px rgba(0,0,0,0.14);
+    --shadow-fab: 0 6px 16px rgba(59,91,169,0.28);
   }
 
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
   body {
-    margin: 0;
-    padding: 0;
+    margin: 0; padding: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Roboto, sans-serif;
-    background-color: var(--md-sys-color-surface);
-    color: var(--md-sys-color-on-surface);
-    font-size: var(--text-base);
+    background: var(--md-surface);
+    color: var(--md-on-surface);
+    font-size: 14px;
     line-height: 1.5;
-    padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 88px);
+    padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 84px);
   }
 
-  /* M3 Top App Bar */
+  /* Header */
   header.top-app-bar {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: var(--md-sys-color-surface-container-low);
+    position: sticky; top: 0; z-index: 100;
+    background: var(--md-surface-low);
     backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    border-bottom: 1px solid var(--md-outline-variant);
     padding: var(--space-3) var(--space-4);
   }
-
   .app-bar-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-2);
+    max-width: 1280px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center; gap: var(--space-2);
   }
+  .title-block h1 { margin: 0; font-size: 17px; font-weight: 700; }
+  .title-block .subtitle { font-size: 11px; color: var(--md-on-surface-variant); }
+  .app-bar-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-  .title-block h1 {
-    margin: 0;
-    font-size: var(--text-lg);
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--md-sys-color-on-surface);
-  }
-
-  .title-block .subtitle {
-    font-size: var(--text-xs);
-    color: var(--md-sys-color-on-surface-variant);
-  }
-
-  .app-bar-actions {
-    display: flex;
-    gap: var(--space-2);
-  }
-
-  /* M3 Buttons */
+  /* Buttons */
   button {
-    font-family: inherit;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    min-height: 40px;
-    padding: 0 var(--space-4);
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    min-height: 38px; padding: 0 var(--space-3);
     border-radius: var(--radius-full);
-    border: 1px solid var(--md-sys-color-outline-variant);
-    background: var(--md-sys-color-surface-container-lowest);
-    color: var(--md-sys-color-on-surface);
+    border: 1px solid var(--md-outline-variant);
+    background: var(--md-surface-lowest);
+    color: var(--md-on-surface);
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-1);
-    transition: background 0.15s, transform 0.08s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    transition: transform 0.08s, background 0.15s;
   }
-
   button:active { transform: scale(0.96); }
-  button.filled {
-    background: var(--md-sys-color-primary);
-    color: var(--md-sys-color-on-primary);
-    border-color: transparent;
-  }
-  button.tonal {
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
-    border-color: transparent;
-  }
-  button.danger {
-    background: var(--md-sys-color-error-container);
-    color: var(--md-sys-color-on-error-container);
-    border-color: transparent;
-  }
-  button.icon-pill {
-    min-height: 36px;
-    padding: 0 var(--space-3);
-    font-size: var(--text-xs);
-  }
+  button.filled { background: var(--md-primary); color: var(--md-on-primary); border-color: transparent; }
+  button.tonal { background: var(--md-secondary-container); color: var(--md-on-secondary-container); border-color: transparent; }
+  button.danger { background: var(--md-error-container); color: var(--md-on-error-container); border-color: transparent; }
+  button.small { min-height: 32px; padding: 0 10px; font-size: 12px; }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-  /* Filter Chips Bar */
+  /* Filter Bar */
   .filter-bar {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-4) var(--space-1);
-    flex-wrap: wrap;
+    max-width: 1280px; margin: 0 auto;
+    display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
+    padding: var(--space-2) var(--space-4);
   }
-
   .chip-select {
-    min-height: 36px;
-    padding: 0 var(--space-3);
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--md-sys-color-outline-variant);
-    background: var(--md-sys-color-surface-container-lowest);
-    color: var(--md-sys-color-on-surface);
-    font-size: var(--text-sm);
-    font-weight: 600;
+    min-height: 34px; padding: 0 10px; border-radius: var(--radius-sm);
+    border: 1px solid var(--md-outline-variant); background: var(--md-surface-lowest);
+    font-size: 12px; font-weight: 600;
   }
-
   .spoiler-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-left: auto;
-    min-height: 36px;
-    padding: 0 var(--space-3);
-    border-radius: var(--radius-sm);
-    background: var(--md-sys-color-error-container);
-    color: var(--md-sys-color-on-error-container);
-    font-size: var(--text-xs);
-    font-weight: 700;
-    cursor: pointer;
-    user-select: none;
+    display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
+    min-height: 34px; padding: 0 10px; border-radius: var(--radius-sm);
+    background: var(--md-error-container); color: var(--md-on-error-container);
+    font-size: 12px; font-weight: 700; cursor: pointer; user-select: none;
   }
 
-  /* Main Container */
-  main {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: var(--space-3) var(--space-4);
-  }
-
+  main { max-width: 1280px; margin: 0 auto; padding: 0 var(--space-3) var(--space-3); }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
 
-  /* Toolbar / Legend */
   .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: var(--space-3);
-    padding: var(--space-3);
-    background: var(--md-sys-color-surface-container-lowest);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-1);
+    display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between;
+    margin-bottom: var(--space-2); padding: var(--space-2) var(--space-3);
+    background: var(--md-surface-lowest); border-radius: var(--radius-lg); box-shadow: var(--shadow-1);
   }
-
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    font-size: var(--text-xs);
-    color: var(--md-sys-color-on-surface-variant);
-  }
-
-  .legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-  .legend-dot { width: 10px; height: 10px; border-radius: var(--radius-full); display: inline-block; }
+  .zoom-controls { display: inline-flex; align-items: center; gap: 6px; }
+  .zoom-label { font-size: 12px; font-weight: 700; min-width: 44px; text-align: center; }
 
   .hint-banner {
-    font-size: var(--text-xs);
-    color: var(--md-sys-color-on-secondary-container);
-    background: var(--md-sys-color-secondary-container);
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-md);
-    margin-bottom: var(--space-3);
+    font-size: 12px; color: var(--md-on-secondary-container);
+    background: var(--md-secondary-container);
+    padding: var(--space-2) var(--space-3); border-radius: var(--radius-md);
+    margin-bottom: var(--space-2);
   }
 
-  /* Correlation Board */
+  /* EXPANDED CORRELATION BOARD (2400x1600 + Zoom) */
   .board-wrapper {
-    position: relative;
-    background: var(--md-sys-color-surface-container-lowest);
+    position: relative; width: 100%; height: 62vh; min-height: 420px;
+    background: var(--md-surface-lowest);
     border-radius: var(--radius-xl);
-    border: 1px solid var(--md-sys-color-outline-variant);
-    overflow: auto;
-    -webkit-overflow-scrolling: touch;
-    box-shadow: var(--shadow-1);
+    border: 1px solid var(--md-outline-variant);
+    overflow: auto; -webkit-overflow-scrolling: touch; box-shadow: var(--shadow-1);
   }
-
+  .board-viewport { position: relative; transform-origin: 0 0; }
   .board-canvas {
-    position: relative;
-    width: 980px;
-    height: 640px;
-    background-image: radial-gradient(var(--md-sys-color-outline-variant) 1px, transparent 1px);
-    background-size: 24px 24px;
+    position: relative; width: 2400px; height: 1600px;
+    background-image: radial-gradient(var(--md-outline-variant) 1.2px, transparent 1.2px);
+    background-size: 28px 28px;
   }
 
-  svg.relations-layer {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 1;
+  .group-frame {
+    position: absolute; border: 2.5px solid var(--md-primary);
+    border-radius: var(--radius-lg); background: rgba(59, 91, 169, 0.05);
+    z-index: 1; touch-action: none;
   }
+  .group-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 4px 10px; color: #fff; font-size: 12px; font-weight: 700;
+    border-radius: 13px 13px 0 0; cursor: grab; user-select: none;
+  }
+  .group-header button.group-edit-btn {
+    min-height: 22px; padding: 0 6px; font-size: 10px;
+    background: rgba(255,255,255,0.22); color: #fff; border: none; border-radius: 99px;
+  }
+  .group-resize-handle {
+    position: absolute; right: 2px; bottom: 2px; width: 22px; height: 22px;
+    cursor: nwse-resize;
+    border-right: 3px solid rgba(0,0,0,0.35); border-bottom: 3px solid rgba(0,0,0,0.35);
+    border-radius: 0 0 10px 0; touch-action: none;
+  }
+
+  svg.relations-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+  .rel-label-bg { fill: #fff; stroke: var(--md-outline-variant); stroke-width: 1; rx: 8; }
+  .rel-label-text { font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: auto; cursor: pointer; }
 
   .char-card {
-    position: absolute;
-    width: 132px;
-    background: var(--md-sys-color-surface-container-lowest);
-    border-radius: var(--radius-lg);
-    padding: var(--space-2);
-    text-align: center;
-    z-index: 2;
-    box-shadow: var(--shadow-1);
-    border: 1px solid var(--md-sys-color-outline-variant);
-    cursor: grab;
-    user-select: none;
-    touch-action: none;
-    transition: box-shadow 0.15s;
+    position: absolute; width: 124px;
+    background: var(--md-surface-lowest);
+    border-radius: var(--radius-lg); padding: 8px;
+    text-align: center; z-index: 3;
+    box-shadow: var(--shadow-1); border: 1.5px solid var(--md-outline-variant);
+    cursor: grab; user-select: none; touch-action: none;
   }
-
-  .char-card.dragging {
-    cursor: grabbing;
-    z-index: 20;
-    box-shadow: var(--shadow-2);
-    opacity: 0.95;
-  }
-
+  .char-card.dragging { cursor: grabbing; z-index: 30; box-shadow: var(--shadow-2); opacity: 0.94; }
   .char-role-pill {
-    font-size: 11px;
-    font-weight: 700;
-    color: #fff;
-    padding: 2px 8px;
-    border-radius: var(--radius-full);
-    margin-bottom: var(--space-1);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 10px; font-weight: 700; color: #fff;
+    padding: 2px 6px; border-radius: var(--radius-full);
+    margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-
   .char-avatar {
-    width: 56px;
-    height: 56px;
-    margin: 0 auto var(--space-1);
+    width: 58px; height: 58px; margin: 0 auto 4px;
     border-radius: var(--radius-full);
-    background: var(--md-sys-color-primary-container);
-    color: var(--md-sys-color-on-primary-container);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: var(--text-lg);
-    overflow: hidden;
+    background: var(--md-primary-container); color: var(--md-on-primary-container);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 20px; overflow: hidden;
+    border: 2px solid var(--md-surface-lowest); box-shadow: var(--shadow-1);
   }
-
   .char-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .char-name { font-size: 13px; font-weight: 700; color: var(--md-on-surface); }
+  .char-memo-dot { margin-top: 2px; font-size: 10px; font-weight: 700; color: var(--md-primary); }
 
-  .char-name {
-    font-size: var(--text-sm);
-    font-weight: 700;
-    color: var(--md-sys-color-on-surface);
+  .spoiler-blur { filter: blur(6px); user-select: none; transition: filter 0.2s; }
+
+  /* HORIZONTAL BRANCHING TIMELINE */
+  .timeline-board {
+    position: relative; width: 100%; height: 62vh; min-height: 400px;
+    background: var(--md-surface-lowest);
+    border-radius: var(--radius-xl); border: 1px solid var(--md-outline-variant);
+    overflow: auto; -webkit-overflow-scrolling: touch; box-shadow: var(--shadow-1);
   }
-
-  .char-memo-dot {
-    margin-top: 2px;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--md-sys-color-primary);
+  .timeline-canvas {
+    position: relative; width: 1800px; height: 820px;
+    background-image: radial-gradient(var(--md-outline-variant) 1.2px, transparent 1.2px);
+    background-size: 28px 28px;
   }
-
-  .rel-label-bg { fill: #ffffff; stroke: var(--md-sys-color-outline-variant); stroke-width: 1; rx: 8; }
-  .rel-label-text {
-    font-size: 11px;
-    font-weight: 700;
-    text-anchor: middle;
-    dominant-baseline: central;
-    pointer-events: auto;
-    cursor: pointer;
+  .tl-main-arrow {
+    position: absolute; top: 380px; left: 40px; width: 1620px; height: 48px;
+    background: linear-gradient(90deg, #e0e7ff, #c7d2fe);
+    border: 2.5px solid var(--md-primary); border-right: none;
+    border-radius: 12px 0 0 12px;
+    display: flex; align-items: center; padding-left: 20px;
+    font-weight: 800; color: var(--md-on-primary-container); font-size: 14px; z-index: 2;
   }
-
-  .spoiler-blur {
-    filter: blur(7px);
-    user-select: none;
-    transition: filter 0.2s;
+  .tl-main-arrow::after {
+    content: ""; position: absolute; right: -34px; top: -18px;
+    border-top: 42px solid transparent; border-bottom: 42px solid transparent;
+    border-left: 34px solid var(--md-primary);
   }
-
-  /* M3 Feed Cards */
-  .cards-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-3);
+  .tl-branch-line { position: absolute; width: 4px; background: var(--accent-purple); z-index: 1; }
+  .tl-branch-arrow {
+    position: absolute; height: 26px; background: #f3e8ff; border: 2px solid var(--accent-purple);
+    border-radius: 8px; padding: 0 12px; display: flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 800; color: var(--accent-purple);
+    white-space: nowrap; z-index: 3; box-shadow: var(--shadow-1);
   }
+  .tl-day-node {
+    position: absolute; background: var(--md-surface-lowest);
+    border: 2px solid var(--md-primary); border-radius: var(--radius-md);
+    padding: 6px 12px; font-size: 12px; font-weight: 800;
+    cursor: pointer; z-index: 4; box-shadow: var(--shadow-1); text-align: center; min-width: 72px;
+  }
+  .tl-day-node:hover, .tl-day-node:active { background: var(--md-primary-container); transform: translateY(-1px); }
+  .tl-day-node.branch-node { border-color: var(--accent-purple); }
+  .tl-day-sub { font-size: 10px; font-weight: 600; color: var(--md-on-surface-variant); max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+  /* Feed Cards */
+  .cards-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-3); }
   .info-card {
-    background: var(--md-sys-color-surface-container-lowest);
-    border-radius: var(--radius-lg);
-    padding: var(--space-4);
-    box-shadow: var(--shadow-1);
-    border: 1px solid rgba(197,198,208,0.5);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
+    background: var(--md-surface-lowest); border-radius: var(--radius-lg); padding: var(--space-4);
+    box-shadow: var(--shadow-1); border: 1px solid rgba(197,198,208,0.5);
+    display: flex; flex-direction: column; gap: var(--space-2);
   }
-
-  .info-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: var(--space-2);
-  }
-
-  .info-card-title { font-size: var(--text-md); font-weight: 700; margin: 0; }
-
+  .info-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); }
+  .info-card-title { font-size: 16px; font-weight: 700; margin: 0; }
   .tag-row { display: flex; gap: 6px; flex-wrap: wrap; }
-
-  .tag {
-    font-size: var(--text-xs);
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: var(--radius-sm);
-    background: var(--md-sys-color-surface-container);
-    color: var(--md-sys-color-on-surface-variant);
-  }
-  .tag.route { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+  .tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: var(--radius-sm); background: var(--md-surface-container); color: var(--md-on-surface-variant); }
+  .tag.route { background: var(--md-primary-container); color: var(--md-on-primary-container); }
   .tag.place { background: #fef3c7; color: #92400e; }
-  .tag.spoiler { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+  .tag.spoiler { background: var(--md-error-container); color: var(--md-on-error-container); }
+  .info-body { font-size: 14px; color: var(--md-on-surface-variant); white-space: pre-wrap; }
+  .info-photo { width: 100%; max-height: 180px; object-fit: cover; border-radius: var(--radius-md); }
 
-  .info-body { font-size: var(--text-base); color: var(--md-sys-color-on-surface-variant); white-space: pre-wrap; }
-  .info-photo { width: 100%; max-height: 190px; object-fit: cover; border-radius: var(--radius-md); }
-
-  /* M3 Timeline */
-  .timeline-container {
-    position: relative;
-    padding: var(--space-2) 0 var(--space-2) var(--space-6);
-    margin-left: var(--space-2);
-    border-left: 3px solid var(--md-sys-color-primary-container);
-  }
-
-  .timeline-item {
-    position: relative;
-    background: var(--md-sys-color-surface-container-lowest);
-    border-radius: var(--radius-lg);
-    padding: var(--space-4);
-    margin-bottom: var(--space-3);
-    box-shadow: var(--shadow-1);
-    border: 1px solid rgba(197,198,208,0.5);
-  }
-
-  .timeline-item::before {
-    content: "";
-    position: absolute;
-    left: -32px;
-    top: var(--space-4);
-    width: 12px;
-    height: 12px;
-    border-radius: var(--radius-full);
-    background: var(--md-sys-color-primary);
-    border: 3px solid var(--md-sys-color-surface);
-  }
-
-  .timeline-date { font-size: var(--text-xs); font-weight: 700; color: var(--md-sys-color-primary); margin-bottom: 2px; }
-  .timeline-title { font-size: var(--text-md); font-weight: 700; margin: 0 0 var(--space-1); }
-
-  /* M3 Floating Action Button (FAB) */
+  /* FAB */
   .fab {
-    position: fixed;
-    right: var(--space-4);
+    position: fixed; right: var(--space-4);
     bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + var(--space-4));
-    z-index: 140;
-    width: 56px;
-    height: 56px;
-    min-height: 56px;
-    padding: 0;
-    border-radius: var(--radius-lg);
-    border: none;
-    background: var(--md-sys-color-primary-container);
-    color: var(--md-sys-color-on-primary-container);
-    box-shadow: var(--shadow-fab);
-    font-size: 28px;
-    font-weight: 400;
+    z-index: 140; width: 56px; height: 56px; min-height: 56px; padding: 0;
+    border-radius: var(--radius-lg); border: none;
+    background: var(--md-primary-container); color: var(--md-on-primary-container);
+    box-shadow: var(--shadow-fab); font-size: 28px; font-weight: 400;
   }
 
-  /* M3 Bottom Navigation Bar */
+  /* Bottom Navigation */
   nav.bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 150;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 150;
     height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: var(--md-sys-color-surface-container);
-    border-top: 1px solid var(--md-sys-color-outline-variant);
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    background: var(--md-surface-container);
+    border-top: 1px solid var(--md-outline-variant);
+    display: grid; grid-template-columns: repeat(4, 1fr);
   }
-
   nav.bottom-nav button {
-    border: none;
-    background: transparent;
-    border-radius: 0;
-    min-height: 100%;
-    padding: var(--space-2) var(--space-1);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    color: var(--md-sys-color-on-surface-variant);
-    font-size: 11px;
-    font-weight: 600;
+    border: none; background: transparent; border-radius: 0; min-height: 100%;
+    padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; color: var(--md-on-surface-variant); font-size: 11px; font-weight: 600;
   }
+  .nav-indicator { width: 56px; height: 30px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  nav.bottom-nav button.active { color: var(--md-on-surface); font-weight: 700; }
+  nav.bottom-nav button.active .nav-indicator { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 
-  .nav-indicator {
-    width: 56px;
-    height: 30px;
-    border-radius: var(--radius-full);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    transition: background 0.18s;
-  }
-
-  nav.bottom-nav button.active {
-    color: var(--md-sys-color-on-surface);
-    font-weight: 700;
-  }
-
-  nav.bottom-nav button.active .nav-indicator {
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
-  }
-
-  /* M3 Dialog / Modal */
+  /* Modal */
   .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(26, 27, 33, 0.48);
-    z-index: 200;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: var(--space-4);
+    position: fixed; inset: 0; background: rgba(26, 27, 33, 0.5); z-index: 200;
+    display: none; align-items: center; justify-content: center; padding: var(--space-3);
   }
   .modal-backdrop.open { display: flex; }
-
   .modal {
-    background: var(--md-sys-color-surface-container-lowest);
-    border-radius: var(--radius-xl);
-    width: 100%;
-    max-width: 500px;
-    max-height: 88vh;
-    overflow-y: auto;
-    padding: var(--space-5);
-    box-shadow: var(--shadow-2);
+    background: var(--md-surface-lowest); border-radius: var(--radius-xl);
+    width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
+    padding: var(--space-5); box-shadow: var(--shadow-2);
   }
-
-  .modal h2 {
-    margin: 0 0 var(--space-3);
-    font-size: var(--text-lg);
-    font-weight: 700;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
+  .modal h2 { margin: 0 0 var(--space-3); font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
   .form-group { margin-bottom: var(--space-3); }
-  .form-group label {
-    display: block;
-    font-size: var(--text-xs);
-    font-weight: 700;
-    margin-bottom: var(--space-1);
-    color: var(--md-sys-color-on-surface-variant);
+  .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--md-on-surface-variant); }
+  .form-group input[type="text"], .form-group input[type="password"], .form-group input[type="number"], .form-group select, .form-group textarea {
+    width: 100%; min-height: 42px; padding: 8px 12px;
+    border: 1px solid var(--md-outline-variant); border-radius: var(--radius-md);
+    font-size: 14px; font-family: inherit; background: var(--md-surface-low);
+  }
+  .form-group textarea { min-height: 80px; resize: vertical; }
+  .multi-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; margin-top: 8px; }
+  .multi-preview-grid img { width: 100%; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--md-outline-variant); }
+  .ocr-status { font-size: 12px; color: var(--md-primary); font-weight: 700; }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: var(--space-4); flex-wrap: wrap; }
+
+  .incident-section {
+    background: var(--md-surface-low); border-radius: var(--radius-md); padding: 10px 12px; margin-bottom: 8px;
+    border: 1px solid var(--md-outline-variant);
+  }
+  .incident-section h4 { margin: 0 0 4px; font-size: 12px; color: var(--md-primary); }
+
+  /* Cropper UI */
+  .crop-preview-wrap {
+    display: flex; justify-content: center; margin-bottom: 12px;
+    background: #1a1b21; padding: 12px; border-radius: var(--radius-lg);
+  }
+  #cropCanvas {
+    width: 240px; height: 240px; border-radius: var(--radius-full);
+    border: 3px solid #fff; background: #2c2d35;
+  }
+  .slider-row { display: grid; grid-template-columns: 74px 1fr 44px; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 600; }
+  .slider-row input[type="range"] { width: 100%; }
+
+  .ai-badge {
+    font-size: 10px; padding: 2px 6px; border-radius: 99px; font-weight: 700;
+    background: var(--accent-purple); color: #fff;
   }
 
-  .form-group input[type="text"],
-  .form-group select,
-  .form-group textarea {
-    width: 100%;
-    min-height: var(--tap-min);
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--md-sys-color-outline-variant);
-    border-radius: var(--radius-md);
-    font-size: var(--text-base);
-    font-family: inherit;
-    background: var(--md-sys-color-surface-container-low);
-    color: var(--md-sys-color-on-surface);
-  }
-  .form-group textarea { min-height: 88px; resize: vertical; }
-
-  .photo-preview {
-    width: 100%;
-    max-height: 150px;
-    object-fit: contain;
-    border: 1px dashed var(--md-sys-color-outline-variant);
-    border-radius: var(--radius-md);
-    margin-top: var(--space-2);
-    background: var(--md-sys-color-surface-container-low);
-    display: none;
-  }
-
-  .ocr-status { font-size: var(--text-xs); color: var(--md-sys-color-primary); font-weight: 700; }
-
-  .modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--space-2);
-    margin-top: var(--space-4);
-    flex-wrap: wrap;
-  }
-
-  /* Responsive Breakpoints (M3) */
-  @media (min-width: 600px) {
-    .cards-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-  @media (min-width: 840px) {
-    .cards-grid { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: var(--space-4); }
-  }
+  @media (min-width: 600px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 840px) { .cards-grid { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); } }
 </style>
 </head>
 <body>
@@ -594,12 +346,13 @@
 <header class="top-app-bar">
   <div class="app-bar-inner">
     <div class="title-block">
-      <h1>捜査ボード</h1>
+      <h1>捜査ボード v4</h1>
       <div class="subtitle">AI: ソムニウム ファイル</div>
     </div>
     <div class="app-bar-actions">
-      <button class="tonal icon-pill" id="btnExport">保存</button>
-      <button class="icon-pill" id="btnImportTrigger">読込</button>
+      <button class="tonal small" id="btnAiSettings">AI設定 <span class="ai-badge" id="aiStatusBadge" style="display:none;">ON</span></button>
+      <button class="tonal small" id="btnExport">保存</button>
+      <button class="small" id="btnImportTrigger">読込</button>
       <input type="file" id="importFile" accept=".json" style="display:none">
     </div>
   </div>
@@ -620,24 +373,28 @@
   <!-- TAB 1: CORRELATION BOARD -->
   <section id="tab-board" class="tab-panel active">
     <div class="toolbar">
-      <div class="legend">
-        <span class="legend-item"><span class="legend-dot" style="background:var(--accent-red)"></span>事件・被害</span>
-        <span class="legend-item"><span class="legend-dot" style="background:var(--accent-blue)"></span>捜査・協力</span>
-        <span class="legend-item"><span class="legend-dot" style="background:var(--accent-green)"></span>家族・知人</span>
-        <span class="legend-item"><span class="legend-dot" style="background:var(--accent-orange)"></span>関係</span>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="tonal small" id="btnAddGroup">＋ グループ枠</button>
+        <button class="tonal small" id="btnAddChar">＋ 人物</button>
+        <button class="tonal small" id="btnAddRel">＋ 関係線</button>
       </div>
-      <div style="display:flex; gap:var(--space-2);">
-        <button class="tonal icon-pill" id="btnAddChar">＋ 人物</button>
-        <button class="tonal icon-pill" id="btnAddRel">＋ 関係線</button>
+      <div class="zoom-controls">
+        <button class="small" id="btnZoomOut">－</button>
+        <span class="zoom-label" id="zoomLabel">100%</span>
+        <button class="small" id="btnZoomIn">＋</button>
+        <button class="small" id="btnZoomReset">リセット</button>
       </div>
     </div>
     <div class="hint-banner">
-      カードは<strong>ドラッグで移動</strong>、<strong>タップで詳細メモ・写真</strong>を編集できます。
+      広いキャンバス（2400×1600）です。<strong>グループ枠</strong>はヘッダーで移動・右下角でサイズ変更、<strong>人物カード</strong>はタップでメモ・顔写真の手動トリミングができます。
     </div>
-    <div class="board-wrapper">
-      <div class="board-canvas" id="boardCanvas">
-        <svg class="relations-layer" id="relationsSvg"></svg>
-        <div id="charsLayer"></div>
+    <div class="board-wrapper" id="boardWrapper">
+      <div class="board-viewport" id="boardViewport">
+        <div class="board-canvas" id="boardCanvas">
+          <div id="groupsLayer"></div>
+          <svg class="relations-layer" id="relationsSvg"></svg>
+          <div id="charsLayer"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -652,140 +409,215 @@
     <div class="cards-grid" id="routesList"></div>
   </section>
 
-  <!-- TAB 4: TIMELINE -->
+  <!-- TAB 4: HORIZONTAL BRANCHING TIMELINE -->
   <section id="tab-timeline" class="tab-panel">
-    <div class="timeline-container" id="timelineList"></div>
+    <div class="toolbar">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="tonal small" id="btnAddBranch">＋ ルート分岐</button>
+        <button class="tonal small" id="btnAddDay">＋ n日目</button>
+      </div>
+      <span style="font-size:12px; color:var(--md-on-surface-variant); font-weight:600;">n日目をタップで事件ポップアップ</span>
+    </div>
+    <div class="timeline-board">
+      <div class="timeline-canvas" id="timelineCanvas"></div>
+    </div>
   </section>
 </main>
 
-<!-- M3 Floating Action Button (FAB) -->
-<button class="fab" id="fabAdd" title="情報を追加" aria-label="情報を追加">＋</button>
+<button class="fab" id="fabAdd" title="写真まとめ読込・追加" aria-label="情報を追加">＋</button>
 
-<!-- M3 Bottom Navigation Bar -->
 <nav class="bottom-nav" role="tablist">
-  <button class="active" data-tab="board">
-    <span class="nav-indicator">👥</span>
-    <span>相関図</span>
-  </button>
-  <button data-tab="incidents">
-    <span class="nav-indicator">🔍</span>
-    <span>事件</span>
-  </button>
-  <button data-tab="routes">
-    <span class="nav-indicator">🔀</span>
-    <span>ルート</span>
-  </button>
-  <button data-tab="timeline">
-    <span class="nav-indicator">🕒</span>
-    <span>時系列</span>
-  </button>
+  <button class="active" data-tab="board"><span class="nav-indicator">👥</span><span>相関図</span></button>
+  <button data-tab="incidents"><span class="nav-indicator">🔍</span><span>事件</span></button>
+  <button data-tab="routes"><span class="nav-indicator">🔀</span><span>ルート</span></button>
+  <button data-tab="timeline"><span class="nav-indicator">🕒</span><span>時系列</span></button>
 </nav>
 
-<!-- MODAL: Quick Add -->
+<!-- MODAL: AI Settings (Gemini API Key) -->
+<div class="modal-backdrop" id="aiSettingsModal">
+  <div class="modal">
+    <h2>
+      <span>Gemini API連携設定</span>
+      <button class="small" onclick="closeModal('aiSettingsModal')">✕</button>
+    </h2>
+    <div class="hint-banner">
+      APIキーを登録すると、複数スクショから<strong>「事件・犯行時刻・アリバイ・証言・人物名」</strong>をAIが高精度に構造化して自動振り分けします。<br>
+      ※キーはお使いの端末内（ブラウザ）のみに保存され、外部には送信されません。未設定でも従来のOCRで動作します。
+    </div>
+    <div class="form-group">
+      <label>Gemini API キー</label>
+      <input type="password" id="geminiApiKeyInput" placeholder="AIza...">
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="danger" id="btnClearApiKey">キーを削除</button>
+      <button type="button" onclick="closeModal('aiSettingsModal')">閉じる</button>
+      <button type="button" class="filled" id="btnSaveApiKey">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Manual Face Cropper -->
+<div class="modal-backdrop" id="cropModal" style="z-index: 250;">
+  <div class="modal">
+    <h2>
+      <span>顔写真の切り抜き位置を調整</span>
+      <button class="small" onclick="closeModal('cropModal')">✕</button>
+    </h2>
+    <div class="crop-preview-wrap">
+      <canvas id="cropCanvas" width="280" height="280"></canvas>
+    </div>
+    <div class="slider-row">
+      <span>ズーム</span>
+      <input type="range" id="cropZoom" min="1" max="3.5" step="0.05" value="1">
+      <span id="cropZoomVal">1.0x</span>
+    </div>
+    <div class="slider-row">
+      <span>左右位置</span>
+      <input type="range" id="cropX" min="0" max="100" step="1" value="50">
+      <span id="cropXVal">50%</span>
+    </div>
+    <div class="slider-row">
+      <span>上下位置</span>
+      <input type="range" id="cropY" min="0" max="100" step="1" value="25">
+      <span id="cropYVal">25%</span>
+    </div>
+    <div class="modal-footer">
+      <button type="button" onclick="closeModal('cropModal')">キャンセル</button>
+      <button type="button" class="filled" id="btnApplyCrop">この位置で切り抜く</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Quick Add / Batch Photo OCR or Gemini AI Auto-Distribution -->
 <div class="modal-backdrop" id="addModal">
   <div class="modal">
     <h2>
-      <span>情報を追加</span>
-      <button class="icon-pill" onclick="closeModal('addModal')">✕</button>
+      <span>写真まとめ読込・自動振り分け</span>
+      <button class="small" onclick="closeModal('addModal')">✕</button>
     </h2>
-    <div class="hint-banner">
-      写真を選び<strong>「OCRで文字を読む」</strong>を押すと、画像内の文字をメモ欄に自動入力してカテゴリーを仮判定します。
+    <div class="hint-banner" id="addModalHint">
+      <strong>複数の写真を一括選択</strong>できます。Gemini APIキー設定時は高精度な構造化要約、未設定時はOCR＋キーワード判定で自動振り分けします。
     </div>
     <form id="addForm">
       <div class="form-group">
-        <label>写真を読み込む（任意）</label>
-        <input type="file" id="addPhotoInput" accept="image/*">
-        <img id="addPhotoPreview" class="photo-preview" alt="プレビュー">
-        <div style="display:flex; gap:var(--space-2); align-items:center; margin-top:var(--space-2); flex-wrap:wrap;">
-          <button type="button" class="tonal icon-pill" id="btnRunOcr" disabled>OCRで文字を読む</button>
+        <label>写真を選択（複数枚OK）</label>
+        <input type="file" id="addPhotoInput" accept="image/*" multiple>
+        <div class="multi-preview-grid" id="multiPreviewGrid"></div>
+        <div style="display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap:wrap;">
+          <button type="button" class="filled small" id="btnRunGemini" disabled style="display:none;">Gemini AIで高精度に自動振り分け</button>
+          <button type="button" class="tonal small" id="btnRunOcr" disabled>OCR解析して自動振り分け</button>
           <span class="ocr-status" id="ocrStatus"></span>
         </div>
       </div>
       <div class="form-group">
-        <label>カテゴリー</label>
+        <label>手動追加カテゴリー</label>
         <select id="addCategory">
           <option value="char">人物（相関図）</option>
-          <option value="incident">事件（場所・手がかり）</option>
+          <option value="incident">事件（何が起きたか・手がかり・メモ）</option>
           <option value="route">ルート</option>
-          <option value="timeline">時系列</option>
+          <option value="timeline">時系列（n日目の事件）</option>
         </select>
       </div>
       <div class="form-group">
-        <label>タイトル / 人物名</label>
-        <input type="text" id="addTitle" placeholder="例：伊達鍵、新しい手がかり" required>
-      </div>
-      <div class="form-group" id="groupSub1">
-        <label id="labelSub1">肩書き・所属</label>
-        <input type="text" id="addSub1" placeholder="例：ABIS捜査官 / 現場名 / 時期">
-      </div>
-      <div class="form-group" id="groupSub2">
-        <label id="labelSub2">関連ルート</label>
-        <input type="text" id="addSub2" value="共通序盤" placeholder="例：共通序盤、〇〇ルート">
+        <label>タイトル / 人物名 / 事件名</label>
+        <input type="text" id="addTitle" placeholder="例：伊達 鍵、ブルームパークの事件">
       </div>
       <div class="form-group">
-        <label>内容・手がかり・メモ</label>
-        <textarea id="addNote" placeholder="OCRで読み取った文字や気づいたことを自由に入力"></textarea>
+        <label>肩書き / 日目（例：1日目）/ 場所</label>
+        <input type="text" id="addSub1" placeholder="例：ABIS捜査官 / 1日目 / 現場名">
       </div>
       <div class="form-group">
-        <label style="display:flex; align-items:center; gap:var(--space-2); cursor:pointer; color:var(--accent-red);">
+        <label>関連ルート</label>
+        <input type="text" id="addSub2" value="共通序盤">
+      </div>
+      <div class="form-group">
+        <label>内容・手がかり・アリバイ・証言・メモ</label>
+        <textarea id="addNote" placeholder="手動で書くこともできます。"></textarea>
+      </div>
+      <div class="form-group">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--accent-red);">
           <input type="checkbox" id="addIsSpoiler">
-          ネタバレ扱い（ぼかし対象）にする
+          ネタバレぼかし対象にする
         </label>
       </div>
       <div class="modal-footer">
-        <button type="button" onclick="autoClassifyFromText()">自動判定</button>
         <button type="button" onclick="closeModal('addModal')">閉じる</button>
-        <button type="submit" class="filled">登録</button>
+        <button type="submit" class="filled">登録する</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- MODAL: Character Detail / Edit -->
+<!-- MODAL: Group Frame -->
+<div class="modal-backdrop" id="groupModal">
+  <div class="modal">
+    <h2>
+      <span id="groupModalTitle">グループ枠の設定</span>
+      <button class="small" onclick="closeModal('groupModal')">✕</button>
+    </h2>
+    <form id="groupForm">
+      <input type="hidden" id="editGroupId">
+      <div class="form-group"><label>所属・グループ名</label><input type="text" id="editGroupName" required></div>
+      <div class="form-group">
+        <label>枠の色</label>
+        <select id="editGroupColor">
+          <option value="#3b5ba9">ブルー（ABIS・警察）</option>
+          <option value="#dc2626">レッド（事件関係）</option>
+          <option value="#16a34a">グリーン（家族・知人）</option>
+          <option value="#7c3aed">パープル（その他）</option>
+          <option value="#ea580c">オレンジ（要注意）</option>
+        </select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group"><label>幅 (px)</label><input type="number" id="editGroupW" min="180" max="1600" value="420"></div>
+        <div class="form-group"><label>高さ (px)</label><input type="number" id="editGroupH" min="160" max="1200" value="260"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="danger" id="btnDeleteGroup" style="display:none;">削除</button>
+        <button type="button" onclick="closeModal('groupModal')">閉じる</button>
+        <button type="submit" class="filled">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Character Detail -->
 <div class="modal-backdrop" id="charDetailModal">
   <div class="modal">
     <h2>
       <span id="charDetailHeader">人物詳細</span>
-      <button class="icon-pill" onclick="closeModal('charDetailModal')">✕</button>
+      <button class="small" onclick="closeModal('charDetailModal')">✕</button>
     </h2>
     <form id="charDetailForm">
       <input type="hidden" id="editCharId">
-      <div style="display:flex; gap:var(--space-3); align-items:center; margin-bottom:var(--space-3);">
-        <div class="char-avatar" id="editCharAvatarBox" style="width:68px; height:68px; margin:0; flex-shrink:0;"></div>
+      <div style="display:flex; gap:12px; align-items:center; margin-bottom:12px;">
+        <div class="char-avatar" id="editCharAvatarBox" style="width:72px; height:72px; margin:0; flex-shrink:0;"></div>
         <div style="flex:1;">
-          <label style="font-size:var(--text-xs); font-weight:700; color:var(--md-sys-color-on-surface-variant);">顔写真を変更</label>
-          <input type="file" id="editCharPhoto" accept="image/*" style="width:100%; font-size:var(--text-xs); margin-top:4px;">
+          <label style="font-size:12px; font-weight:700; color:var(--md-on-surface-variant);">顔写真（選ぶと手動トリミングが開きます）</label>
+          <input type="file" id="editCharPhoto" accept="image/*" style="width:100%; font-size:12px; margin-top:4px;">
         </div>
       </div>
-      <div class="form-group">
-        <label>名前</label>
-        <input type="text" id="editCharName" required>
+      <div class="form-group"><label>名前</label><input type="text" id="editCharName" required></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group"><label>職業・肩書き</label><input type="text" id="editCharRole"></div>
+        <div class="form-group"><label>関連ルート</label><input type="text" id="editCharRoute"></div>
       </div>
       <div class="form-group">
-        <label>肩書き・所属</label>
-        <input type="text" id="editCharRole">
-      </div>
-      <div class="form-group">
-        <label>関連ルート（カンマ区切り）</label>
-        <input type="text" id="editCharRoute" placeholder="例：共通序盤, 〇〇ルート">
-      </div>
-      <div class="form-group">
-        <label>バッジの色</label>
+        <label>バッジ色</label>
         <select id="editCharColor">
-          <option value="#3b5ba9">ABIS・警察（ブルー）</option>
-          <option value="#dc2626">事件関係者（レッド）</option>
-          <option value="#16a34a">家族・知人（グリーン）</option>
-          <option value="#7c3aed">その他（パープル）</option>
+          <option value="#3b5ba9">ブルー（ABIS・警察）</option>
+          <option value="#dc2626">レッド（事件関係）</option>
+          <option value="#16a34a">グリーン（家族・知人）</option>
+          <option value="#7c3aed">パープル（その他）</option>
         </select>
       </div>
       <div class="form-group">
-        <label>自分で追加した情報・メモ</label>
-        <textarea id="editCharMemo" placeholder="判明した情報やアリバイを記入"></textarea>
+        <label>アリバイ・証言・今までの事件メモ</label>
+        <textarea id="editCharMemo" placeholder="事件当時のアリバイ、証言、手がかりメモなど"></textarea>
       </div>
       <div class="form-group">
-        <label style="display:flex; align-items:center; gap:var(--space-2); cursor:pointer; color:var(--accent-red);">
-          <input type="checkbox" id="editCharSpoiler">
-          この人物のメモをネタバレぼかし対象にする
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--accent-red);">
+          <input type="checkbox" id="editCharSpoiler"> ネタバレぼかし対象にする
         </label>
       </div>
       <div class="modal-footer">
@@ -797,30 +629,18 @@
   </div>
 </div>
 
-<!-- MODAL: Add Relation -->
+<!-- MODAL: Relation Add -->
 <div class="modal-backdrop" id="relModal">
   <div class="modal">
     <h2>
       <span>関係線を追加</span>
-      <button class="icon-pill" onclick="closeModal('relModal')">✕</button>
+      <button class="small" onclick="closeModal('relModal')">✕</button>
     </h2>
     <form id="relForm">
-      <div class="form-group">
-        <label>人物A</label>
-        <select id="relFrom"></select>
-      </div>
-      <div class="form-group">
-        <label>人物B</label>
-        <select id="relTo"></select>
-      </div>
-      <div class="form-group">
-        <label>関係性のラベル</label>
-        <input type="text" id="relLabel" placeholder="例：相棒、親子、知人" required>
-      </div>
-      <div class="form-group">
-        <label>関連ルート（空欄なら常時表示）</label>
-        <input type="text" id="relRoute" placeholder="例：共通序盤">
-      </div>
+      <div class="form-group"><label>人物A</label><select id="relFrom"></select></div>
+      <div class="form-group"><label>人物B</label><select id="relTo"></select></div>
+      <div class="form-group"><label>関係ラベル</label><input type="text" id="relLabel" required></div>
+      <div class="form-group"><label>関連ルート</label><input type="text" id="relRoute"></div>
       <div class="form-group">
         <label>線の色</label>
         <select id="relType">
@@ -838,15 +658,61 @@
   </div>
 </div>
 
+<!-- MODAL: Day Node Incident Popup -->
+<div class="modal-backdrop" id="dayPopupModal">
+  <div class="modal">
+    <h2>
+      <span id="dayPopupHeader">1日目：事件メモ</span>
+      <button class="small" onclick="closeModal('dayPopupModal')">✕</button>
+    </h2>
+    <div id="dayPopupBody"></div>
+    <div class="modal-footer">
+      <button type="button" class="danger" id="btnDeleteDay">この日を削除</button>
+      <button type="button" onclick="closeModal('dayPopupModal')">閉じる</button>
+      <button type="button" class="filled" id="btnSaveDay">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add Branch / Day -->
+<div class="modal-backdrop" id="branchModal">
+  <div class="modal">
+    <h2>
+      <span id="branchModalTitle">ルート分岐を追加</span>
+      <button class="small" onclick="closeModal('branchModal')">✕</button>
+    </h2>
+    <form id="branchForm">
+      <input type="hidden" id="branchMode">
+      <div class="form-group"><label id="branchLabel1">ルート名</label><input type="text" id="branchName" required></div>
+      <div class="form-group" id="branchDirGroup">
+        <label>分岐する方向</label>
+        <select id="branchDir"><option value="down">下に分岐</option><option value="up">上に分岐</option></select>
+      </div>
+      <div class="form-group"><label>開始位置（1〜10）</label><input type="number" id="branchPos" min="1" max="10" value="4"></div>
+      <div class="form-group" id="branchParentGroup" style="display:none;"><label>追加先のルート</label><select id="branchParent"></select></div>
+      <div class="form-group" id="branchEventGroup" style="display:none;"><label>〜事件タイトル</label><input type="text" id="branchEventTitle"></div>
+      <div class="modal-footer">
+        <button type="button" onclick="closeModal('branchModal')">キャンセル</button>
+        <button type="submit" class="filled">追加</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
-const STORAGE_KEY = 'aisf_investigation_board_v2';
+const STORAGE_KEY = 'aisf_investigation_board_v4';
+const API_KEY_STORAGE = 'aisf_gemini_api_key';
 
 const DEFAULT_DATA = {
+  groups: [
+    { id: 'g1', name: 'ABIS捜査班', color: '#3b5ba9', x: 140, y: 60, w: 540, h: 250 },
+    { id: 'g2', name: '沖浦家・周辺', color: '#16a34a', x: 140, y: 360, w: 360, h: 240 }
+  ],
   characters: [
-    { id: 'c1', name: '伊達 鍵', role: 'ABIS捜査官', color: '#3b5ba9', x: 380, y: 48, route: '共通序盤', photo: '', memo: '主人公。左目にAIボール「アイボゥ」を持つ。', spoiler: false },
-    { id: 'c2', name: 'アイボゥ', role: '自律型AI眼球', color: '#3b5ba9', x: 560, y: 48, route: '共通序盤', photo: '', memo: '伊達の相棒。捜査をサポートする。', spoiler: false },
-    { id: 'c3', name: 'ボス', role: 'ABIS司令官', color: '#3b5ba9', x: 200, y: 48, route: '共通序盤', photo: '', memo: '伊達の上司。', spoiler: false },
-    { id: 'c4', name: '沖浦 みずき', role: '居候の小学生', color: '#16a34a', x: 380, y: 240, route: '共通序盤', photo: '', memo: '伊達の家に住んでいる。', spoiler: false }
+    { id: 'c1', name: '伊達 鍵', role: 'ABIS捜査官', color: '#3b5ba9', x: 180, y: 120, route: '共通序盤', photo: '', memo: '主人公。左目にAIボール「アイボゥ」を持つ。', spoiler: false },
+    { id: 'c2', name: 'アイボゥ', role: '自律型AI眼球', color: '#3b5ba9', x: 350, y: 120, route: '共通序盤', photo: '', memo: '伊達の相棒。捜査をサポートする。', spoiler: false },
+    { id: 'c3', name: 'ボス', role: 'ABIS司令官', color: '#3b5ba9', x: 520, y: 120, route: '共通序盤', photo: '', memo: '伊達の上司。', spoiler: false },
+    { id: 'c4', name: '沖浦 みずき', role: '居候の小学生', color: '#16a34a', x: 180, y: 420, route: '共通序盤', photo: '', memo: '伊達の家に住んでいる。', spoiler: false }
   ],
   relations: [
     { id: 'r1', from: 'c1', to: 'c2', label: '相棒', color: '#2563eb', route: '共通序盤' },
@@ -854,411 +720,498 @@ const DEFAULT_DATA = {
     { id: 'r3', from: 'c1', to: 'c4', label: '同居', color: '#16a34a', route: '共通序盤' }
   ],
   incidents: [
-    {
-      id: 'i1',
-      title: '捜査開始：最初の事件（メモ用）',
-      place: '現場の場所を記入',
-      route: '共通序盤',
-      note: 'ゲームを進めながら、見つけた手がかりや場所を自由に書き足してください。',
-      photo: '',
-      spoiler: false
-    }
+    { id: 'i1', title: '捜査開始：最初の事件', place: '現場の場所', route: '共通序盤', note: 'ゲームを進めながら、何が起きたか・手がかり・アリバイを追記できます。', photo: '', spoiler: false }
   ],
   routes: [
-    {
-      id: 'rt1',
-      title: '共通序盤',
-      branch: '1日目',
-      note: '分岐に入ったら右下の「＋」ボタンから新しいルート名を作って整理できます。',
-      photo: '',
-      spoiler: false
-    }
+    { id: 'rt1', title: '共通序盤', branch: '1日目〜', dir: 'main', pos: 1, note: 'メインの時間軸です。上下に分岐を追加できます。', spoiler: false }
   ],
-  timeline: [
-    {
-      id: 't1',
-      date: '1日目',
-      title: '捜査開始',
-      route: '共通序盤',
-      note: 'ここから判明した出来事を時系列順に追記していけます。',
-      spoiler: false
-    }
+  timelineDays: [
+    { id: 'd1', route: '共通序盤', dayLabel: '1日目', pos: 1, dir: 'main', eventTitle: '捜査開始', whatHappened: 'ここから判明した事件の内容を記録します。', clues: '現場で見つけた手がかり', memo: '気になったこと', spoiler: false }
   ]
 };
 
 let state = loadState();
-let currentTab = 'board';
-let pendingPhotoDataUrl = '';
-let pendingPhotoFile = null;
+let boardZoom = 1.0;
+let pendingFiles = [];
+let pendingCroppedUrls = [];
+let pendingBase64Images = [];
+let activeDayId = null;
+
+// Cropper state
+let cropSourceImg = null;
+let cropCallback = null;
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('aisf_investigation_board_v3');
     if (raw) {
-      const parsed = JSON.parse(raw);
+      const p = JSON.parse(raw);
       return {
-        characters: parsed.characters || [],
-        relations: parsed.relations || [],
-        incidents: parsed.incidents || [],
-        routes: parsed.routes || [],
-        timeline: parsed.timeline || []
+        groups: p.groups || [], characters: p.characters || [], relations: p.relations || [],
+        incidents: p.incidents || [], routes: p.routes || [], timelineDays: p.timelineDays || []
       };
     }
-  } catch (e) { console.error(e); }
+  } catch (e) {}
   return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
-
 function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {
-    alert('保存容量が上限に近づきました。JSON保存でバックアップしてください。');
-  }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch (e) { alert('保存容量が上限に近づきました。JSON保存でバックアップしてください。'); }
 }
 
+/* Gemini API Key Management */
+function getApiKey() { return (localStorage.getItem(API_KEY_STORAGE) || '').trim(); }
+function refreshAiUi() {
+  const hasKey = !!getApiKey();
+  document.getElementById('aiStatusBadge').style.display = hasKey ? 'inline-block' : 'none';
+  document.getElementById('btnRunGemini').style.display = hasKey ? 'inline-flex' : 'none';
+}
+document.getElementById('btnAiSettings').addEventListener('click', () => {
+  document.getElementById('geminiApiKeyInput').value = getApiKey();
+  openModal('aiSettingsModal');
+});
+document.getElementById('btnSaveApiKey').addEventListener('click', () => {
+  localStorage.setItem(API_KEY_STORAGE, document.getElementById('geminiApiKeyInput').value.trim());
+  refreshAiUi(); closeModal('aiSettingsModal'); alert('Gemini APIキーを保存しました。');
+});
+document.getElementById('btnClearApiKey').addEventListener('click', () => {
+  localStorage.removeItem(API_KEY_STORAGE);
+  document.getElementById('geminiApiKeyInput').value = '';
+  refreshAiUi(); closeModal('aiSettingsModal');
+});
+
+/* Manual Face Cropper Logic */
+function openCropper(file, callback) {
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      cropSourceImg = img;
+      cropCallback = callback;
+      document.getElementById('cropZoom').value = 1;
+      document.getElementById('cropX').value = 50;
+      document.getElementById('cropY').value = 25;
+      drawCropPreview();
+      openModal('cropModal');
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function drawCropPreview() {
+  if (!cropSourceImg) return;
+  const canvas = document.getElementById('cropCanvas');
+  const ctx = canvas.getContext('2d');
+  const zoom = parseFloat(document.getElementById('cropZoom').value);
+  const px = parseFloat(document.getElementById('cropX').value) / 100;
+  const py = parseFloat(document.getElementById('cropY').value) / 100;
+  document.getElementById('cropZoomVal').textContent = zoom.toFixed(1) + 'x';
+  document.getElementById('cropXVal').textContent = Math.round(px * 100) + '%';
+  document.getElementById('cropYVal').textContent = Math.round(py * 100) + '%';
+
+  const side = Math.min(cropSourceImg.width, cropSourceImg.height) / zoom;
+  const maxSx = Math.max(0, cropSourceImg.width - side);
+  const maxSy = Math.max(0, cropSourceImg.height - side);
+  const sx = maxSx * px;
+  const sy = maxSy * py;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(cropSourceImg, sx, sy, side, side, 0, 0, canvas.width, canvas.height);
+}
+['cropZoom', 'cropX', 'cropY'].forEach(id => {
+  document.getElementById(id).addEventListener('input', drawCropPreview);
+});
+document.getElementById('btnApplyCrop').addEventListener('click', () => {
+  const dataUrl = document.getElementById('cropCanvas').toDataURL('image/jpeg', 0.85);
+  closeModal('cropModal');
+  if (cropCallback) cropCallback(dataUrl);
+});
+
+/* Filters & Tabs */
 function getSelectedRoute() { return document.getElementById('routeFilter').value; }
 function isHideSpoilers() { return document.getElementById('hideSpoilers').checked; }
-function matchesRoute(itemRoute) {
-  const filter = getSelectedRoute();
-  if (filter === 'ALL' || !itemRoute) return true;
-  return itemRoute.includes(filter);
+function matchesRoute(r) {
+  const f = getSelectedRoute();
+  return f === 'ALL' || !r || r.includes(f);
 }
-
 function updateRouteFilterOptions() {
   const sel = document.getElementById('routeFilter');
   const prev = sel.value;
   const set = new Set(['共通序盤']);
-  state.characters.forEach(c => (c.route || '').split(/[,、]/).forEach(r => r.trim() && set.add(r.trim())));
-  state.incidents.forEach(i => i.route && set.add(i.route.trim()));
-  state.routes.forEach(r => r.title && set.add(r.title.trim()));
-  state.timeline.forEach(t => t.route && set.add(t.route.trim()));
+  state.routes.forEach(r => r.title && set.add(r.title));
+  state.characters.forEach(c => (c.route || '').split(/[,、]/).forEach(x => x.trim() && set.add(x.trim())));
+  state.timelineDays.forEach(d => d.route && set.add(d.route));
   sel.innerHTML = '<option value="ALL">すべてのルート</option>' +
     Array.from(set).map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
   if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
 }
-
 document.getElementById('routeFilter').addEventListener('change', renderAll);
 document.getElementById('hideSpoilers').addEventListener('change', renderAll);
 
-/* Bottom Navigation Tabs */
 document.querySelectorAll('nav.bottom-nav button').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     btn.classList.add('active');
-    currentTab = btn.dataset.tab;
-    document.getElementById('tab-' + currentTab).classList.add('active');
-    if (currentTab === 'board') renderBoard();
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
   });
 });
 
-/* FAB Action: Opens add modal pre-set to current tab's category */
-document.getElementById('fabAdd').addEventListener('click', () => {
-  const map = { board: 'char', incidents: 'incident', routes: 'route', timeline: 'timeline' };
-  openAddModal(map[currentTab] || 'char');
-});
-document.getElementById('btnAddChar').addEventListener('click', () => openAddModal('char'));
+/* Zoom */
+function applyZoom() {
+  document.getElementById('boardViewport').style.transform = `scale(${boardZoom})`;
+  document.getElementById('zoomLabel').textContent = Math.round(boardZoom * 100) + '%';
+}
+document.getElementById('btnZoomIn').addEventListener('click', () => { boardZoom = Math.min(2.0, +(boardZoom + 0.15).toFixed(2)); applyZoom(); });
+document.getElementById('btnZoomOut').addEventListener('click', () => { boardZoom = Math.max(0.4, +(boardZoom - 0.15).toFixed(2)); applyZoom(); });
+document.getElementById('btnZoomReset').addEventListener('click', () => { boardZoom = 1.0; applyZoom(); });
 
-/* Render Correlation Board */
+/* Render Board */
 function renderBoard() {
+  const groupsLayer = document.getElementById('groupsLayer');
   const charsLayer = document.getElementById('charsLayer');
-  charsLayer.innerHTML = '';
-  const hideSp = isHideSpoilers();
+  groupsLayer.innerHTML = ''; charsLayer.innerHTML = '';
 
+  state.groups.forEach(g => {
+    const el = document.createElement('div');
+    el.className = 'group-frame';
+    el.style.left = g.x + 'px'; el.style.top = g.y + 'px';
+    el.style.width = g.w + 'px'; el.style.height = g.h + 'px';
+    el.style.borderColor = g.color;
+    el.style.background = hexToRgba(g.color, 0.06);
+    el.innerHTML = `<div class="group-header" style="background:${g.color}"><span>${escapeHtml(g.name)}</span><button class="group-edit-btn" type="button">設定</button></div><div class="group-resize-handle"></div>`;
+    el.querySelector('.group-edit-btn').addEventListener('click', (e) => { e.stopPropagation(); openGroupModal(g.id); });
+    attachGroupDrag(el.querySelector('.group-header'), el, g);
+    attachGroupResize(el.querySelector('.group-resize-handle'), el, g);
+    groupsLayer.appendChild(el);
+  });
+
+  const hideSp = isHideSpoilers();
   const visibleChars = state.characters.filter(c => matchesRoute(c.route));
   visibleChars.forEach(c => {
     const card = document.createElement('div');
     card.className = 'char-card';
-    card.style.left = c.x + 'px';
-    card.style.top = c.y + 'px';
-
-    const initial = (c.name || '?').slice(0, 1);
-    const avatarHtml = c.photo
-      ? `<div class="char-avatar"><img src="${c.photo}" alt="${escapeHtml(c.name)}"></div>`
-      : `<div class="char-avatar">${escapeHtml(initial)}</div>`;
-
-    const memoBadge = c.memo && c.memo.trim()
-      ? `<div class="char-memo-dot">${c.spoiler && hideSp ? '⚠ 保護中' : '● メモあり'}</div>`
-      : '';
-
-    card.innerHTML = `
-      <div class="char-role-pill" style="background:${c.color || '#3b5ba9'}">${escapeHtml(c.role || '関係者')}</div>
-      ${avatarHtml}
-      <div class="char-name">${escapeHtml(c.name)}</div>
-      ${memoBadge}
-    `;
-
-    attachDragAndTap(card, c);
+    card.style.left = c.x + 'px'; card.style.top = c.y + 'px';
+    const avatar = c.photo ? `<div class="char-avatar"><img src="${c.photo}" alt=""></div>` : `<div class="char-avatar">${escapeHtml((c.name || '?').slice(0, 1))}</div>`;
+    const badge = c.memo && c.memo.trim() ? `<div class="char-memo-dot">${c.spoiler && hideSp ? '⚠ 保護中' : '● メモあり'}</div>` : '';
+    card.innerHTML = `<div class="char-role-pill" style="background:${c.color || '#3b5ba9'}">${escapeHtml(c.role || '職業')}</div>${avatar}<div class="char-name">${escapeHtml(c.name)}</div>${badge}`;
+    attachCharDragAndTap(card, c);
     charsLayer.appendChild(card);
   });
-
   renderRelations(visibleChars.map(c => c.id));
 }
 
+function attachGroupDrag(handle, el, g) {
+  let sx, sy, ox, oy, pid = null;
+  handle.addEventListener('pointerdown', (e) => { if (e.target.tagName === 'BUTTON') return; pid = e.pointerId; handle.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = g.x; oy = g.y; });
+  handle.addEventListener('pointermove', (e) => { if (pid !== e.pointerId) return; g.x = Math.max(0, ox + (e.clientX - sx) / boardZoom); g.y = Math.max(0, oy + (e.clientY - sy) / boardZoom); el.style.left = g.x + 'px'; el.style.top = g.y + 'px'; });
+  const end = (e) => { if (pid === e.pointerId) { pid = null; saveState(); } };
+  handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
+}
+function attachGroupResize(handle, el, g) {
+  let sx, sy, ow, oh, pid = null;
+  handle.addEventListener('pointerdown', (e) => { e.stopPropagation(); pid = e.pointerId; handle.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ow = g.w; oh = g.h; });
+  handle.addEventListener('pointermove', (e) => { if (pid !== e.pointerId) return; g.w = Math.max(180, ow + (e.clientX - sx) / boardZoom); g.h = Math.max(160, oh + (e.clientY - sy) / boardZoom); el.style.width = g.w + 'px'; el.style.height = g.h + 'px'; });
+  const end = (e) => { if (pid === e.pointerId) { pid = null; saveState(); } };
+  handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
+}
+function attachCharDragAndTap(card, c) {
+  let sx, sy, ox, oy, moved = false, pid = null;
+  card.addEventListener('pointerdown', (e) => { pid = e.pointerId; card.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = c.x; oy = c.y; moved = false; card.classList.add('dragging'); });
+  card.addEventListener('pointermove', (e) => {
+    if (pid !== e.pointerId) return;
+    const dx = (e.clientX - sx) / boardZoom, dy = (e.clientY - sy) / boardZoom;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+    c.x = Math.max(8, Math.min(2260, ox + dx)); c.y = Math.max(8, Math.min(1440, oy + dy));
+    card.style.left = c.x + 'px'; card.style.top = c.y + 'px'; renderRelations();
+  });
+  const end = (e) => { if (pid !== e.pointerId) return; card.classList.remove('dragging'); pid = null; if (moved) saveState(); else openCharDetail(c.id); };
+  card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
+}
+
 function renderRelations(visibleIds) {
-  const svg = document.getElementById('relationsSvg');
-  svg.innerHTML = '';
+  const svg = document.getElementById('relationsSvg'); svg.innerHTML = '';
   const ns = 'http://www.w3.org/2000/svg';
   const idSet = new Set(visibleIds || state.characters.filter(c => matchesRoute(c.route)).map(c => c.id));
-
   state.relations.forEach(r => {
     if (!idSet.has(r.from) || !idSet.has(r.to) || !matchesRoute(r.route)) return;
-    const a = state.characters.find(c => c.id === r.from);
-    const b = state.characters.find(c => c.id === r.to);
+    const a = state.characters.find(c => c.id === r.from), b = state.characters.find(c => c.id === r.to);
     if (!a || !b) return;
-
-    const x1 = a.x + 66, y1 = a.y + 60;
-    const x2 = b.x + 66, y2 = b.y + 60;
-
+    const x1 = a.x + 62, y1 = a.y + 56, x2 = b.x + 62, y2 = b.y + 56;
     const line = document.createElementNS(ns, 'line');
-    line.setAttribute('x1', x1); line.setAttribute('y1', y1);
-    line.setAttribute('x2', x2); line.setAttribute('y2', y2);
-    line.setAttribute('stroke', r.color || '#2563eb');
-    line.setAttribute('stroke-width', '2.5');
-    svg.appendChild(line);
-
-    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-    const labelText = r.label || '';
-    const w = Math.max(44, labelText.length * 12 + 16);
-
+    line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+    line.setAttribute('stroke', r.color || '#2563eb'); line.setAttribute('stroke-width', '2.5'); svg.appendChild(line);
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, w = Math.max(44, (r.label || '').length * 12 + 16);
     const rect = document.createElementNS(ns, 'rect');
-    rect.setAttribute('x', mx - w / 2); rect.setAttribute('y', my - 11);
-    rect.setAttribute('width', w); rect.setAttribute('height', 22);
-    rect.setAttribute('class', 'rel-label-bg');
-    svg.appendChild(rect);
-
+    rect.setAttribute('x', mx - w / 2); rect.setAttribute('y', my - 11); rect.setAttribute('width', w); rect.setAttribute('height', 22); rect.setAttribute('class', 'rel-label-bg'); svg.appendChild(rect);
     const text = document.createElementNS(ns, 'text');
-    text.setAttribute('x', mx); text.setAttribute('y', my);
-    text.setAttribute('fill', r.color || '#2563eb');
-    text.setAttribute('class', 'rel-label-text');
-    text.textContent = labelText;
-    text.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (confirm(`関係線「${labelText}」を削除しますか？`)) {
-        state.relations = state.relations.filter(item => item.id !== r.id);
-        saveState(); renderRelations();
-      }
-    });
+    text.setAttribute('x', mx); text.setAttribute('y', my); text.setAttribute('fill', r.color || '#2563eb'); text.setAttribute('class', 'rel-label-text'); text.textContent = r.label;
+    text.addEventListener('click', (e) => { e.stopPropagation(); if (confirm(`関係線「${r.label}」を削除しますか？`)) { state.relations = state.relations.filter(x => x.id !== r.id); saveState(); renderRelations(); } });
     svg.appendChild(text);
   });
 }
 
-function attachDragAndTap(card, charObj) {
-  let startX = 0, startY = 0, origX = 0, origY = 0, moved = false, pointerId = null;
-  card.addEventListener('pointerdown', (e) => {
-    pointerId = e.pointerId; card.setPointerCapture(pointerId);
-    startX = e.clientX; startY = e.clientY;
-    origX = charObj.x; origY = charObj.y;
-    moved = false; card.classList.add('dragging');
-  });
-  card.addEventListener('pointermove', (e) => {
-    if (pointerId !== e.pointerId) return;
-    const dx = e.clientX - startX, dy = e.clientY - startY;
-    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
-    charObj.x = Math.max(8, Math.min(840, origX + dx));
-    charObj.y = Math.max(8, Math.min(520, origY + dy));
-    card.style.left = charObj.x + 'px';
-    card.style.top = charObj.y + 'px';
-    renderRelations();
-  });
-  const endHandler = (e) => {
-    if (pointerId !== e.pointerId) return;
-    card.classList.remove('dragging'); pointerId = null;
-    if (moved) saveState(); else openCharDetail(charObj.id);
-  };
-  card.addEventListener('pointerup', endHandler);
-  card.addEventListener('pointercancel', endHandler);
-}
-
-/* Render Incidents */
-function renderIncidents() {
-  const el = document.getElementById('incidentsList');
-  const hideSp = isHideSpoilers();
-  const list = state.incidents.filter(i => matchesRoute(i.route));
-  if (!list.length) {
-    el.innerHTML = '<div class="hint-banner">まだ事件メモがありません。右下の「＋」から追加できます。</div>';
-    return;
-  }
-  el.innerHTML = list.map(item => `
-    <div class="info-card">
-      <div class="info-card-header">
-        <h3 class="info-card-title">${escapeHtml(item.title)}</h3>
-        <button class="danger icon-pill" onclick="deleteItem('incidents', '${item.id}')">削除</button>
-      </div>
-      <div class="tag-row">
-        ${item.place ? `<span class="tag place">📍 ${escapeHtml(item.place)}</span>` : ''}
-        ${item.route ? `<span class="tag route">${escapeHtml(item.route)}</span>` : ''}
-        ${item.spoiler ? `<span class="tag spoiler">ネタバレ注意</span>` : ''}
-      </div>
-      ${item.photo ? `<img class="info-photo ${item.spoiler && hideSp ? 'spoiler-blur' : ''}" src="${item.photo}" alt="事件写真">` : ''}
-      <div class="info-body ${item.spoiler && hideSp ? 'spoiler-blur' : ''}">${escapeHtml(item.note || '')}</div>
-    </div>
-  `).join('');
-}
-
-/* Render Routes */
-function renderRoutes() {
-  const el = document.getElementById('routesList');
-  const hideSp = isHideSpoilers();
-  const list = state.routes.filter(r => matchesRoute(r.title));
-  if (!list.length) {
-    el.innerHTML = '<div class="hint-banner">まだルートメモがありません。右下の「＋」から追加できます。</div>';
-    return;
-  }
-  el.innerHTML = list.map(item => `
-    <div class="info-card">
-      <div class="info-card-header">
-        <h3 class="info-card-title">${escapeHtml(item.title)}</h3>
-        <button class="danger icon-pill" onclick="deleteItem('routes', '${item.id}')">削除</button>
-      </div>
-      <div class="tag-row">
-        ${item.branch ? `<span class="tag route">${escapeHtml(item.branch)}</span>` : ''}
-        ${item.spoiler ? `<span class="tag spoiler">ネタバレ注意</span>` : ''}
-      </div>
-      ${item.photo ? `<img class="info-photo ${item.spoiler && hideSp ? 'spoiler-blur' : ''}" src="${item.photo}" alt="ルート写真">` : ''}
-      <div class="info-body ${item.spoiler && hideSp ? 'spoiler-blur' : ''}">${escapeHtml(item.note || '')}</div>
-    </div>
-  `).join('');
-}
-
 /* Render Timeline */
 function renderTimeline() {
-  const el = document.getElementById('timelineList');
-  const hideSp = isHideSpoilers();
-  const list = state.timeline.filter(t => matchesRoute(t.route));
-  if (!list.length) {
-    el.innerHTML = '<div class="hint-banner">まだ時系列の出来事がありません。右下の「＋」から追加できます。</div>';
-    return;
-  }
-  el.innerHTML = list.map(item => `
-    <div class="timeline-item">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <div class="timeline-date">${escapeHtml(item.date || '日時未設定')}</div>
-        <button class="danger icon-pill" onclick="deleteItem('timeline', '${item.id}')">削除</button>
-      </div>
-      <div class="timeline-title">${escapeHtml(item.title)}</div>
-      <div class="tag-row" style="margin-bottom:6px;">
-        ${item.route ? `<span class="tag route">${escapeHtml(item.route)}</span>` : ''}
-        ${item.spoiler ? `<span class="tag spoiler">ネタバレ注意</span>` : ''}
-      </div>
-      <div class="info-body ${item.spoiler && hideSp ? 'spoiler-blur' : ''}">${escapeHtml(item.note || '')}</div>
-    </div>
-  `).join('');
+  const canvas = document.getElementById('timelineCanvas');
+  canvas.innerHTML = `<div class="tl-main-arrow">共通タイムライン（メインルート）</div>`;
+  const branches = state.routes.filter(r => r.dir === 'up' || r.dir === 'down');
+  branches.forEach((b, idx) => {
+    const startX = 140 + (Math.min(10, Math.max(1, b.pos || 3)) - 1) * 145;
+    const isUp = b.dir === 'up';
+    const offsetY = isUp ? (230 - (idx % 2) * 90) : (520 + (idx % 2) * 90);
+    const vLine = document.createElement('div');
+    vLine.className = 'tl-branch-line';
+    vLine.style.left = startX + 'px'; vLine.style.top = isUp ? (offsetY + 13) + 'px' : '428px';
+    vLine.style.height = isUp ? (380 - offsetY - 13) + 'px' : (offsetY - 428 + 13) + 'px';
+    canvas.appendChild(vLine);
+    const bPill = document.createElement('div');
+    bPill.className = 'tl-branch-arrow'; bPill.style.left = (startX - 10) + 'px'; bPill.style.top = offsetY + 'px';
+    bPill.innerHTML = `<span>${escapeHtml(b.title)}</span>`; canvas.appendChild(bPill);
+  });
+  state.timelineDays.forEach(d => {
+    if (!matchesRoute(d.route)) return;
+    const x = 100 + (Math.min(10, Math.max(1, d.pos || 1)) - 1) * 145;
+    const y = d.dir === 'up' ? 165 : d.dir === 'down' ? 568 : 446;
+    const node = document.createElement('div');
+    node.className = 'tl-day-node' + (d.dir !== 'main' ? ' branch-node' : '');
+    node.style.left = x + 'px'; node.style.top = y + 'px';
+    node.innerHTML = `<div>${escapeHtml(d.dayLabel)}</div><div class="tl-day-sub">${escapeHtml(d.eventTitle || '事件メモ')}</div>`;
+    node.addEventListener('click', () => openDayPopup(d.id)); canvas.appendChild(node);
+  });
 }
 
-function deleteItem(collection, id) {
-  if (!confirm('この項目を削除しますか？')) return;
-  state[collection] = state[collection].filter(x => x.id !== id);
-  saveState(); renderAll();
+function openDayPopup(dayId) {
+  const d = state.timelineDays.find(x => x.id === dayId); if (!d) return;
+  activeDayId = dayId;
+  document.getElementById('dayPopupHeader').textContent = `${d.dayLabel}（${d.route}）`;
+  const blurCls = d.spoiler && isHideSpoilers() ? 'spoiler-blur' : '';
+  document.getElementById('dayPopupBody').innerHTML = `
+    <div class="form-group"><label>〜事件タイトル</label><input type="text" id="dpTitle" value="${escapeHtml(d.eventTitle || '')}"></div>
+    <div class="incident-section ${blurCls}"><h4>何が起きたか（誰が死んだか 等）</h4><textarea id="dpWhat" style="width:100%; border:none; background:transparent; min-height:60px;">${escapeHtml(d.whatHappened || '')}</textarea></div>
+    <div class="incident-section ${blurCls}"><h4>どんな手がかりがあったか</h4><textarea id="dpClues" style="width:100%; border:none; background:transparent; min-height:60px;">${escapeHtml(d.clues || '')}</textarea></div>
+    <div class="incident-section"><h4>ちょっとしたメモ</h4><textarea id="dpMemo" style="width:100%; border:none; background:transparent; min-height:60px;">${escapeHtml(d.memo || '')}</textarea></div>
+    <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--accent-red); font-weight:700;"><input type="checkbox" id="dpSpoiler" ${d.spoiler ? 'checked' : ''}> ネタバレぼかし対象</label>
+  `;
+  openModal('dayPopupModal');
 }
+document.getElementById('btnSaveDay').addEventListener('click', () => {
+  const d = state.timelineDays.find(x => x.id === activeDayId); if (!d) return;
+  d.eventTitle = document.getElementById('dpTitle').value.trim();
+  d.whatHappened = document.getElementById('dpWhat').value;
+  d.clues = document.getElementById('dpClues').value;
+  d.memo = document.getElementById('dpMemo').value;
+  d.spoiler = document.getElementById('dpSpoiler').checked;
+  saveState(); renderTimeline(); closeModal('dayPopupModal');
+});
+document.getElementById('btnDeleteDay').addEventListener('click', () => {
+  if (!confirm('この日を削除しますか？')) return;
+  state.timelineDays = state.timelineDays.filter(x => x.id !== activeDayId);
+  saveState(); renderTimeline(); closeModal('dayPopupModal');
+});
+
+/* Render Incidents & Routes */
+function renderIncidents() {
+  const el = document.getElementById('incidentsList'); const hideSp = isHideSpoilers();
+  const list = state.incidents.filter(i => matchesRoute(i.route));
+  el.innerHTML = list.length ? list.map(item => `
+    <div class="info-card">
+      <div class="info-card-header"><h3 class="info-card-title">${escapeHtml(item.title)}</h3><button class="danger small" onclick="deleteItem('incidents','${item.id}')">削除</button></div>
+      <div class="tag-row">${item.place ? `<span class="tag place">📍 ${escapeHtml(item.place)}</span>` : ''}${item.route ? `<span class="tag route">${escapeHtml(item.route)}</span>` : ''}${item.spoiler ? `<span class="tag spoiler">ネタバレ</span>` : ''}</div>
+      ${item.photo ? `<img class="info-photo ${item.spoiler && hideSp ? 'spoiler-blur' : ''}" src="${item.photo}">` : ''}
+      <div class="info-body ${item.spoiler && hideSp ? 'spoiler-blur' : ''}">${escapeHtml(item.note || '')}</div>
+    </div>`).join('') : '<div class="hint-banner">まだ事件メモがありません。右下の「＋」から追加できます。</div>';
+}
+function renderRoutes() {
+  document.getElementById('routesList').innerHTML = state.routes.map(r => `
+    <div class="info-card">
+      <div class="info-card-header"><h3 class="info-card-title">${escapeHtml(r.title)}</h3><span class="tag route">${r.dir === 'up' ? '上分岐' : r.dir === 'down' ? '下分岐' : 'メイン'}</span></div>
+      <div class="info-body">${escapeHtml(r.note || '')}</div>
+    </div>`).join('');
+}
+function deleteItem(col, id) { if (!confirm('削除しますか？')) return; state[col] = state[col].filter(x => x.id !== id); saveState(); renderAll(); }
 
 /* Modals */
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-function openAddModal(defaultCategory) {
+document.getElementById('fabAdd').addEventListener('click', () => {
+  pendingFiles = []; pendingCroppedUrls = []; pendingBase64Images = [];
   document.getElementById('addForm').reset();
-  document.getElementById('addCategory').value = defaultCategory || 'char';
-  document.getElementById('addSub2').value = getSelectedRoute() === 'ALL' ? '共通序盤' : getSelectedRoute();
-  pendingPhotoDataUrl = ''; pendingPhotoFile = null;
-  const prev = document.getElementById('addPhotoPreview');
-  prev.style.display = 'none'; prev.src = '';
+  document.getElementById('multiPreviewGrid').innerHTML = '';
   document.getElementById('btnRunOcr').disabled = true;
+  document.getElementById('btnRunGemini').disabled = true;
   document.getElementById('ocrStatus').textContent = '';
-  updateAddLabels();
+  refreshAiUi();
   openModal('addModal');
+});
+document.getElementById('btnAddChar').addEventListener('click', () => { document.getElementById('fabAdd').click(); document.getElementById('addCategory').value = 'char'; });
+document.getElementById('btnAddGroup').addEventListener('click', () => openGroupModal(null));
+
+function openGroupModal(id) {
+  const g = id ? state.groups.find(x => x.id === id) : null;
+  document.getElementById('editGroupId').value = g ? g.id : '';
+  document.getElementById('groupModalTitle').textContent = g ? 'グループ枠を編集' : 'グループ枠を追加';
+  document.getElementById('editGroupName').value = g ? g.name : '';
+  document.getElementById('editGroupColor').value = g ? g.color : '#3b5ba9';
+  document.getElementById('editGroupW').value = g ? g.w : 420;
+  document.getElementById('editGroupH').value = g ? g.h : 260;
+  document.getElementById('btnDeleteGroup').style.display = g ? 'inline-flex' : 'none';
+  openModal('groupModal');
 }
-
-document.getElementById('addCategory').addEventListener('change', updateAddLabels);
-
-function updateAddLabels() {
-  const cat = document.getElementById('addCategory').value;
-  const l1 = document.getElementById('labelSub1');
-  const l2 = document.getElementById('labelSub2');
-  const g2 = document.getElementById('groupSub2');
-  if (cat === 'char') { l1.textContent = '肩書き・所属'; l2.textContent = '関連ルート'; g2.style.display = 'block'; }
-  else if (cat === 'incident') { l1.textContent = '場所'; l2.textContent = '関連ルート'; g2.style.display = 'block'; }
-  else if (cat === 'route') { l1.textContent = '分岐・日目'; g2.style.display = 'none'; }
-  else { l1.textContent = '時期・日付（例：6年前 / 2日目）'; l2.textContent = '関連ルート'; g2.style.display = 'block'; }
-}
-
-document.getElementById('addPhotoInput').addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  pendingPhotoFile = file;
-  document.getElementById('btnRunOcr').disabled = false;
-  document.getElementById('ocrStatus').textContent = '';
-  resizeImageToDataUrl(file, 480, (dataUrl) => {
-    pendingPhotoDataUrl = dataUrl;
-    const prev = document.getElementById('addPhotoPreview');
-    prev.src = dataUrl; prev.style.display = 'block';
-  });
+document.getElementById('groupForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const id = document.getElementById('editGroupId').value;
+  const obj = { name: document.getElementById('editGroupName').value.trim(), color: document.getElementById('editGroupColor').value, w: parseInt(document.getElementById('editGroupW').value, 10) || 420, h: parseInt(document.getElementById('editGroupH').value, 10) || 260 };
+  if (id) Object.assign(state.groups.find(x => x.id === id), obj); else state.groups.push({ id: 'g' + Date.now(), x: 180, y: 180, ...obj });
+  saveState(); renderBoard(); closeModal('groupModal');
+});
+document.getElementById('btnDeleteGroup').addEventListener('click', () => {
+  const id = document.getElementById('editGroupId').value;
+  state.groups = state.groups.filter(x => x.id !== id); saveState(); renderBoard(); closeModal('groupModal');
 });
 
-document.getElementById('btnRunOcr').addEventListener('click', async () => {
-  if (!pendingPhotoFile) return;
-  if (typeof Tesseract === 'undefined') { alert('OCRライブラリを読み込めませんでした。'); return; }
-  const btn = document.getElementById('btnRunOcr');
+/* Add Branch / Day */
+document.getElementById('btnAddBranch').addEventListener('click', () => {
+  document.getElementById('branchMode').value = 'branch';
+  document.getElementById('branchModalTitle').textContent = 'ルート分岐を追加';
+  document.getElementById('branchLabel1').textContent = 'ルート名';
+  document.getElementById('branchParentGroup').style.display = 'none';
+  document.getElementById('branchEventGroup').style.display = 'none';
+  openModal('branchModal');
+});
+document.getElementById('btnAddDay').addEventListener('click', () => {
+  document.getElementById('branchMode').value = 'day';
+  document.getElementById('branchModalTitle').textContent = 'n日目を追加';
+  document.getElementById('branchLabel1').textContent = '日目ラベル（例：2日目）';
+  document.getElementById('branchParentGroup').style.display = 'block';
+  document.getElementById('branchEventGroup').style.display = 'block';
+  document.getElementById('branchParent').innerHTML = state.routes.map(r => `<option value="${escapeHtml(r.title)}">${escapeHtml(r.title)}</option>`).join('');
+  openModal('branchModal');
+});
+document.getElementById('branchForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const mode = document.getElementById('branchMode').value;
+  const name = document.getElementById('branchName').value.trim();
+  const dir = document.getElementById('branchDir').value;
+  const pos = parseInt(document.getElementById('branchPos').value, 10) || 4;
+  if (mode === 'branch') state.routes.push({ id: 'rt' + Date.now(), title: name, dir, pos, note: '分岐ルート' });
+  else state.timelineDays.push({ id: 'd' + Date.now(), route: document.getElementById('branchParent').value, dayLabel: name, pos, dir: dir === 'up' || dir === 'down' ? dir : 'main', eventTitle: document.getElementById('branchEventTitle').value.trim() || '事件メモ', whatHappened: '', clues: '', memo: '', spoiler: false });
+  saveState(); renderAll(); closeModal('branchModal');
+});
+
+/* Multi-Photo Upload */
+document.getElementById('addPhotoInput').addEventListener('change', async (e) => {
+  pendingFiles = Array.from(e.target.files || []);
+  pendingCroppedUrls = []; pendingBase64Images = [];
+  const grid = document.getElementById('multiPreviewGrid'); grid.innerHTML = '';
+  const hasFiles = pendingFiles.length > 0;
+  document.getElementById('btnRunOcr').disabled = !hasFiles;
+  document.getElementById('btnRunGemini').disabled = !hasFiles;
+  for (const file of pendingFiles) {
+    const cropped = await autoCropPortraitDataUrl(file, 360);
+    pendingCroppedUrls.push(cropped);
+    const b64 = await fileToResizedBase64(file, 960);
+    pendingBase64Images.push(b64);
+    const img = document.createElement('img'); img.src = cropped; grid.appendChild(img);
+  }
+});
+
+/* Gemini AI Structured Auto-Distribution */
+document.getElementById('btnRunGemini').addEventListener('click', async () => {
+  const apiKey = getApiKey();
+  if (!apiKey || !pendingBase64Images.length) return;
   const status = document.getElementById('ocrStatus');
-  btn.disabled = true; status.textContent = '解析中...';
+  const btn = document.getElementById('btnRunGemini');
+  btn.disabled = true; status.textContent = 'Gemini AIで解析・要約中...';
+  const route = document.getElementById('addSub2').value.trim() || '共通序盤';
+
   try {
-    const res = await Tesseract.recognize(pendingPhotoFile, 'jpn+eng', {
-      logger: m => { if (m.status === 'recognizing text') status.textContent = `読取中 ${Math.round(m.progress * 100)}%`; }
+    const parts = [
+      { text: 'あなたは推理ゲームの捜査メモ整理AIです。添付されたゲームのスクリーンショットから情報を読み取り、以下のJSON形式のみを返してください（マークダウンの```json等は不要）。\n{"characters":[{"name":"人物名","role":"職業・立場","memo":"アリバイや証言・特徴"}],"incidents":[{"title":"事件名","place":"場所","note":"何が起きたか・手がかり"}],"timeline":[{"dayLabel":"1日目など","eventTitle":"事件タイトル","whatHappened":"何が起きたか","clues":"手がかり","memo":"メモ"}]}' }
+    ];
+    pendingBase64Images.forEach(dataUrl => {
+      parts.push({ inline_data: { mime_type: 'image/jpeg', data: dataUrl.split(',')[1] } });
     });
-    const text = (res.data.text || '').trim();
-    const noteEl = document.getElementById('addNote');
-    noteEl.value = noteEl.value ? noteEl.value + '\n' + text : text;
-    if (!document.getElementById('addTitle').value && text) {
-      document.getElementById('addTitle').value = text.split('\n')[0].slice(0, 22);
-    }
-    autoClassifyFromText(true);
-    status.textContent = '完了！内容を確認して登録してください。';
+
+    const resp = await fetch(`[https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=$](https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=$){encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts }] })
+    });
+    if (!resp.ok) throw new Error('APIエラー: ' + resp.status);
+    const data = await resp.json();
+    let raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+    raw = raw.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(raw);
+
+    let cCnt = 0, iCnt = 0, tCnt = 0;
+    (parsed.characters || []).forEach((c, idx) => {
+      state.characters.push({ id: 'c' + Date.now() + idx, name: c.name || '不明', role: c.role || '関係者', color: '#3b5ba9', route, x: 140 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo: pendingCroppedUrls[idx] || pendingCroppedUrls[0] || '', memo: c.memo || '', spoiler: false });
+      cCnt++;
+    });
+    (parsed.incidents || []).forEach((inc, idx) => {
+      state.incidents.unshift({ id: 'i' + Date.now() + idx, title: inc.title || '事件メモ', place: inc.place || '', route, note: inc.note || '', photo: pendingCroppedUrls[0] || '', spoiler: false });
+      iCnt++;
+    });
+    (parsed.timeline || []).forEach((tl, idx) => {
+      state.timelineDays.push({ id: 'd' + Date.now() + idx, route, dayLabel: tl.dayLabel || 'n日目', pos: Math.min(10, state.timelineDays.length + 1), dir: 'main', eventTitle: tl.eventTitle || '事件', whatHappened: tl.whatHappened || '', clues: tl.clues || '', memo: tl.memo || '', spoiler: false });
+      tCnt++;
+    });
+    saveState(); renderAll();
+    status.textContent = `AI振り分け完了！人物${cCnt}・事件${iCnt}・時系列${tCnt}を追加しました。`;
   } catch (err) {
-    status.textContent = '読み取り失敗';
+    console.error(err);
+    status.textContent = 'AI解析に失敗しました。キーを確認するかOCRをお試しください。';
   } finally { btn.disabled = false; }
 });
 
-function autoClassifyFromText(silent) {
-  const text = (document.getElementById('addTitle').value + ' ' + document.getElementById('addNote').value);
-  if (/ルート|分岐|エンド|ED|編/.test(text)) document.getElementById('addCategory').value = 'route';
-  else if (/事件|遺体|発見|現場|手がかり|証拠|殺人/.test(text)) document.getElementById('addCategory').value = 'incident';
-  else if (/年前|日目|月|日|時系列|過去/.test(text)) document.getElementById('addCategory').value = 'timeline';
-  else document.getElementById('addCategory').value = 'char';
-  updateAddLabels();
-  if (!silent) alert('文章からカテゴリーを自動設定しました。');
-}
+/* Fallback Tesseract OCR */
+document.getElementById('btnRunOcr').addEventListener('click', async () => {
+  if (!pendingFiles.length || typeof Tesseract === 'undefined') return;
+  const btn = document.getElementById('btnRunOcr');
+  const status = document.getElementById('ocrStatus');
+  btn.disabled = true;
+  let addedInc = 0, addedChar = 0, addedDay = 0;
+  for (let i = 0; i < pendingFiles.length; i++) {
+    status.textContent = `OCR解析中 (${i + 1}/${pendingFiles.length})...`;
+    try {
+      const res = await Tesseract.recognize(pendingFiles[i], 'jpn+eng');
+      const text = (res.data.text || '').trim();
+      const firstLine = (text.split('\n')[0] || '新規情報').slice(0, 20);
+      const photo = pendingCroppedUrls[i] || '';
+      const route = document.getElementById('addSub2').value.trim() || '共通序盤';
+      if (/事件|遺体|発見|殺害|現場|手がかり|証拠/.test(text)) { state.incidents.unshift({ id: 'i' + Date.now() + i, title: firstLine, place: '', route, note: text, photo, spoiler: false }); addedInc++; }
+      else if (/アリバイ|証言|供述|話していた|見かけた|日目/.test(text)) {
+        const dayMatch = text.match(/\d+\s*日目/);
+        state.timelineDays.push({ id: 'd' + Date.now() + i, route, dayLabel: dayMatch ? dayMatch[0] : `メモ${i + 1}`, pos: Math.min(10, state.timelineDays.length + 1), dir: 'main', eventTitle: firstLine, whatHappened: text, clues: '', memo: 'OCR自動追加', spoiler: false }); addedDay++;
+      } else { state.characters.push({ id: 'c' + Date.now() + i, name: firstLine, role: '自動登録', color: '#3b5ba9', route, x: 120 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo, memo: text, spoiler: false }); addedChar++; }
+    } catch (err) { console.error(err); }
+  }
+  saveState(); renderAll();
+  status.textContent = `OCR完了！事件${addedInc}・人物${addedChar}・時系列${addedDay}に振り分けました。`;
+  btn.disabled = false;
+});
 
 document.getElementById('addForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const cat = document.getElementById('addCategory').value;
-  const title = document.getElementById('addTitle').value.trim();
+  const title = document.getElementById('addTitle').value.trim() || '新規メモ';
   const sub1 = document.getElementById('addSub1').value.trim();
-  const sub2 = document.getElementById('addSub2').value.trim();
+  const route = document.getElementById('addSub2').value.trim() || '共通序盤';
   const note = document.getElementById('addNote').value.trim();
   const spoiler = document.getElementById('addIsSpoiler').checked;
-  const id = cat[0] + Date.now();
-
-  if (cat === 'char') {
-    state.characters.push({
-      id, name: title, role: sub1 || '関係者', color: '#3b5ba9', route: sub2 || '共通序盤',
-      x: 40 + (state.characters.length % 5) * 160,
-      y: 40 + Math.floor(state.characters.length / 5) * 160,
-      photo: pendingPhotoDataUrl, memo: note, spoiler
-    });
-  } else if (cat === 'incident') {
-    state.incidents.unshift({ id, title, place: sub1, route: sub2 || '共通序盤', note, photo: pendingPhotoDataUrl, spoiler });
-  } else if (cat === 'route') {
-    state.routes.unshift({ id, title, branch: sub1, note, photo: pendingPhotoDataUrl, spoiler });
-  } else {
-    state.timeline.push({ id, date: sub1 || '時期未設定', title, route: sub2 || '共通序盤', note, spoiler });
-  }
+  const photo = pendingCroppedUrls[0] || '';
+  if (cat === 'char') state.characters.push({ id: 'c' + Date.now(), name: title, role: sub1 || '職業', color: '#3b5ba9', route, x: 180 + (state.characters.length % 6) * 150, y: 120 + Math.floor(state.characters.length / 6) * 150, photo, memo: note, spoiler });
+  else if (cat === 'incident') state.incidents.unshift({ id: 'i' + Date.now(), title, place: sub1, route, note, photo, spoiler });
+  else if (cat === 'route') state.routes.push({ id: 'rt' + Date.now(), title, dir: 'down', pos: 4, note });
+  else state.timelineDays.push({ id: 'd' + Date.now(), route, dayLabel: sub1 || 'n日目', pos: Math.min(10, state.timelineDays.length + 1), dir: 'main', eventTitle: title, whatHappened: note, clues: '', memo: '', spoiler });
   saveState(); renderAll(); closeModal('addModal');
 });
 
-/* Character Detail Modal */
+/* Character Detail (triggers Manual Cropper when picking a photo) */
 function openCharDetail(id) {
-  const c = state.characters.find(x => x.id === id);
-  if (!c) return;
+  const c = state.characters.find(x => x.id === id); if (!c) return;
   document.getElementById('editCharId').value = c.id;
   document.getElementById('charDetailHeader').textContent = c.name;
   document.getElementById('editCharName').value = c.name;
@@ -1269,31 +1222,21 @@ function openCharDetail(id) {
   document.getElementById('editCharSpoiler').checked = !!c.spoiler;
   document.getElementById('editCharMemo').classList.toggle('spoiler-blur', !!c.spoiler && isHideSpoilers());
   document.getElementById('editCharPhoto').value = '';
-  const box = document.getElementById('editCharAvatarBox');
-  box.innerHTML = c.photo ? `<img src="${c.photo}" alt="">` : escapeHtml((c.name || '?').slice(0, 1));
+  document.getElementById('editCharAvatarBox').innerHTML = c.photo ? `<img src="${c.photo}" alt="">` : escapeHtml((c.name || '?').slice(0, 1));
   openModal('charDetailModal');
 }
-
-document.getElementById('editCharSpoiler').addEventListener('change', (e) => {
-  document.getElementById('editCharMemo').classList.toggle('spoiler-blur', e.target.checked && isHideSpoilers());
-});
-
 document.getElementById('editCharPhoto').addEventListener('change', (e) => {
   const file = e.target.files[0];
-  const id = document.getElementById('editCharId').value;
-  const c = state.characters.find(x => x.id === id);
+  const c = state.characters.find(x => x.id === document.getElementById('editCharId').value);
   if (!file || !c) return;
-  resizeImageToDataUrl(file, 260, (dataUrl) => {
-    c.photo = dataUrl;
-    document.getElementById('editCharAvatarBox').innerHTML = `<img src="${dataUrl}" alt="">`;
+  openCropper(file, (croppedDataUrl) => {
+    c.photo = croppedDataUrl;
+    document.getElementById('editCharAvatarBox').innerHTML = `<img src="${croppedDataUrl}" alt="">`;
   });
 });
-
 document.getElementById('charDetailForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  const id = document.getElementById('editCharId').value;
-  const c = state.characters.find(x => x.id === id);
-  if (!c) return;
+  const c = state.characters.find(x => x.id === document.getElementById('editCharId').value); if (!c) return;
   c.name = document.getElementById('editCharName').value.trim();
   c.role = document.getElementById('editCharRole').value.trim();
   c.route = document.getElementById('editCharRoute').value.trim();
@@ -1302,96 +1245,88 @@ document.getElementById('charDetailForm').addEventListener('submit', (e) => {
   c.spoiler = document.getElementById('editCharSpoiler').checked;
   saveState(); renderAll(); closeModal('charDetailModal');
 });
-
 document.getElementById('btnDeleteChar').addEventListener('click', () => {
   const id = document.getElementById('editCharId').value;
-  if (!confirm('この人物と関連する関係線を削除しますか？')) return;
+  if (!confirm('この人物を削除しますか？')) return;
   state.characters = state.characters.filter(x => x.id !== id);
   state.relations = state.relations.filter(r => r.from !== id && r.to !== id);
   saveState(); renderAll(); closeModal('charDetailModal');
 });
 
-/* Relation Modal */
+/* Relations */
 document.getElementById('btnAddRel').addEventListener('click', () => {
-  if (state.characters.length < 2) { alert('関係線を引くには人物が2人以上必要です。'); return; }
-  const fromSel = document.getElementById('relFrom');
-  const toSel = document.getElementById('relTo');
+  if (state.characters.length < 2) { alert('人物が2人以上必要です。'); return; }
   const opts = state.characters.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
-  fromSel.innerHTML = opts; toSel.innerHTML = opts;
-  toSel.selectedIndex = 1;
-  document.getElementById('relLabel').value = '';
-  document.getElementById('relRoute').value = getSelectedRoute() === 'ALL' ? '' : getSelectedRoute();
+  document.getElementById('relFrom').innerHTML = opts;
+  document.getElementById('relTo').innerHTML = opts;
+  document.getElementById('relTo').selectedIndex = 1;
   openModal('relModal');
 });
-
 document.getElementById('relForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  const from = document.getElementById('relFrom').value;
-  const to = document.getElementById('relTo').value;
+  const from = document.getElementById('relFrom').value, to = document.getElementById('relTo').value;
   if (from === to) { alert('別の人物を選んでください。'); return; }
-  state.relations.push({
-    id: 'r' + Date.now(), from, to,
-    label: document.getElementById('relLabel').value.trim(),
-    route: document.getElementById('relRoute').value.trim(),
-    color: document.getElementById('relType').value
-  });
+  state.relations.push({ id: 'r' + Date.now(), from, to, label: document.getElementById('relLabel').value.trim(), route: document.getElementById('relRoute').value.trim(), color: document.getElementById('relType').value });
   saveState(); renderRelations(); closeModal('relModal');
 });
 
 /* Export / Import */
 document.getElementById('btnExport').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'aisf_investigation_backup.json'; a.click();
-  URL.revokeObjectURL(url);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'aisf_backup_v4.json'; a.click();
 });
 document.getElementById('btnImportTrigger').addEventListener('click', () => document.getElementById('importFile').click());
 document.getElementById('importFile').addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(reader.result);
-      if (parsed.characters) { state = parsed; saveState(); renderAll(); alert('データを読み込みました。'); }
-    } catch (err) { alert('JSONファイルの形式が正しくありません。'); }
-  };
-  reader.readAsText(file);
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try { state = JSON.parse(r.result); saveState(); renderAll(); alert('読み込みました。'); } catch { alert('JSON形式が不正です。'); } };
+  r.readAsText(f);
 });
 
-function resizeImageToDataUrl(file, maxSize, callback) {
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      let w = img.width, h = img.height;
-      if (w > h && w > maxSize) { h = Math.round(h * (maxSize / w)); w = maxSize; }
-      else if (h >= w && h > maxSize) { w = Math.round(w * (maxSize / h)); h = maxSize; }
-      canvas.width = w; canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      callback(canvas.toDataURL('image/jpeg', 0.78));
+/* Helpers */
+function autoCropPortraitDataUrl(file, size) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas'); canvas.width = size; canvas.height = size;
+        const side = Math.min(img.width, img.height);
+        canvas.getContext('2d').drawImage(img, (img.width - side) / 2, Math.max(0, (img.height - side) * 0.22), side, side, 0, 0, size, size);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
+      };
+      img.src = ev.target.result;
     };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
+    reader.readAsDataURL(file);
+  });
 }
-
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, s => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[s]));
+function fileToResizedBase64(file, maxDim) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > h && w > maxDim) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+        else if (h >= w && h > maxDim) { w = Math.round(w * (maxDim / h)); h = maxDim; }
+        const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
 }
-
-function renderAll() {
-  updateRouteFilterOptions();
-  renderBoard();
-  renderIncidents();
-  renderRoutes();
-  renderTimeline();
+function hexToRgba(hex, a) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
 }
-
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+function renderAll() { updateRouteFilterOptions(); renderBoard(); renderIncidents(); renderRoutes(); renderTimeline(); }
+refreshAiUi();
 renderAll();
 </script>
 </body>
