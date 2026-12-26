@@ -701,4 +701,698 @@
           <span class="ocr-status" id="ocrStatus"></span>
         </div>
       </div>
-      <
+      <div class="form-group">
+        <label>カテゴリー</label>
+        <select id="addCategory">
+          <option value="char">人物（相関図）</option>
+          <option value="incident">事件（場所・手がかり）</option>
+          <option value="route">ルート</option>
+          <option value="timeline">時系列</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>タイトル / 人物名</label>
+        <input type="text" id="addTitle" placeholder="例：伊達鍵、新しい手がかり" required>
+      </div>
+      <div class="form-group" id="groupSub1">
+        <label id="labelSub1">肩書き・所属</label>
+        <input type="text" id="addSub1" placeholder="例：ABIS捜査官 / 現場名 / 時期">
+      </div>
+      <div class="form-group" id="groupSub2">
+        <label id="labelSub2">関連ルート</label>
+        <input type="text" id="addSub2" value="共通序盤" placeholder="例：共通序盤、〇〇ルート">
+      </div>
+      <div class="form-group">
+        <label>内容・手がかり・メモ</label>
+        <textarea id="addNote" placeholder="OCRで読み取った文字や気づいたことを自由に入力"></textarea>
+      </div>
+      <div class="form-group">
+        <label style="display:flex; align-items:center; gap:var(--space-2); cursor:pointer; color:var(--accent-red);">
+          <input type="checkbox" id="addIsSpoiler">
+          ネタバレ扱い（ぼかし対象）にする
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="autoClassifyFromText()">自動判定</button>
+        <button type="button" onclick="closeModal('addModal')">閉じる</button>
+        <button type="submit" class="filled">登録</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Character Detail / Edit -->
+<div class="modal-backdrop" id="charDetailModal">
+  <div class="modal">
+    <h2>
+      <span id="charDetailHeader">人物詳細</span>
+      <button class="icon-pill" onclick="closeModal('charDetailModal')">✕</button>
+    </h2>
+    <form id="charDetailForm">
+      <input type="hidden" id="editCharId">
+      <div style="display:flex; gap:var(--space-3); align-items:center; margin-bottom:var(--space-3);">
+        <div class="char-avatar" id="editCharAvatarBox" style="width:68px; height:68px; margin:0; flex-shrink:0;"></div>
+        <div style="flex:1;">
+          <label style="font-size:var(--text-xs); font-weight:700; color:var(--md-sys-color-on-surface-variant);">顔写真を変更</label>
+          <input type="file" id="editCharPhoto" accept="image/*" style="width:100%; font-size:var(--text-xs); margin-top:4px;">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>名前</label>
+        <input type="text" id="editCharName" required>
+      </div>
+      <div class="form-group">
+        <label>肩書き・所属</label>
+        <input type="text" id="editCharRole">
+      </div>
+      <div class="form-group">
+        <label>関連ルート（カンマ区切り）</label>
+        <input type="text" id="editCharRoute" placeholder="例：共通序盤, 〇〇ルート">
+      </div>
+      <div class="form-group">
+        <label>バッジの色</label>
+        <select id="editCharColor">
+          <option value="#3b5ba9">ABIS・警察（ブルー）</option>
+          <option value="#dc2626">事件関係者（レッド）</option>
+          <option value="#16a34a">家族・知人（グリーン）</option>
+          <option value="#7c3aed">その他（パープル）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>自分で追加した情報・メモ</label>
+        <textarea id="editCharMemo" placeholder="判明した情報やアリバイを記入"></textarea>
+      </div>
+      <div class="form-group">
+        <label style="display:flex; align-items:center; gap:var(--space-2); cursor:pointer; color:var(--accent-red);">
+          <input type="checkbox" id="editCharSpoiler">
+          この人物のメモをネタバレぼかし対象にする
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="danger" id="btnDeleteChar">削除</button>
+        <button type="button" onclick="closeModal('charDetailModal')">閉じる</button>
+        <button type="submit" class="filled">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Add Relation -->
+<div class="modal-backdrop" id="relModal">
+  <div class="modal">
+    <h2>
+      <span>関係線を追加</span>
+      <button class="icon-pill" onclick="closeModal('relModal')">✕</button>
+    </h2>
+    <form id="relForm">
+      <div class="form-group">
+        <label>人物A</label>
+        <select id="relFrom"></select>
+      </div>
+      <div class="form-group">
+        <label>人物B</label>
+        <select id="relTo"></select>
+      </div>
+      <div class="form-group">
+        <label>関係性のラベル</label>
+        <input type="text" id="relLabel" placeholder="例：相棒、親子、知人" required>
+      </div>
+      <div class="form-group">
+        <label>関連ルート（空欄なら常時表示）</label>
+        <input type="text" id="relRoute" placeholder="例：共通序盤">
+      </div>
+      <div class="form-group">
+        <label>線の色</label>
+        <select id="relType">
+          <option value="#2563eb">青（捜査・協力）</option>
+          <option value="#dc2626">赤（事件・被害）</option>
+          <option value="#16a34a">緑（家族・知人）</option>
+          <option value="#ea580c">橙（関係）</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="closeModal('relModal')">キャンセル</button>
+        <button type="submit" class="filled">線を引く</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'aisf_investigation_board_v2';
+
+const DEFAULT_DATA = {
+  characters: [
+    { id: 'c1', name: '伊達 鍵', role: 'ABIS捜査官', color: '#3b5ba9', x: 380, y: 48, route: '共通序盤', photo: '', memo: '主人公。左目にAIボール「アイボゥ」を持つ。', spoiler: false },
+    { id: 'c2', name: 'アイボゥ', role: '自律型AI眼球', color: '#3b5ba9', x: 560, y: 48, route: '共通序盤', photo: '', memo: '伊達の相棒。捜査をサポートする。', spoiler: false },
+    { id: 'c3', name: 'ボス', role: 'ABIS司令官', color: '#3b5ba9', x: 200, y: 48, route: '共通序盤', photo: '', memo: '伊達の上司。', spoiler: false },
+    { id: 'c4', name: '沖浦 みずき', role: '居候の小学生', color: '#16a34a', x: 380, y: 240, route: '共通序盤', photo: '', memo: '伊達の家に住んでいる。', spoiler: false }
+  ],
+  relations: [
+    { id: 'r1', from: 'c1', to: 'c2', label: '相棒', color: '#2563eb', route: '共通序盤' },
+    { id: 'r2', from: 'c1', to: 'c3', label: '上司・部下', color: '#2563eb', route: '共通序盤' },
+    { id: 'r3', from: 'c1', to: 'c4', label: '同居', color: '#16a34a', route: '共通序盤' }
+  ],
+  incidents: [
+    {
+      id: 'i1',
+      title: '捜査開始：最初の事件（メモ用）',
+      place: '現場の場所を記入',
+      route: '共通序盤',
+      note: 'ゲームを進めながら、見つけた手がかりや場所を自由に書き足してください。',
+      photo: '',
+      spoiler: false
+    }
+  ],
+  routes: [
+    {
+      id: 'rt1',
+      title: '共通序盤',
+      branch: '1日目',
+      note: '分岐に入ったら右下の「＋」ボタンから新しいルート名を作って整理できます。',
+      photo: '',
+      spoiler: false
+    }
+  ],
+  timeline: [
+    {
+      id: 't1',
+      date: '1日目',
+      title: '捜査開始',
+      route: '共通序盤',
+      note: 'ここから判明した出来事を時系列順に追記していけます。',
+      spoiler: false
+    }
+  ]
+};
+
+let state = loadState();
+let currentTab = 'board';
+let pendingPhotoDataUrl = '';
+let pendingPhotoFile = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        characters: parsed.characters || [],
+        relations: parsed.relations || [],
+        incidents: parsed.incidents || [],
+        routes: parsed.routes || [],
+        timeline: parsed.timeline || []
+      };
+    }
+  } catch (e) { console.error(e); }
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    alert('保存容量が上限に近づきました。JSON保存でバックアップしてください。');
+  }
+}
+
+function getSelectedRoute() { return document.getElementById('routeFilter').value; }
+function isHideSpoilers() { return document.getElementById('hideSpoilers').checked; }
+function matchesRoute(itemRoute) {
+  const filter = getSelectedRoute();
+  if (filter === 'ALL' || !itemRoute) return true;
+  return itemRoute.includes(filter);
+}
+
+function updateRouteFilterOptions() {
+  const sel = document.getElementById('routeFilter');
+  const prev = sel.value;
+  const set = new Set(['共通序盤']);
+  state.characters.forEach(c => (c.route || '').split(/[,、]/).forEach(r => r.trim() && set.add(r.trim())));
+  state.incidents.forEach(i => i.route && set.add(i.route.trim()));
+  state.routes.forEach(r => r.title && set.add(r.title.trim()));
+  state.timeline.forEach(t => t.route && set.add(t.route.trim()));
+  sel.innerHTML = '<option value="ALL">すべてのルート</option>' +
+    Array.from(set).map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+  if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+}
+
+document.getElementById('routeFilter').addEventListener('change', renderAll);
+document.getElementById('hideSpoilers').addEventListener('change', renderAll);
+
+/* Bottom Navigation Tabs */
+document.querySelectorAll('nav.bottom-nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    currentTab = btn.dataset.tab;
+    document.getElementById('tab-' + currentTab).classList.add('active');
+    if (currentTab === 'board') renderBoard();
+  });
+});
+
+/* FAB Action: Opens add modal pre-set to current tab's category */
+document.getElementById('fabAdd').addEventListener('click', () => {
+  const map = { board: 'char', incidents: 'incident', routes: 'route', timeline: 'timeline' };
+  openAddModal(map[currentTab] || 'char');
+});
+document.getElementById('btnAddChar').addEventListener('click', () => openAddModal('char'));
+
+/* Render Correlation Board */
+function renderBoard() {
+  const charsLayer = document.getElementById('charsLayer');
+  charsLayer.innerHTML = '';
+  const hideSp = isHideSpoilers();
+
+  const visibleChars = state.characters.filter(c => matchesRoute(c.route));
+  visibleChars.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'char-card';
+    card.style.left = c.x + 'px';
+    card.style.top = c.y + 'px';
+
+    const initial = (c.name || '?').slice(0, 1);
+    const avatarHtml = c.photo
+      ? `<div class="char-avatar"><img src="${c.photo}" alt="${escapeHtml(c.name)}"></div>`
+      : `<div class="char-avatar">${escapeHtml(initial)}</div>`;
+
+    const memoBadge = c.memo && c.memo.trim()
+      ? `<div class="char-memo-dot">${c.spoiler && hideSp ? '⚠ 保護中' : '● メモあり'}</div>`
+      : '';
+
+    card.innerHTML = `
+      <div class="char-role-pill" style="background:${c.color || '#3b5ba9'}">${escapeHtml(c.role || '関係者')}</div>
+      ${avatarHtml}
+      <div class="char-name">${escapeHtml(c.name)}</div>
+      ${memoBadge}
+    `;
+
+    attachDragAndTap(card, c);
+    charsLayer.appendChild(card);
+  });
+
+  renderRelations(visibleChars.map(c => c.id));
+}
+
+function renderRelations(visibleIds) {
+  const svg = document.getElementById('relationsSvg');
+  svg.innerHTML = '';
+  const ns = 'http://www.w3.org/2000/svg';
+  const idSet = new Set(visibleIds || state.characters.filter(c => matchesRoute(c.route)).map(c => c.id));
+
+  state.relations.forEach(r => {
+    if (!idSet.has(r.from) || !idSet.has(r.to) || !matchesRoute(r.route)) return;
+    const a = state.characters.find(c => c.id === r.from);
+    const b = state.characters.find(c => c.id === r.to);
+    if (!a || !b) return;
+
+    const x1 = a.x + 66, y1 = a.y + 60;
+    const x2 = b.x + 66, y2 = b.y + 60;
+
+    const line = document.createElementNS(ns, 'line');
+    line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+    line.setAttribute('stroke', r.color || '#2563eb');
+    line.setAttribute('stroke-width', '2.5');
+    svg.appendChild(line);
+
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    const labelText = r.label || '';
+    const w = Math.max(44, labelText.length * 12 + 16);
+
+    const rect = document.createElementNS(ns, 'rect');
+    rect.setAttribute('x', mx - w / 2); rect.setAttribute('y', my - 11);
+    rect.setAttribute('width', w); rect.setAttribute('height', 22);
+    rect.setAttribute('class', 'rel-label-bg');
+    svg.appendChild(rect);
+
+    const text = document.createElementNS(ns, 'text');
+    text.setAttribute('x', mx); text.setAttribute('y', my);
+    text.setAttribute('fill', r.color || '#2563eb');
+    text.setAttribute('class', 'rel-label-text');
+    text.textContent = labelText;
+    text.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (confirm(`関係線「${labelText}」を削除しますか？`)) {
+        state.relations = state.relations.filter(item => item.id !== r.id);
+        saveState(); renderRelations();
+      }
+    });
+    svg.appendChild(text);
+  });
+}
+
+function attachDragAndTap(card, charObj) {
+  let startX = 0, startY = 0, origX = 0, origY = 0, moved = false, pointerId = null;
+  card.addEventListener('pointerdown', (e) => {
+    pointerId = e.pointerId; card.setPointerCapture(pointerId);
+    startX = e.clientX; startY = e.clientY;
+    origX = charObj.x; origY = charObj.y;
+    moved = false; card.classList.add('dragging');
+  });
+  card.addEventListener('pointermove', (e) => {
+    if (pointerId !== e.pointerId) return;
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+    charObj.x = Math.max(8, Math.min(840, origX + dx));
+    charObj.y = Math.max(8, Math.min(520, origY + dy));
+    card.style.left = charObj.x + 'px';
+    card.style.top = charObj.y + 'px';
+    renderRelations();
+  });
+  const endHandler = (e) => {
+    if (pointerId !== e.pointerId) return;
+    card.classList.remove('dragging'); pointerId = null;
+    if (moved) saveState(); else openCharDetail(charObj.id);
+  };
+  card.addEventListener('pointerup', endHandler);
+  card.addEventListener('pointercancel', endHandler);
+}
+
+/* Render Incidents */
+function renderIncidents() {
+  const el = document.getElementById('incidentsList');
+  const hideSp = isHideSpoilers();
+  const list = state.incidents.filter(i => matchesRoute(i.route));
+  if (!list.length) {
+    el.innerHTML = '<div class="hint-banner">まだ事件メモがありません。右下の「＋」から追加できます。</div>';
+    return;
+  }
+  el.innerHTML = list.map(item => `
+    <div class="info-card">
+      <div class="info-card-header">
+        <h3 class="info-card-title">${escapeHtml(item.title)}</h3>
+        <button class="danger icon-pill" onclick="deleteItem('incidents', '${item.id}')">削除</button>
+      </div>
+      <div class="tag-row">
+        ${item.place ? `<span class="tag place">📍 ${escapeHtml(item.place)}</span>` : ''}
+        ${item.route ? `<span class="tag route">${escapeHtml(item.route)}</span>` : ''}
+        ${item.spoiler ? `<span class="tag spoiler">ネタバレ注意</span>` : ''}
+      </div>
+      ${item.photo ? `<img class="info-photo ${item.spoiler && hideSp ? 'spoiler-blur' : ''}" src="${item.photo}" alt="事件写真">` : ''}
+      <div class="info-body ${item.spoiler && hideSp ? 'spoiler-blur' : ''}">${escapeHtml(item.note || '')}</div>
+    </div>
+  `).join('');
+}
+
+/* Render Routes */
+function renderRoutes() {
+  const el = document.getElementById('routesList');
+  const hideSp = isHideSpoilers();
+  const list = state.routes.filter(r => matchesRoute(r.title));
+  if (!list.length) {
+    el.innerHTML = '<div class="hint-banner">まだルートメモがありません。右下の「＋」から追加できます。</div>';
+    return;
+  }
+  el.innerHTML = list.map(item => `
+    <div class="info-card">
+      <div class="info-card-header">
+        <h3 class="info-card-title">${escapeHtml(item.title)}</h3>
+        <button class="danger icon-pill" onclick="deleteItem('routes', '${item.id}')">削除</button>
+      </div>
+      <div class="tag-row">
+        ${item.branch ? `<span class="tag route">${escapeHtml(item.branch)}</span>` : ''}
+        ${item.spoiler ? `<span class="tag spoiler">ネタバレ注意</span>` : ''}
+      </div>
+      ${item.photo ? `<img class="info-photo ${item.spoiler && hideSp ? 'spoiler-blur' : ''}" src="${item.photo}" alt="ルート写真">` : ''}
+      <div class="info-body ${item.spoiler && hideSp ? 'spoiler-blur' : ''}">${escapeHtml(item.note || '')}</div>
+    </div>
+  `).join('');
+}
+
+/* Render Timeline */
+function renderTimeline() {
+  const el = document.getElementById('timelineList');
+  const hideSp = isHideSpoilers();
+  const list = state.timeline.filter(t => matchesRoute(t.route));
+  if (!list.length) {
+    el.innerHTML = '<div class="hint-banner">まだ時系列の出来事がありません。右下の「＋」から追加できます。</div>';
+    return;
+  }
+  el.innerHTML = list.map(item => `
+    <div class="timeline-item">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div class="timeline-date">${escapeHtml(item.date || '日時未設定')}</div>
+        <button class="danger icon-pill" onclick="deleteItem('timeline', '${item.id}')">削除</button>
+      </div>
+      <div class="timeline-title">${escapeHtml(item.title)}</div>
+      <div class="tag-row" style="margin-bottom:6px;">
+        ${item.route ? `<span class="tag route">${escapeHtml(item.route)}</span>` : ''}
+        ${item.spoiler ? `<span class="tag spoiler">ネタバレ注意</span>` : ''}
+      </div>
+      <div class="info-body ${item.spoiler && hideSp ? 'spoiler-blur' : ''}">${escapeHtml(item.note || '')}</div>
+    </div>
+  `).join('');
+}
+
+function deleteItem(collection, id) {
+  if (!confirm('この項目を削除しますか？')) return;
+  state[collection] = state[collection].filter(x => x.id !== id);
+  saveState(); renderAll();
+}
+
+/* Modals */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function openAddModal(defaultCategory) {
+  document.getElementById('addForm').reset();
+  document.getElementById('addCategory').value = defaultCategory || 'char';
+  document.getElementById('addSub2').value = getSelectedRoute() === 'ALL' ? '共通序盤' : getSelectedRoute();
+  pendingPhotoDataUrl = ''; pendingPhotoFile = null;
+  const prev = document.getElementById('addPhotoPreview');
+  prev.style.display = 'none'; prev.src = '';
+  document.getElementById('btnRunOcr').disabled = true;
+  document.getElementById('ocrStatus').textContent = '';
+  updateAddLabels();
+  openModal('addModal');
+}
+
+document.getElementById('addCategory').addEventListener('change', updateAddLabels);
+
+function updateAddLabels() {
+  const cat = document.getElementById('addCategory').value;
+  const l1 = document.getElementById('labelSub1');
+  const l2 = document.getElementById('labelSub2');
+  const g2 = document.getElementById('groupSub2');
+  if (cat === 'char') { l1.textContent = '肩書き・所属'; l2.textContent = '関連ルート'; g2.style.display = 'block'; }
+  else if (cat === 'incident') { l1.textContent = '場所'; l2.textContent = '関連ルート'; g2.style.display = 'block'; }
+  else if (cat === 'route') { l1.textContent = '分岐・日目'; g2.style.display = 'none'; }
+  else { l1.textContent = '時期・日付（例：6年前 / 2日目）'; l2.textContent = '関連ルート'; g2.style.display = 'block'; }
+}
+
+document.getElementById('addPhotoInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  pendingPhotoFile = file;
+  document.getElementById('btnRunOcr').disabled = false;
+  document.getElementById('ocrStatus').textContent = '';
+  resizeImageToDataUrl(file, 480, (dataUrl) => {
+    pendingPhotoDataUrl = dataUrl;
+    const prev = document.getElementById('addPhotoPreview');
+    prev.src = dataUrl; prev.style.display = 'block';
+  });
+});
+
+document.getElementById('btnRunOcr').addEventListener('click', async () => {
+  if (!pendingPhotoFile) return;
+  if (typeof Tesseract === 'undefined') { alert('OCRライブラリを読み込めませんでした。'); return; }
+  const btn = document.getElementById('btnRunOcr');
+  const status = document.getElementById('ocrStatus');
+  btn.disabled = true; status.textContent = '解析中...';
+  try {
+    const res = await Tesseract.recognize(pendingPhotoFile, 'jpn+eng', {
+      logger: m => { if (m.status === 'recognizing text') status.textContent = `読取中 ${Math.round(m.progress * 100)}%`; }
+    });
+    const text = (res.data.text || '').trim();
+    const noteEl = document.getElementById('addNote');
+    noteEl.value = noteEl.value ? noteEl.value + '\n' + text : text;
+    if (!document.getElementById('addTitle').value && text) {
+      document.getElementById('addTitle').value = text.split('\n')[0].slice(0, 22);
+    }
+    autoClassifyFromText(true);
+    status.textContent = '完了！内容を確認して登録してください。';
+  } catch (err) {
+    status.textContent = '読み取り失敗';
+  } finally { btn.disabled = false; }
+});
+
+function autoClassifyFromText(silent) {
+  const text = (document.getElementById('addTitle').value + ' ' + document.getElementById('addNote').value);
+  if (/ルート|分岐|エンド|ED|編/.test(text)) document.getElementById('addCategory').value = 'route';
+  else if (/事件|遺体|発見|現場|手がかり|証拠|殺人/.test(text)) document.getElementById('addCategory').value = 'incident';
+  else if (/年前|日目|月|日|時系列|過去/.test(text)) document.getElementById('addCategory').value = 'timeline';
+  else document.getElementById('addCategory').value = 'char';
+  updateAddLabels();
+  if (!silent) alert('文章からカテゴリーを自動設定しました。');
+}
+
+document.getElementById('addForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const cat = document.getElementById('addCategory').value;
+  const title = document.getElementById('addTitle').value.trim();
+  const sub1 = document.getElementById('addSub1').value.trim();
+  const sub2 = document.getElementById('addSub2').value.trim();
+  const note = document.getElementById('addNote').value.trim();
+  const spoiler = document.getElementById('addIsSpoiler').checked;
+  const id = cat[0] + Date.now();
+
+  if (cat === 'char') {
+    state.characters.push({
+      id, name: title, role: sub1 || '関係者', color: '#3b5ba9', route: sub2 || '共通序盤',
+      x: 40 + (state.characters.length % 5) * 160,
+      y: 40 + Math.floor(state.characters.length / 5) * 160,
+      photo: pendingPhotoDataUrl, memo: note, spoiler
+    });
+  } else if (cat === 'incident') {
+    state.incidents.unshift({ id, title, place: sub1, route: sub2 || '共通序盤', note, photo: pendingPhotoDataUrl, spoiler });
+  } else if (cat === 'route') {
+    state.routes.unshift({ id, title, branch: sub1, note, photo: pendingPhotoDataUrl, spoiler });
+  } else {
+    state.timeline.push({ id, date: sub1 || '時期未設定', title, route: sub2 || '共通序盤', note, spoiler });
+  }
+  saveState(); renderAll(); closeModal('addModal');
+});
+
+/* Character Detail Modal */
+function openCharDetail(id) {
+  const c = state.characters.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('editCharId').value = c.id;
+  document.getElementById('charDetailHeader').textContent = c.name;
+  document.getElementById('editCharName').value = c.name;
+  document.getElementById('editCharRole').value = c.role || '';
+  document.getElementById('editCharRoute').value = c.route || '共通序盤';
+  document.getElementById('editCharColor').value = c.color || '#3b5ba9';
+  document.getElementById('editCharMemo').value = c.memo || '';
+  document.getElementById('editCharSpoiler').checked = !!c.spoiler;
+  document.getElementById('editCharMemo').classList.toggle('spoiler-blur', !!c.spoiler && isHideSpoilers());
+  document.getElementById('editCharPhoto').value = '';
+  const box = document.getElementById('editCharAvatarBox');
+  box.innerHTML = c.photo ? `<img src="${c.photo}" alt="">` : escapeHtml((c.name || '?').slice(0, 1));
+  openModal('charDetailModal');
+}
+
+document.getElementById('editCharSpoiler').addEventListener('change', (e) => {
+  document.getElementById('editCharMemo').classList.toggle('spoiler-blur', e.target.checked && isHideSpoilers());
+});
+
+document.getElementById('editCharPhoto').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  const id = document.getElementById('editCharId').value;
+  const c = state.characters.find(x => x.id === id);
+  if (!file || !c) return;
+  resizeImageToDataUrl(file, 260, (dataUrl) => {
+    c.photo = dataUrl;
+    document.getElementById('editCharAvatarBox').innerHTML = `<img src="${dataUrl}" alt="">`;
+  });
+});
+
+document.getElementById('charDetailForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const id = document.getElementById('editCharId').value;
+  const c = state.characters.find(x => x.id === id);
+  if (!c) return;
+  c.name = document.getElementById('editCharName').value.trim();
+  c.role = document.getElementById('editCharRole').value.trim();
+  c.route = document.getElementById('editCharRoute').value.trim();
+  c.color = document.getElementById('editCharColor').value;
+  c.memo = document.getElementById('editCharMemo').value;
+  c.spoiler = document.getElementById('editCharSpoiler').checked;
+  saveState(); renderAll(); closeModal('charDetailModal');
+});
+
+document.getElementById('btnDeleteChar').addEventListener('click', () => {
+  const id = document.getElementById('editCharId').value;
+  if (!confirm('この人物と関連する関係線を削除しますか？')) return;
+  state.characters = state.characters.filter(x => x.id !== id);
+  state.relations = state.relations.filter(r => r.from !== id && r.to !== id);
+  saveState(); renderAll(); closeModal('charDetailModal');
+});
+
+/* Relation Modal */
+document.getElementById('btnAddRel').addEventListener('click', () => {
+  if (state.characters.length < 2) { alert('関係線を引くには人物が2人以上必要です。'); return; }
+  const fromSel = document.getElementById('relFrom');
+  const toSel = document.getElementById('relTo');
+  const opts = state.characters.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+  fromSel.innerHTML = opts; toSel.innerHTML = opts;
+  toSel.selectedIndex = 1;
+  document.getElementById('relLabel').value = '';
+  document.getElementById('relRoute').value = getSelectedRoute() === 'ALL' ? '' : getSelectedRoute();
+  openModal('relModal');
+});
+
+document.getElementById('relForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const from = document.getElementById('relFrom').value;
+  const to = document.getElementById('relTo').value;
+  if (from === to) { alert('別の人物を選んでください。'); return; }
+  state.relations.push({
+    id: 'r' + Date.now(), from, to,
+    label: document.getElementById('relLabel').value.trim(),
+    route: document.getElementById('relRoute').value.trim(),
+    color: document.getElementById('relType').value
+  });
+  saveState(); renderRelations(); closeModal('relModal');
+});
+
+/* Export / Import */
+document.getElementById('btnExport').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'aisf_investigation_backup.json'; a.click();
+  URL.revokeObjectURL(url);
+});
+document.getElementById('btnImportTrigger').addEventListener('click', () => document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (parsed.characters) { state = parsed; saveState(); renderAll(); alert('データを読み込みました。'); }
+    } catch (err) { alert('JSONファイルの形式が正しくありません。'); }
+  };
+  reader.readAsText(file);
+});
+
+function resizeImageToDataUrl(file, maxSize, callback) {
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      let w = img.width, h = img.height;
+      if (w > h && w > maxSize) { h = Math.round(h * (maxSize / w)); w = maxSize; }
+      else if (h >= w && h > maxSize) { w = Math.round(w * (maxSize / h)); h = maxSize; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      callback(canvas.toDataURL('image/jpeg', 0.78));
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[s]));
+}
+
+function renderAll() {
+  updateRouteFilterOptions();
+  renderBoard();
+  renderIncidents();
+  renderRoutes();
+  renderTimeline();
+}
+
+renderAll();
+</script>
+</body>
+</html>
