@@ -94,6 +94,7 @@
     border: 1px solid var(--c-sage);
     background: var(--c-cream); color: var(--c-brown);
     cursor: pointer; display: inline-flex; align-items: center; gap: 3px;
+    text-decoration: none;
   }
   .util-btn:active { transform: scale(0.95); }
   .ai-badge { font-size: 9px; padding: 1px 4px; border-radius: 99px; background: var(--c-olive); color: #fff; }
@@ -370,6 +371,7 @@
     </button>
   </div>
   <div class="top-right-utils">
+    <a href="case_scanner.html" class="util-btn" title="事件スクショ解析ツールを開く">解析</a>
     <button type="button" class="util-btn" id="btnAiSettings">AI <span class="ai-badge" id="aiStatusBadge" style="display:none;">ON</span></button>
     <button type="button" class="util-btn" id="btnExport">保存</button>
     <button type="button" class="util-btn" id="btnImportTrigger">読込</button>
