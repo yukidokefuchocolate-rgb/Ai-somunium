@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>AI: ソムニウム ファイル 捜査ボード v11</title>
+<title>AI: ソムニウム ファイル 捜査ボード v12</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -49,7 +49,7 @@
     line-height: 1.45;
   }
 
-  /* COMPACT TOP BAR (4 icons left, small utility right) */
+  /* COMPACT TOP BAR */
   header.top-bar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 120;
     height: calc(var(--top-bar-h) + env(safe-area-inset-top, 0px));
@@ -58,26 +58,28 @@
     border-bottom: 1.5px solid var(--c-sage);
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
   }
-  .top-left-icons { display: flex; align-items: center; gap: 6px; }
+  .top-left-icons { display: flex; align-items: center; gap: 5px; }
   .top-right-utils { display: flex; align-items: center; gap: 4px; }
 
   /* Badge Silhouette Icon Buttons */
   .badge-btn {
     position: relative;
-    width: 38px; height: 38px; padding: 0; min-height: 38px;
+    width: 36px; height: 36px; padding: 0; min-height: 36px;
     border-radius: 50%;
     border: 2px solid var(--c-sage);
     background: var(--c-cream);
     color: var(--c-brown);
     display: inline-flex; align-items: center; justify-content: center;
-    cursor: pointer; transition: transform 0.1s, background 0.15s, border-color 0.15s;
+    cursor: pointer; transition: transform 0.1s, background 0.15s, border-color 0.15s, opacity 0.15s;
   }
-  .badge-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .badge-btn svg.fill-icon { fill: currentColor; stroke: none; }
+  .badge-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .badge-btn:active { transform: scale(0.92); }
   .badge-btn.active {
     background: var(--c-brown); color: var(--c-cream); border-color: var(--c-brown);
     box-shadow: 0 2px 8px rgba(101, 77, 62, 0.35);
+  }
+  .badge-btn:disabled {
+    opacity: 0.38; cursor: default; transform: none;
   }
   .route-select-wrap {
     position: relative; display: inline-flex; align-items: center;
@@ -137,7 +139,8 @@
   .mode-read .group-header { cursor: default; }
   .mode-read .group-edit-btn,
   .mode-read .group-resize-handle,
-  .mode-read .tl-resize-handle { display: none !important; }
+  .mode-read .tl-resize-handle,
+  .mode-read .rel-drag-handle { display: none !important; }
   .mode-read .char-card,
   .mode-read .tl-day-node,
   .mode-read .board-note-card { cursor: pointer; touch-action: auto; }
@@ -168,6 +171,12 @@
   .rel-hit { pointer-events: stroke; cursor: pointer; }
   .rel-label-bg { fill: var(--c-white); stroke: var(--c-sage); stroke-width: 1.5; rx: 8; pointer-events: auto; cursor: pointer; }
   .rel-label-text { font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: auto; cursor: pointer; }
+  .rel-drag-handle {
+    pointer-events: auto; cursor: ns-resize; touch-action: none;
+    fill: var(--c-cream); stroke: var(--c-brown); stroke-width: 2.5;
+    filter: drop-shadow(0 2px 4px rgba(101, 77, 62, 0.35));
+  }
+  .rel-drag-handle:active { fill: var(--c-olive); stroke: var(--c-white); }
 
   .char-card {
     position: absolute; width: 124px;
@@ -204,9 +213,9 @@
   .board-note-title { font-size: 12px; font-weight: 800; color: var(--c-brown); margin-bottom: 4px; }
   .board-note-body { font-size: 11px; color: var(--md-on-surface-variant); white-space: pre-wrap; max-height: 92px; overflow: hidden; text-overflow: ellipsis; }
 
-  /* TIMELINE */
-  .timeline-canvas { position: relative; width: 2000px; height: 960px; background-image: radial-gradient(var(--c-sage) 1.3px, transparent 1.3px); background-size: 28px 28px; }
-  .tl-main-arrow { position: absolute; top: 440px; left: 40px; width: 1800px; height: 48px; background: linear-gradient(90deg, var(--c-cream), var(--c-sage)); border: 2.5px solid var(--c-brown); border-right: none; border-radius: 12px 0 0 12px; display: flex; align-items: center; padding-left: 20px; font-weight: 800; color: var(--c-brown); font-size: 14px; z-index: 2; }
+  /* TIMELINE (1-30 wide) */
+  .timeline-canvas { position: relative; width: 4800px; height: 960px; background-image: radial-gradient(var(--c-sage) 1.3px, transparent 1.3px); background-size: 28px 28px; }
+  .tl-main-arrow { position: absolute; top: 440px; left: 40px; width: 4620px; height: 48px; background: linear-gradient(90deg, var(--c-cream), var(--c-sage)); border: 2.5px solid var(--c-brown); border-right: none; border-radius: 12px 0 0 12px; display: flex; align-items: center; padding-left: 20px; font-weight: 800; color: var(--c-brown); font-size: 14px; z-index: 2; }
   .tl-main-arrow::after { content: ""; position: absolute; right: -34px; top: -18px; border-top: 42px solid transparent; border-bottom: 42px solid transparent; border-left: 34px solid var(--c-brown); }
   svg.tl-branches-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
   .tl-branch-pill { position: absolute; height: 28px; background: var(--c-cream); border: 2px solid var(--c-olive); border-radius: 8px; padding: 0 10px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 800; color: var(--c-brown); white-space: nowrap; z-index: 3; box-shadow: var(--shadow-1); cursor: pointer; }
@@ -332,24 +341,32 @@
 
 <header class="top-bar">
   <div class="top-left-icons">
-    <!-- 1. Read Mode Icon (Badge Silhouette: Open Book / Eye) -->
+    <!-- 1. Read Mode -->
     <button type="button" class="badge-btn active" id="btnModeRead" title="読み取りモード" aria-label="読み取りモード">
       <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
-    <!-- 2. Edit Mode Icon (Badge Silhouette: Pen Nib) -->
+    <!-- 2. Edit Mode -->
     <button type="button" class="badge-btn" id="btnModeEdit" title="編集モード" aria-label="編集モード">
       <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
     </button>
-    <!-- 3. Route Select Icon (Branch Signpost) -->
+    <!-- 3. Route Select -->
     <div class="route-select-wrap" title="ルート変更">
       <button type="button" class="badge-btn" id="btnRouteBadge" aria-label="ルート変更">
         <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M6 8.5V14a4 4 0 0 0 4 4h5.5"/><path d="M8.5 6h7"/></svg>
       </button>
       <select id="routeFilter" aria-label="ルート絞り込み"><option value="ALL">すべてのルート</option></select>
     </div>
-    <!-- 4. Copy to Another Route Icon (Stacked Duplicate) -->
+    <!-- 4. Copy to Another Route -->
     <button type="button" class="badge-btn" id="btnCopyRoute" title="別ルートへコピー" aria-label="別ルートへコピー">
       <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    </button>
+    <!-- 5. Undo -->
+    <button type="button" class="badge-btn" id="btnUndo" title="戻る（Undo）" aria-label="戻る" disabled>
+      <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+    </button>
+    <!-- 6. Redo -->
+    <button type="button" class="badge-btn" id="btnRedo" title="進める（Redo）" aria-label="進める" disabled>
+      <svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
     </button>
   </div>
   <div class="top-right-utils">
@@ -397,7 +414,7 @@
   <div class="fab-menu-grid" id="fabMenuGrid"></div>
 </div>
 
-<!-- BOTTOM NAV (Updated Badge Icons) -->
+<!-- BOTTOM NAV -->
 <nav class="bottom-nav" role="tablist">
   <button class="active" data-tab="board">
     <span class="nav-indicator">
@@ -413,7 +430,7 @@
   </button>
 </nav>
 
-<!-- MODAL: Relation Add / Edit (Arrow + Length/Offset) -->
+<!-- MODAL: Relation Add / Edit -->
 <div class="modal-backdrop" id="relModal">
   <div class="modal">
     <h2><span id="relModalTitle">関係線の設定</span><button type="button" class="btn-std small" onclick="closeModal('relModal')">✕</button></h2>
@@ -445,7 +462,7 @@
       </div>
       <div class="slider-row">
         <span>長さ・伸縮</span>
-        <input type="range" id="relExtend" min="-120" max="180" step="5" value="0">
+        <input type="range" id="relExtend" min="-160" max="260" step="5" value="0">
         <span id="relExtendVal">0px</span>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -458,7 +475,7 @@
             <option value="#c2410c">オレンジ</option>
           </select>
         </div>
-        <div class="form-group"><label>関連ルート</label><input type="text" id="relRoute" placeholder="空欄で全表示"></div>
+        <div class="form-group"><label>関連ルート</label><input type="text" id="relRoute" placeholder="例：共通序盤"></div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-std danger" id="btnDeleteRel" style="display:none;">削除</button>
@@ -505,13 +522,13 @@
   </div>
 </div>
 
-<!-- MODAL: Copy From All Routes -->
+<!-- MODAL: Copy Route (Completely Independent) -->
 <div class="modal-backdrop" id="copyRouteModal">
   <div class="modal">
     <h2><span>別ルートへコピー</span><button type="button" class="btn-std small" onclick="closeModal('copyRouteModal')">✕</button></h2>
-    <div class="hint-inline">現在の人物・枠・関係線をまとめて新ルートへ複製します。</div>
+    <div class="hint-inline">現在表示中のルート（枠・人物・関係線・付箋）を、完全に独立した別ルートとして複製します。</div>
     <form id="copyRouteForm">
-      <div class="form-group"><label>新ルート名</label><input type="text" id="copyTargetRouteName" required></div>
+      <div class="form-group"><label>新ルート名</label><input type="text" id="copyTargetRouteName" required placeholder="例：〇〇ルート"></div>
       <div class="modal-footer">
         <button type="button" class="btn-std" onclick="closeModal('copyRouteModal')">キャンセル</button>
         <button type="submit" class="btn-std filled">複製する</button>
@@ -687,7 +704,7 @@
   </div>
 </div>
 
-<!-- MODAL: Branch / Day Add -->
+<!-- MODAL: Branch / Day Add (Horizontal Pos 1-30) -->
 <div class="modal-backdrop" id="branchModal">
   <div class="modal">
     <h2><span id="branchModalTitle">ルート分岐</span><button type="button" class="btn-std small" onclick="closeModal('branchModal')">✕</button></h2>
@@ -696,7 +713,7 @@
       <div class="form-group"><label id="branchLabel1">ルート名</label><input type="text" id="branchName" required></div>
       <div class="form-group" id="branchDirGroup"><label>方向</label><select id="branchDir"><option value="down">下に分岐</option><option value="up">上に分岐</option></select></div>
       <div class="form-group" id="branchShapeGroup"><label>形</label><select id="branchShape"><option value="l-down">↳ 下L字</option><option value="l-up">↱ 上L字</option><option value="straight">直線</option></select></div>
-      <div class="form-group"><label>横位置（1〜10）</label><input type="number" id="branchPos" min="1" max="10" value="4"></div>
+      <div class="form-group"><label>横位置（1〜30）</label><input type="number" id="branchPos" min="1" max="30" value="4"></div>
       <div class="form-group" id="branchParentGroup" style="display:none;"><label>追加先ルート</label><select id="branchParent"></select></div>
       <div class="form-group" id="branchEventGroup" style="display:none;"><label>事件タイトル</label><input type="text" id="branchEventTitle"></div>
       <div class="modal-footer">
@@ -711,6 +728,7 @@
 <script>
 const STORAGE_KEY = 'aisf_investigation_board_v11';
 const API_KEY_STORAGE = 'aisf_gemini_api_key';
+const MAX_HISTORY = 30;
 
 const DEFAULT_DATA = {
   groups: [
@@ -736,11 +754,39 @@ const DEFAULT_DATA = {
 };
 
 let state = loadState();
+let undoStack = [];
+let redoStack = [];
 let boardZoom = 1.0, tlZoom = 1.0;
 let isEditMode = false, activeTab = 'board';
 let pendingFiles = [], pendingCroppedUrls = [], pendingBase64Images = [], pendingAiRoute = '共通序盤';
 let activeDayId = null, cropSourceImg = null, cropCallback = null;
 let zoomToastTimer = null;
+
+function cloneState(s) {
+  return JSON.parse(JSON.stringify(s));
+}
+function pushHistory() {
+  undoStack.push(cloneState(state));
+  if (undoStack.length > MAX_HISTORY) undoStack.shift();
+  redoStack = [];
+  updateUndoRedoButtons();
+}
+function updateUndoRedoButtons() {
+  document.getElementById('btnUndo').disabled = undoStack.length === 0;
+  document.getElementById('btnRedo').disabled = redoStack.length === 0;
+}
+document.getElementById('btnUndo').addEventListener('click', () => {
+  if (!undoStack.length) return;
+  redoStack.push(cloneState(state));
+  state = undoStack.pop();
+  saveState(); renderAll(); updateUndoRedoButtons();
+});
+document.getElementById('btnRedo').addEventListener('click', () => {
+  if (!redoStack.length) return;
+  undoStack.push(cloneState(state));
+  state = redoStack.pop();
+  saveState(); renderAll(); updateUndoRedoButtons();
+});
 
 function loadState() {
   try {
@@ -748,10 +794,10 @@ function loadState() {
     if (raw) {
       const p = JSON.parse(raw);
       return {
-        groups: (p.groups || []).map(g => ({ route: g.route || '', ...g })),
-        characters: (p.characters || []).map(c => ({ pinned: false, deceased: false, ...c })),
-        relations: (p.relations || []).map(r => ({ shape: 'straight', arrow: 'none', extend: 0, ...r })),
-        boardNotes: p.boardNotes || [],
+        groups: (p.groups || []).map(g => ({ route: g.route || '共通序盤', ...g })),
+        characters: (p.characters || []).map(c => ({ pinned: false, deceased: false, route: c.route || '共通序盤', ...c })),
+        relations: (p.relations || []).map(r => ({ shape: 'straight', arrow: 'none', extend: 0, route: r.route || '共通序盤', ...r })),
+        boardNotes: (p.boardNotes || []).map(n => ({ route: n.route || '共通序盤', ...n })),
         routes: (p.routes || [{ id: 'rt1', title: '共通序盤', dir: 'main', pos: 1 }]).map(r => ({ shape: r.dir === 'up' ? 'l-up' : 'l-down', ...r })),
         timelineDays: (p.timelineDays || []).map((d, idx) => ({
           x: d.x !== undefined ? d.x : (100 + (idx % 6) * 145),
@@ -761,20 +807,21 @@ function loadState() {
       };
     }
   } catch (e) {}
-  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  return cloneState(DEFAULT_DATA);
 }
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   catch (e) { alert('保存容量の上限です。JSON保存してください。'); }
 }
 
-/* Mode Toggle (shared across tabs) */
+/* Mode Toggle */
 function setEditMode(edit) {
   isEditMode = edit;
   document.getElementById('btnModeRead').classList.toggle('active', !edit);
   document.getElementById('btnModeEdit').classList.toggle('active', edit);
   document.getElementById('boardWrapper').classList.toggle('mode-read', !edit);
   document.getElementById('timelineWrapper').classList.toggle('mode-read', !edit);
+  renderRelations();
 }
 document.getElementById('btnModeRead').addEventListener('click', () => setEditMode(false));
 document.getElementById('btnModeEdit').addEventListener('click', () => setEditMode(true));
@@ -864,13 +911,24 @@ document.querySelectorAll('nav.bottom-nav button').forEach(btn => {
   });
 });
 
-/* Route Filter */
+/* Route Filter (Strictly Independent per Route) */
 function getSelectedRoute() { return document.getElementById('routeFilter').value; }
-function matchesRoute(r) { const f = getSelectedRoute(); return f === 'ALL' || !r || r.includes(f); }
+function getActiveRouteForCreate() {
+  const f = getSelectedRoute();
+  return f === 'ALL' ? '共通序盤' : f;
+}
+function matchesRoute(r) {
+  const f = getSelectedRoute();
+  if (f === 'ALL') return true;
+  if (!r) return false;
+  return r.split(/[,、]/).map(x => x.trim()).includes(f);
+}
 function updateRouteFilterOptions() {
   const sel = document.getElementById('routeFilter'), prev = sel.value, set = new Set(['共通序盤']);
   state.routes.forEach(r => r.title && set.add(r.title));
+  state.groups.forEach(g => (g.route || '').split(/[,、]/).forEach(x => x.trim() && set.add(x.trim())));
   state.characters.forEach(c => (c.route || '').split(/[,、]/).forEach(x => x.trim() && set.add(x.trim())));
+  state.boardNotes.forEach(n => (n.route || '').split(/[,、]/).forEach(x => x.trim() && set.add(x.trim())));
   state.timelineDays.forEach(d => d.route && set.add(d.route));
   sel.innerHTML = '<option value="ALL">すべてのルート</option>' + Array.from(set).map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
   if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
@@ -918,49 +976,51 @@ function renderBoard() {
 
 function attachBoardNoteDrag(el, n) {
   if (!isEditMode) { el.addEventListener('click', () => openBoardNoteModal(n.id)); return; }
-  let sx, sy, ox, oy, moved = false, pid = null;
-  el.addEventListener('pointerdown', (e) => { pid = e.pointerId; el.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = n.x; oy = n.y; moved = false; el.classList.add('dragging'); });
+  let sx, sy, ox, oy, moved = false, pid = null, snap = null;
+  el.addEventListener('pointerdown', (e) => { pid = e.pointerId; el.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = n.x; oy = n.y; moved = false; snap = cloneState(state); el.classList.add('dragging'); });
   el.addEventListener('pointermove', (e) => { if (pid !== e.pointerId) return; const dx = (e.clientX - sx) / boardZoom, dy = (e.clientY - sy) / boardZoom; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true; n.x = Math.max(8, Math.min(2200, ox + dx)); n.y = Math.max(8, Math.min(1480, oy + dy)); el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; });
-  const end = (e) => { if (pid !== e.pointerId) return; el.classList.remove('dragging'); pid = null; if (moved) saveState(); else openBoardNoteModal(n.id); };
+  const end = (e) => { if (pid !== e.pointerId) return; el.classList.remove('dragging'); pid = null; if (moved) { if (snap) { undoStack.push(snap); if (undoStack.length > MAX_HISTORY) undoStack.shift(); redoStack = []; updateUndoRedoButtons(); } saveState(); } else openBoardNoteModal(n.id); snap = null; };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
 
 function attachGroupDragWithChildren(handle, el, g) {
-  let sx, sy, ox, oy, pid = null, carried = [];
+  let sx, sy, ox, oy, pid = null, carried = [], moved = false, snap = null;
   handle.addEventListener('pointerdown', (e) => {
     if (!isEditMode || e.target.tagName === 'BUTTON') return;
-    pid = e.pointerId; handle.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = g.x; oy = g.y; carried = [];
+    pid = e.pointerId; handle.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = g.x; oy = g.y; carried = []; moved = false; snap = cloneState(state);
     state.characters.forEach(c => { if (c.pinned || !matchesRoute(c.route)) return; const cx = c.x + 62, cy = c.y + 56; if (cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h) { const ce = document.querySelector(`.char-card[data-char-id="${c.id}"]`); if (ce) carried.push({ char: c, el: ce, ox: c.x, oy: c.y }); } });
   });
   handle.addEventListener('pointermove', (e) => {
     if (!isEditMode || pid !== e.pointerId) return;
-    const dx = (e.clientX - sx) / boardZoom, dy = (e.clientY - sy) / boardZoom, nx = Math.max(0, ox + dx), ny = Math.max(0, oy + dy);
+    const dx = (e.clientX - sx) / boardZoom, dy = (e.clientY - sy) / boardZoom;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+    const nx = Math.max(0, ox + dx), ny = Math.max(0, oy + dy);
     g.x = nx; g.y = ny; el.style.left = g.x + 'px'; el.style.top = g.y + 'px';
     carried.forEach(it => { it.char.x = Math.max(8, Math.min(2260, it.ox + (nx - ox))); it.char.y = Math.max(8, Math.min(1440, it.oy + (ny - oy))); it.el.style.left = it.char.x + 'px'; it.el.style.top = it.char.y + 'px'; });
     if (carried.length) renderRelations();
   });
-  const end = (e) => { if (pid === e.pointerId) { pid = null; carried = []; saveState(); } };
+  const end = (e) => { if (pid === e.pointerId) { pid = null; carried = []; if (moved && snap) { undoStack.push(snap); if (undoStack.length > MAX_HISTORY) undoStack.shift(); redoStack = []; updateUndoRedoButtons(); saveState(); } snap = null; } };
   handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
 }
 
 function attachGroupResize(handle, el, g) {
-  let sx, sy, ow, oh, pid = null;
-  handle.addEventListener('pointerdown', (e) => { if (!isEditMode) return; e.stopPropagation(); pid = e.pointerId; handle.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ow = g.w; oh = g.h; });
-  handle.addEventListener('pointermove', (e) => { if (!isEditMode || pid !== e.pointerId) return; g.w = Math.max(180, ow + (e.clientX - sx) / boardZoom); g.h = Math.max(160, oh + (e.clientY - sy) / boardZoom); el.style.width = g.w + 'px'; el.style.height = g.h + 'px'; });
-  const end = (e) => { if (pid === e.pointerId) { pid = null; saveState(); } };
+  let sx, sy, ow, oh, pid = null, moved = false, snap = null;
+  handle.addEventListener('pointerdown', (e) => { if (!isEditMode) return; e.stopPropagation(); pid = e.pointerId; handle.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ow = g.w; oh = g.h; moved = false; snap = cloneState(state); });
+  handle.addEventListener('pointermove', (e) => { if (!isEditMode || pid !== e.pointerId) return; moved = true; g.w = Math.max(180, ow + (e.clientX - sx) / boardZoom); g.h = Math.max(160, oh + (e.clientY - sy) / boardZoom); el.style.width = g.w + 'px'; el.style.height = g.h + 'px'; });
+  const end = (e) => { if (pid === e.pointerId) { pid = null; if (moved && snap) { undoStack.push(snap); if (undoStack.length > MAX_HISTORY) undoStack.shift(); redoStack = []; updateUndoRedoButtons(); saveState(); } snap = null; } };
   handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
 }
 
 function attachCharDragAndTap(card, c) {
   if (!isEditMode) { card.addEventListener('click', () => openCharDetail(c.id)); return; }
-  let sx, sy, ox, oy, moved = false, pid = null;
-  card.addEventListener('pointerdown', (e) => { pid = e.pointerId; card.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = c.x; oy = c.y; moved = false; if (!c.pinned) card.classList.add('dragging'); });
+  let sx, sy, ox, oy, moved = false, pid = null, snap = null;
+  card.addEventListener('pointerdown', (e) => { pid = e.pointerId; card.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = c.x; oy = c.y; moved = false; snap = cloneState(state); if (!c.pinned) card.classList.add('dragging'); });
   card.addEventListener('pointermove', (e) => { if (pid !== e.pointerId || c.pinned) return; const dx = (e.clientX - sx) / boardZoom, dy = (e.clientY - sy) / boardZoom; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true; c.x = Math.max(8, Math.min(2260, ox + dx)); c.y = Math.max(8, Math.min(1440, oy + dy)); card.style.left = c.x + 'px'; card.style.top = c.y + 'px'; renderRelations(); });
-  const end = (e) => { if (pid !== e.pointerId) return; card.classList.remove('dragging'); pid = null; if (moved && !c.pinned) saveState(); else openCharDetail(c.id); };
+  const end = (e) => { if (pid !== e.pointerId) return; card.classList.remove('dragging'); pid = null; if (moved && !c.pinned) { if (snap) { undoStack.push(snap); if (undoStack.length > MAX_HISTORY) undoStack.shift(); redoStack = []; updateUndoRedoButtons(); } saveState(); } else openCharDetail(c.id); snap = null; };
   card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
 }
 
-/* RENDER RELATIONS (with Arrows & Extendable Length) */
+/* RENDER RELATIONS (Arrows + Draggable Round Handle for Length/Height) */
 function renderRelations(visibleIds) {
   const svg = document.getElementById('relationsSvg'); svg.innerHTML = ''; const ns = 'http://www.w3.org/2000/svg';
   const defs = document.createElementNS(ns, 'defs'); svg.appendChild(defs);
@@ -981,7 +1041,7 @@ function renderRelations(visibleIds) {
     const x1 = a.x + 62, y1 = a.y + 56, x2 = b.x + 62, y2 = b.y + 56;
     const shape = r.shape || 'straight', color = r.color || '#654d3e', arrow = r.arrow || 'none', ext = Number(r.extend || 0);
     const mId = ensureMarker(color);
-    let lx = (x1 + x2) / 2, ly = (y1 + y2) / 2, pathEl;
+    let lx = (x1 + x2) / 2, ly = (y1 + y2) / 2, hx = lx, hy = ly, pathEl;
 
     if (shape === 'arch-up' || shape === 'arch-down') {
       const midY = shape === 'arch-up' ? Math.min(y1, y2) - (88 + ext) : Math.max(y1, y2) + (88 + ext);
@@ -989,6 +1049,7 @@ function renderRelations(visibleIds) {
       pathEl.setAttribute('d', `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`);
       pathEl.setAttribute('fill', 'none'); pathEl.setAttribute('stroke', color); pathEl.setAttribute('stroke-width', '2.5'); pathEl.setAttribute('stroke-linejoin', 'round');
       ly = midY;
+      hy = shape === 'arch-up' ? midY - 24 : midY + 24;
     } else {
       const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
       const ux = dx / len, uy = dy / len;
@@ -996,12 +1057,13 @@ function renderRelations(visibleIds) {
       pathEl = document.createElementNS(ns, 'line');
       pathEl.setAttribute('x1', sx); pathEl.setAttribute('y1', sy); pathEl.setAttribute('x2', ex); pathEl.setAttribute('y2', ey);
       pathEl.setAttribute('stroke', color); pathEl.setAttribute('stroke-width', '2.5');
+      hx = lx - uy * 24;
+      hy = ly + ux * 24;
     }
     if (arrow === 'to' || arrow === 'both') pathEl.setAttribute('marker-end', `url(#${mId})`);
     if (arrow === 'from' || arrow === 'both') pathEl.setAttribute('marker-start', `url(#${mId})`);
     svg.appendChild(pathEl);
 
-    // Wide invisible hit-target for tapping the line
     const hit = pathEl.cloneNode(true);
     hit.setAttribute('stroke', 'transparent'); hit.setAttribute('stroke-width', '18'); hit.removeAttribute('marker-start'); hit.removeAttribute('marker-end');
     hit.setAttribute('class', 'rel-hit');
@@ -1017,13 +1079,58 @@ function renderRelations(visibleIds) {
     text.setAttribute('x', lx); text.setAttribute('y', ly); text.setAttribute('fill', color); text.setAttribute('class', 'rel-label-text'); text.textContent = r.label;
     text.addEventListener('click', (e) => { e.stopPropagation(); openRelModal(r.id); });
     svg.appendChild(text);
+
+    // Edit-mode draggable round handle
+    if (isEditMode) {
+      const handle = document.createElementNS(ns, 'circle');
+      handle.setAttribute('cx', hx); handle.setAttribute('cy', hy); handle.setAttribute('r', '9');
+      handle.setAttribute('class', 'rel-drag-handle');
+      let pid = null, sx = 0, sy = 0, startExt = 0, moved = false, snap = null;
+      handle.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        pid = e.pointerId;
+        handle.setPointerCapture(pid);
+        sx = e.clientX; sy = e.clientY;
+        startExt = Number(r.extend || 0);
+        moved = false;
+        snap = cloneState(state);
+      });
+      handle.addEventListener('pointermove', (e) => {
+        if (pid !== e.pointerId) return;
+        e.stopPropagation();
+        const dy = (e.clientY - sy) / boardZoom;
+        const dx = (e.clientX - sx) / boardZoom;
+        let delta = 0;
+        if (shape === 'arch-up') delta = -dy;
+        else if (shape === 'arch-down') delta = dy;
+        else delta = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
+        if (Math.abs(delta) > 2) moved = true;
+        r.extend = Math.round(Math.max(-160, Math.min(260, startExt + delta)));
+        renderRelations();
+      });
+      const end = (e) => {
+        if (pid !== e.pointerId) return;
+        pid = null;
+        if (moved && snap) {
+          undoStack.push(snap);
+          if (undoStack.length > MAX_HISTORY) undoStack.shift();
+          redoStack = [];
+          updateUndoRedoButtons();
+          saveState();
+        }
+        snap = null;
+      };
+      handle.addEventListener('pointerup', end);
+      handle.addEventListener('pointercancel', end);
+      svg.appendChild(handle);
+    }
   });
 }
 
-/* Open Relation Modal (Add or Edit/Resize) */
+/* Open Relation Modal */
 function openRelModal(relId) {
   const opts = state.characters.filter(c => matchesRoute(c.route)).map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
-  if (state.characters.length < 2) { alert('人物が2人以上必要です。'); return; }
+  if (state.characters.filter(c => matchesRoute(c.route)).length < 2) { alert('このルートに人物が2人以上必要です。'); return; }
   document.getElementById('relFrom').innerHTML = opts;
   document.getElementById('relTo').innerHTML = opts;
   const r = relId ? state.relations.find(x => x.id === relId) : null;
@@ -1038,7 +1145,7 @@ function openRelModal(relId) {
     document.getElementById('relArrow').value = r.arrow || 'none';
     document.getElementById('relExtend').value = r.extend || 0;
     document.getElementById('relType').value = r.color || '#654d3e';
-    document.getElementById('relRoute').value = r.route || '';
+    document.getElementById('relRoute').value = r.route || getActiveRouteForCreate();
   } else {
     document.getElementById('relTo').selectedIndex = Math.min(1, document.getElementById('relTo').options.length - 1);
     document.getElementById('relLabel').value = '';
@@ -1046,7 +1153,7 @@ function openRelModal(relId) {
     document.getElementById('relArrow').value = 'to';
     document.getElementById('relExtend').value = 0;
     document.getElementById('relType').value = '#654d3e';
-    document.getElementById('relRoute').value = getSelectedRoute() === 'ALL' ? '' : getSelectedRoute();
+    document.getElementById('relRoute').value = getActiveRouteForCreate();
   }
   document.getElementById('relExtendVal').textContent = document.getElementById('relExtend').value + 'px';
   openModal('relModal');
@@ -1059,11 +1166,12 @@ document.getElementById('relForm').addEventListener('submit', (e) => {
   const id = document.getElementById('editRelId').value;
   const from = document.getElementById('relFrom').value, to = document.getElementById('relTo').value;
   if (from === to) return;
+  pushHistory();
   const obj = {
     from, to, label: document.getElementById('relLabel').value.trim(),
     shape: document.getElementById('relShape').value, arrow: document.getElementById('relArrow').value,
     extend: Number(document.getElementById('relExtend').value) || 0,
-    color: document.getElementById('relType').value, route: document.getElementById('relRoute').value.trim()
+    color: document.getElementById('relType').value, route: document.getElementById('relRoute').value.trim() || getActiveRouteForCreate()
   };
   if (id) Object.assign(state.relations.find(x => x.id === id), obj);
   else state.relations.push({ id: 'r' + Date.now(), ...obj });
@@ -1071,17 +1179,18 @@ document.getElementById('relForm').addEventListener('submit', (e) => {
 });
 document.getElementById('btnDeleteRel').addEventListener('click', () => {
   const id = document.getElementById('editRelId').value; if (!id || !confirm('この関係線を削除しますか？')) return;
+  pushHistory();
   state.relations = state.relations.filter(x => x.id !== id);
   saveState(); renderRelations(); closeModal('relModal');
 });
 
-/* Render Timeline */
+/* Render Timeline (pos 1-30) */
 function renderTimeline() {
   const canvas = document.getElementById('timelineCanvas');
   canvas.innerHTML = `<svg class="tl-branches-svg" id="tlBranchesSvg"></svg><div class="tl-main-arrow">共通タイムライン（メインルート）</div>`;
   const svg = document.getElementById('tlBranchesSvg'), ns = 'http://www.w3.org/2000/svg';
   state.routes.filter(r => r.dir === 'up' || r.dir === 'down').forEach((b, idx) => {
-    const startX = 140 + (Math.min(10, Math.max(1, b.pos || 3)) - 1) * 145, isUp = b.dir === 'up';
+    const startX = 140 + (Math.min(30, Math.max(1, b.pos || 3)) - 1) * 145, isUp = b.dir === 'up';
     const targetY = isUp ? (230 - (idx % 2) * 105) : (640 + (idx % 2) * 105), startY = isUp ? 440 : 488;
     const shape = b.shape || (isUp ? 'l-up' : 'l-down');
     const path = document.createElementNS(ns, 'path');
@@ -1100,23 +1209,24 @@ function renderTimeline() {
   });
 }
 function attachDayDragAndTap(el, d) {
-  let sx, sy, ox, oy, moved = false, pid = null;
-  el.addEventListener('pointerdown', (e) => { if (e.target.classList.contains('tl-resize-handle') || !isEditMode) return; pid = e.pointerId; el.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = d.x || 100; oy = d.y || 520; moved = false; el.classList.add('dragging'); });
-  el.addEventListener('pointermove', (e) => { if (!isEditMode || pid !== e.pointerId) return; const dx = (e.clientX - sx) / tlZoom, dy = (e.clientY - sy) / tlZoom; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true; d.x = Math.max(8, Math.min(1860, ox + dx)); d.y = Math.max(8, Math.min(860, oy + dy)); el.style.left = d.x + 'px'; el.style.top = d.y + 'px'; });
-  const end = (e) => { if (pid === e.pointerId) { el.classList.remove('dragging'); pid = null; if (moved) saveState(); else openDayPopup(d.id); } };
+  let sx, sy, ox, oy, moved = false, pid = null, snap = null;
+  el.addEventListener('pointerdown', (e) => { if (e.target.classList.contains('tl-resize-handle') || !isEditMode) return; pid = e.pointerId; el.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = d.x || 100; oy = d.y || 520; moved = false; snap = cloneState(state); el.classList.add('dragging'); });
+  el.addEventListener('pointermove', (e) => { if (!isEditMode || pid !== e.pointerId) return; const dx = (e.clientX - sx) / tlZoom, dy = (e.clientY - sy) / tlZoom; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true; d.x = Math.max(8, Math.min(4660, ox + dx)); d.y = Math.max(8, Math.min(860, oy + dy)); el.style.left = d.x + 'px'; el.style.top = d.y + 'px'; });
+  const end = (e) => { if (pid === e.pointerId) { el.classList.remove('dragging'); pid = null; if (moved) { if (snap) { undoStack.push(snap); if (undoStack.length > MAX_HISTORY) undoStack.shift(); redoStack = []; updateUndoRedoButtons(); } saveState(); } else openDayPopup(d.id); snap = null; } };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('click', () => { if (!isEditMode) openDayPopup(d.id); });
 }
 function attachDayResize(handle, el, d) {
-  let sx, sy, ow, oh, pid = null;
-  handle.addEventListener('pointerdown', (e) => { if (!isEditMode) return; e.stopPropagation(); pid = e.pointerId; handle.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ow = d.w || 124; oh = d.h || 72; });
-  handle.addEventListener('pointermove', (e) => { if (!isEditMode || pid !== e.pointerId) return; d.w = Math.max(88, Math.min(420, ow + (e.clientX - sx) / tlZoom)); d.h = Math.max(54, Math.min(280, oh + (e.clientY - sy) / tlZoom)); el.style.width = d.w + 'px'; el.style.height = d.h + 'px'; });
-  const end = (e) => { if (pid === e.pointerId) { pid = null; saveState(); } };
+  let sx, sy, ow, oh, pid = null, moved = false, snap = null;
+  handle.addEventListener('pointerdown', (e) => { if (!isEditMode) return; e.stopPropagation(); pid = e.pointerId; handle.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ow = d.w || 124; oh = d.h || 72; moved = false; snap = cloneState(state); });
+  handle.addEventListener('pointermove', (e) => { if (!isEditMode || pid !== e.pointerId) return; moved = true; d.w = Math.max(88, Math.min(420, ow + (e.clientX - sx) / tlZoom)); d.h = Math.max(54, Math.min(280, oh + (e.clientY - sy) / tlZoom)); el.style.width = d.w + 'px'; el.style.height = d.h + 'px'; });
+  const end = (e) => { if (pid === e.pointerId) { pid = null; if (moved && snap) { undoStack.push(snap); if (undoStack.length > MAX_HISTORY) undoStack.shift(); redoStack = []; updateUndoRedoButtons(); saveState(); } snap = null; } };
   handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
 }
 
 /* Helpers & Modals */
 function addDayPartAsBoardNote(d, part, overrideText) {
-  const route = getSelectedRoute() === 'ALL' ? '' : getSelectedRoute();
+  pushHistory();
+  const route = getActiveRouteForCreate();
   let title = '', body = '', kind = part;
   if (part === 'what') { title = `${d.dayLabel}｜何が起きたか`; body = (overrideText !== undefined ? overrideText : (d.whatHappened || '')).trim(); }
   else if (part === 'clues') { title = `${d.dayLabel}｜手がかり`; body = (overrideText !== undefined ? overrideText : (d.clues || '')).trim(); }
@@ -1140,16 +1250,41 @@ function openBoardNoteModal(id) {
   document.getElementById('editBoardNoteId').value = n.id; document.getElementById('editBoardNoteTitle').value = n.title; document.getElementById('editBoardNoteBody').value = n.body;
   openModal('boardNoteModal');
 }
-document.getElementById('btnSaveBoardNote').addEventListener('click', () => { const n = state.boardNotes.find(x => x.id === document.getElementById('editBoardNoteId').value); if (!n) return; n.title = document.getElementById('editBoardNoteTitle').value.trim(); n.body = document.getElementById('editBoardNoteBody').value; saveState(); renderBoard(); closeModal('boardNoteModal'); });
-document.getElementById('btnDeleteBoardNote').addEventListener('click', () => { if (!confirm('削除しますか？')) return; state.boardNotes = state.boardNotes.filter(x => x.id !== document.getElementById('editBoardNoteId').value); saveState(); renderBoard(); closeModal('boardNoteModal'); });
+document.getElementById('btnSaveBoardNote').addEventListener('click', () => {
+  const n = state.boardNotes.find(x => x.id === document.getElementById('editBoardNoteId').value); if (!n) return;
+  pushHistory();
+  n.title = document.getElementById('editBoardNoteTitle').value.trim(); n.body = document.getElementById('editBoardNoteBody').value;
+  saveState(); renderBoard(); closeModal('boardNoteModal');
+});
+document.getElementById('btnDeleteBoardNote').addEventListener('click', () => {
+  if (!confirm('削除しますか？')) return;
+  pushHistory();
+  state.boardNotes = state.boardNotes.filter(x => x.id !== document.getElementById('editBoardNoteId').value);
+  saveState(); renderBoard(); closeModal('boardNoteModal');
+});
 
+/* Copy Route (Strictly Independent) */
 document.getElementById('btnCopyRoute').addEventListener('click', () => { document.getElementById('copyTargetRouteName').value = ''; openModal('copyRouteModal'); });
 document.getElementById('copyRouteForm').addEventListener('submit', (e) => {
-  e.preventDefault(); const target = document.getElementById('copyTargetRouteName').value.trim(); if (!target) return;
+  e.preventDefault();
+  const target = document.getElementById('copyTargetRouteName').value.trim(); if (!target) return;
+  pushHistory();
   const now = Date.now(), idMap = {};
-  state.groups.push(...state.groups.map((g, i) => ({ ...g, id: `g${now}_${i}`, route: target })));
-  state.characters.push(...state.characters.map((c, i) => { const nid = `c${now}_${i}`; idMap[c.id] = nid; return { ...c, id: nid, route: target }; }));
-  state.relations.push(...state.relations.filter(r => idMap[r.from] && idMap[r.to]).map((r, i) => ({ ...r, id: `r${now}_${i}`, from: idMap[r.from], to: idMap[r.to], route: target })));
+  const srcGroups = state.groups.filter(g => matchesRoute(g.route));
+  const srcChars = state.characters.filter(c => matchesRoute(c.route));
+  const srcRels = state.relations.filter(r => matchesRoute(r.route));
+  const srcNotes = state.boardNotes.filter(n => matchesRoute(n.route));
+
+  state.groups.push(...srcGroups.map((g, i) => ({ ...cloneState(g), id: `g${now}_${i}`, route: target })));
+  state.characters.push(...srcChars.map((c, i) => {
+    const nid = `c${now}_${i}`;
+    idMap[c.id] = nid;
+    return { ...cloneState(c), id: nid, route: target };
+  }));
+  state.relations.push(...srcRels.filter(r => idMap[r.from] && idMap[r.to]).map((r, i) => ({
+    ...cloneState(r), id: `r${now}_${i}`, from: idMap[r.from], to: idMap[r.to], route: target
+  })));
+  state.boardNotes.push(...srcNotes.map((n, i) => ({ ...cloneState(n), id: `n${now}_${i}`, route: target })));
   if (!state.routes.some(r => r.title === target)) state.routes.push({ id: 'rt' + now, title: target, dir: 'down', pos: 4, shape: 'l-down' });
   saveState(); updateRouteFilterOptions(); document.getElementById('routeFilter').value = target; renderAll(); closeModal('copyRouteModal');
 });
@@ -1169,8 +1304,18 @@ function openDayPopup(dayId) {
   openModal('dayPopupModal');
 }
 document.getElementById('btnSendDayToBoard').addEventListener('click', () => { const d = state.timelineDays.find(x => x.id === activeDayId); if (d) addDayPartAsBoardNote(d, 'all'); });
-document.getElementById('btnSaveDay').addEventListener('click', () => { const d = state.timelineDays.find(x => x.id === activeDayId); if (!d) return; d.dayLabel = document.getElementById('dpDayLabel').value.trim() || d.dayLabel; d.eventTitle = document.getElementById('dpTitle').value.trim(); d.whatHappened = document.getElementById('dpWhat').value; d.clues = document.getElementById('dpClues').value; d.memo = document.getElementById('dpMemo').value; saveState(); renderTimeline(); closeModal('dayPopupModal'); });
-document.getElementById('btnDeleteDay').addEventListener('click', () => { if (!confirm('削除しますか？')) return; state.timelineDays = state.timelineDays.filter(x => x.id !== activeDayId); saveState(); renderTimeline(); closeModal('dayPopupModal'); });
+document.getElementById('btnSaveDay').addEventListener('click', () => {
+  const d = state.timelineDays.find(x => x.id === activeDayId); if (!d) return;
+  pushHistory();
+  d.dayLabel = document.getElementById('dpDayLabel').value.trim() || d.dayLabel; d.eventTitle = document.getElementById('dpTitle').value.trim(); d.whatHappened = document.getElementById('dpWhat').value; d.clues = document.getElementById('dpClues').value; d.memo = document.getElementById('dpMemo').value;
+  saveState(); renderTimeline(); closeModal('dayPopupModal');
+});
+document.getElementById('btnDeleteDay').addEventListener('click', () => {
+  if (!confirm('削除しますか？')) return;
+  pushHistory();
+  state.timelineDays = state.timelineDays.filter(x => x.id !== activeDayId);
+  saveState(); renderTimeline(); closeModal('dayPopupModal');
+});
 
 function openAddBranchModal() {
   document.getElementById('branchMode').value = 'branch'; document.getElementById('editBranchId').value = '';
@@ -1193,9 +1338,17 @@ function openAddDayModal() {
   document.getElementById('branchParentGroup').style.display = 'block'; document.getElementById('branchEventGroup').style.display = 'block'; document.getElementById('btnDeleteBranch').style.display = 'none';
   document.getElementById('branchParent').innerHTML = state.routes.map(r => `<option value="${escapeHtml(r.title)}">${escapeHtml(r.title)}</option>`).join(''); openModal('branchModal');
 }
-document.getElementById('btnDeleteBranch').addEventListener('click', () => { if (!confirm('削除しますか？')) return; state.routes = state.routes.filter(r => r.id !== document.getElementById('editBranchId').value); saveState(); renderAll(); closeModal('branchModal'); });
+document.getElementById('btnDeleteBranch').addEventListener('click', () => {
+  if (!confirm('削除しますか？')) return;
+  pushHistory();
+  state.routes = state.routes.filter(r => r.id !== document.getElementById('editBranchId').value);
+  saveState(); renderAll(); closeModal('branchModal');
+});
 document.getElementById('branchForm').addEventListener('submit', (e) => {
-  e.preventDefault(); const mode = document.getElementById('branchMode').value, name = document.getElementById('branchName').value.trim(), dir = document.getElementById('branchDir').value, shape = document.getElementById('branchShape').value, pos = parseInt(document.getElementById('branchPos').value, 10) || 4;
+  e.preventDefault();
+  pushHistory();
+  const mode = document.getElementById('branchMode').value, name = document.getElementById('branchName').value.trim(), dir = document.getElementById('branchDir').value, shape = document.getElementById('branchShape').value;
+  const pos = Math.min(30, Math.max(1, parseInt(document.getElementById('branchPos').value, 10) || 4));
   if (mode === 'branch') state.routes.push({ id: 'rt' + Date.now(), title: name, dir, pos, shape });
   else if (mode === 'edit-branch') { const b = state.routes.find(x => x.id === document.getElementById('editBranchId').value); if (b) { b.title = name; b.dir = dir; b.pos = pos; b.shape = shape; } }
   else state.timelineDays.push({ id: 'd' + Date.now(), route: document.getElementById('branchParent').value, dayLabel: name, x: 100 + (pos - 1) * 145, y: dir === 'up' ? 180 : dir === 'down' ? 640 : 520, w: 124, h: 72, dir: dir === 'up' || dir === 'down' ? dir : 'main', eventTitle: document.getElementById('branchEventTitle').value.trim() || '事件メモ', whatHappened: '', clues: '', memo: '' });
@@ -1205,6 +1358,7 @@ document.getElementById('branchForm').addEventListener('submit', (e) => {
 function openQuickAdd(cat) {
   pendingFiles = []; pendingCroppedUrls = []; pendingBase64Images = [];
   document.getElementById('addForm').reset(); document.getElementById('addCategory').value = cat;
+  document.getElementById('addSub2').value = getActiveRouteForCreate();
   document.getElementById('multiPreviewGrid').innerHTML = ''; document.getElementById('btnRunOcr').disabled = true; document.getElementById('btnRunGemini').disabled = true; document.getElementById('ocrStatus').textContent = '';
   refreshAiUi(); openModal('addModal');
 }
@@ -1216,12 +1370,18 @@ function openGroupModal(id) {
   document.getElementById('btnDeleteGroup').style.display = g ? 'inline-flex' : 'none'; openModal('groupModal');
 }
 document.getElementById('groupForm').addEventListener('submit', (e) => {
-  e.preventDefault(); const id = document.getElementById('editGroupId').value, route = getSelectedRoute() === 'ALL' ? '' : getSelectedRoute();
+  e.preventDefault();
+  pushHistory();
+  const id = document.getElementById('editGroupId').value, route = getActiveRouteForCreate();
   const obj = { name: document.getElementById('editGroupName').value.trim(), color: document.getElementById('editGroupColor').value, w: parseInt(document.getElementById('editGroupW').value, 10) || 420, h: parseInt(document.getElementById('editGroupH').value, 10) || 260 };
   if (id) Object.assign(state.groups.find(x => x.id === id), obj); else state.groups.push({ id: 'g' + Date.now(), x: 180, y: 180, route, ...obj });
   saveState(); renderBoard(); closeModal('groupModal');
 });
-document.getElementById('btnDeleteGroup').addEventListener('click', () => { state.groups = state.groups.filter(x => x.id !== document.getElementById('editGroupId').value); saveState(); renderBoard(); closeModal('groupModal'); });
+document.getElementById('btnDeleteGroup').addEventListener('click', () => {
+  pushHistory();
+  state.groups = state.groups.filter(x => x.id !== document.getElementById('editGroupId').value);
+  saveState(); renderBoard(); closeModal('groupModal');
+});
 
 function openCharDetail(id) {
   const c = state.characters.find(x => x.id === id); if (!c) return;
@@ -1234,19 +1394,27 @@ function openCharDetail(id) {
   document.getElementById('editCharAvatarBox').innerHTML = c.photo ? `<img src="${c.photo}" alt="">` : escapeHtml((c.name || '?').slice(0, 1));
   openModal('charDetailModal');
 }
-document.getElementById('editCharPhoto').addEventListener('change', (e) => { const f = e.target.files[0], c = state.characters.find(x => x.id === document.getElementById('editCharId').value); if (f && c) openCropper(f, (u) => { c.photo = u; document.getElementById('editCharAvatarBox').innerHTML = `<img src="${u}" alt="">`; }); });
+document.getElementById('editCharPhoto').addEventListener('change', (e) => { const f = e.target.files[0], c = state.characters.find(x => x.id === document.getElementById('editCharId').value); if (f && c) openCropper(f, (u) => { pushHistory(); c.photo = u; document.getElementById('editCharAvatarBox').innerHTML = `<img src="${u}" alt="">`; }); });
 document.getElementById('charDetailForm').addEventListener('submit', (e) => {
   e.preventDefault(); const c = state.characters.find(x => x.id === document.getElementById('editCharId').value); if (!c) return;
+  pushHistory();
   c.name = document.getElementById('editCharName').value.trim(); c.role = document.getElementById('editCharRole').value.trim();
-  c.route = document.getElementById('editCharRoute').value.trim(); c.color = document.getElementById('editCharColor').value;
+  c.route = document.getElementById('editCharRoute').value.trim() || '共通序盤'; c.color = document.getElementById('editCharColor').value;
   c.deceased = document.getElementById('editCharStatus').value === 'dead';
   c.memo = document.getElementById('editCharMemo').value; c.pinned = document.getElementById('editCharPinned').checked;
   saveState(); renderAll(); closeModal('charDetailModal');
 });
-document.getElementById('btnDeleteChar').addEventListener('click', () => { const id = document.getElementById('editCharId').value; if (!confirm('削除しますか？')) return; state.characters = state.characters.filter(x => x.id !== id); state.relations = state.relations.filter(r => r.from !== id && r.to !== id); saveState(); renderAll(); closeModal('charDetailModal'); });
+document.getElementById('btnDeleteChar').addEventListener('click', () => {
+  const id = document.getElementById('editCharId').value; if (!confirm('削除しますか？')) return;
+  pushHistory();
+  state.characters = state.characters.filter(x => x.id !== id); state.relations = state.relations.filter(r => r.from !== id && r.to !== id);
+  saveState(); renderAll(); closeModal('charDetailModal');
+});
 
 document.getElementById('addForm').addEventListener('submit', (e) => {
-  e.preventDefault(); const cat = document.getElementById('addCategory').value, title = document.getElementById('addTitle').value.trim() || '新規', sub1 = document.getElementById('addSub1').value.trim(), route = document.getElementById('addSub2').value.trim() || '共通序盤', note = document.getElementById('addNote').value.trim();
+  e.preventDefault();
+  pushHistory();
+  const cat = document.getElementById('addCategory').value, title = document.getElementById('addTitle').value.trim() || '新規', sub1 = document.getElementById('addSub1').value.trim(), route = document.getElementById('addSub2').value.trim() || getActiveRouteForCreate(), note = document.getElementById('addNote').value.trim();
   if (cat === 'char') state.characters.push({ id: 'c' + Date.now(), name: title, role: sub1 || '職業', color: '#654d3e', route, x: 180 + (state.characters.length % 6) * 150, y: 120 + Math.floor(state.characters.length / 6) * 150, photo: pendingCroppedUrls[0] || '', memo: note, pinned: false, deceased: false });
   else state.timelineDays.push({ id: 'd' + Date.now(), route, dayLabel: sub1 || 'n日目', x: 100 + (state.timelineDays.length % 6) * 145, y: 520, w: 124, h: 72, dir: 'main', eventTitle: title, whatHappened: note, clues: '', memo: '' });
   saveState(); renderAll(); closeModal('addModal');
@@ -1267,7 +1435,7 @@ document.getElementById('addPhotoInput').addEventListener('change', async (e) =>
 document.getElementById('btnRunGemini').addEventListener('click', async () => {
   const apiKey = getApiKey(); if (!apiKey || !pendingBase64Images.length) return;
   const status = document.getElementById('ocrStatus'), btn = document.getElementById('btnRunGemini'); btn.disabled = true; status.textContent = 'AI解析中...';
-  pendingAiRoute = document.getElementById('addSub2').value.trim() || '共通序盤';
+  pendingAiRoute = document.getElementById('addSub2').value.trim() || getActiveRouteForCreate();
   try {
     const parts = [{ text: '添付された推理ゲームのスクショからJSONのみ返してください。\n{"characters":[{"name":"人物名","role":"職業","memo":"メモ"}],"timeline":[{"dayLabel":"1日目","eventTitle":"事件名","whatHappened":"内容","clues":"手がかり","memo":"メモ"}]}' }];
     pendingBase64Images.forEach(u => parts.push({ inline_data: { mime_type: 'image/jpeg', data: u.split(',')[1] } }));
@@ -1282,6 +1450,7 @@ document.getElementById('btnRunGemini').addEventListener('click', async () => {
   } catch { status.textContent = '解析失敗'; } finally { btn.disabled = false; }
 });
 document.getElementById('btnCommitAiPreview').addEventListener('click', () => {
+  pushHistory();
   const box = document.getElementById('aiPreviewContainer');
   box.querySelectorAll('.preview-item[data-type="char"]').forEach((el, idx) => {
     if (!el.querySelector('.pv-check').checked) return;
@@ -1295,11 +1464,12 @@ document.getElementById('btnCommitAiPreview').addEventListener('click', () => {
 });
 document.getElementById('btnRunOcr').addEventListener('click', async () => {
   if (!pendingFiles.length || typeof Tesseract === 'undefined') return;
+  pushHistory();
   const status = document.getElementById('ocrStatus'), btn = document.getElementById('btnRunOcr'); btn.disabled = true;
   for (let i = 0; i < pendingFiles.length; i++) {
     status.textContent = `OCR (${i+1}/${pendingFiles.length})...`;
     try {
-      const res = await Tesseract.recognize(pendingFiles[i], 'jpn+eng'), text = (res.data.text || '').trim(), first = (text.split('\n')[0] || '新規').slice(0, 20), route = document.getElementById('addSub2').value.trim() || '共通序盤';
+      const res = await Tesseract.recognize(pendingFiles[i], 'jpn+eng'), text = (res.data.text || '').trim(), first = (text.split('\n')[0] || '新規').slice(0, 20), route = document.getElementById('addSub2').value.trim() || getActiveRouteForCreate();
       state.characters.push({ id: 'c' + Date.now() + i, name: first, role: '自動登録', color: '#654d3e', route, x: 120 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo: pendingCroppedUrls[i] || '', memo: text, pinned: false, deceased: false });
     } catch {}
   }
@@ -1321,9 +1491,9 @@ function drawCropPreview() {
 ['cropZoom', 'cropX', 'cropY'].forEach(id => document.getElementById(id).addEventListener('input', drawCropPreview));
 document.getElementById('btnApplyCrop').addEventListener('click', () => { const url = document.getElementById('cropCanvas').toDataURL('image/jpeg', 0.85); closeModal('cropModal'); if (cropCallback) cropCallback(url); });
 
-document.getElementById('btnExport').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'aisf_backup_v11.json'; a.click(); });
+document.getElementById('btnExport').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'aisf_backup_v12.json'; a.click(); });
 document.getElementById('btnImportTrigger').addEventListener('click', () => document.getElementById('importFile').click());
-document.getElementById('importFile').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { state = JSON.parse(r.result); saveState(); renderAll(); alert('読み込みました。'); } catch { alert('JSON形式が不正です。'); } }; r.readAsText(f); });
+document.getElementById('importFile').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { pushHistory(); state = JSON.parse(r.result); saveState(); renderAll(); alert('読み込みました。'); } catch { alert('JSON形式が不正です。'); } }; r.readAsText(f); });
 
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
@@ -1332,7 +1502,7 @@ function fileToResizedBase64(file, maxDim) { return new Promise((resolve) => { c
 function hexToRgba(hex, a) { return `rgba(${parseInt(hex.slice(1,3),16)},${parseInt(hex.slice(3,5),16)},${parseInt(hex.slice(5,7),16)},${a})`; }
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
 function renderAll() { updateRouteFilterOptions(); renderBoard(); renderTimeline(); }
-refreshAiUi(); renderAll();
+refreshAiUi(); updateUndoRedoButtons(); renderAll();
 </script>
 </body>
 </html>
