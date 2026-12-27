@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>事件スクショ解析＆捜査ボード連携ツール</title>
+<style>
+  :root {
+    --c-brown: #654d3e;
+    --c-olive: #8d9059;
+    --c-sage: #c5c598;
+    --c-cream: #f5eecd;
+    --c-white: #ffffff;
+    --c-surface: #faf8f2;
+    --c-ink: #3a2b22;
+    --c-danger: #dc2626;
+    --c-danger-bg: #fee2e2;
+    --c-danger-ink: #7f1d1d;
+
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-full: 9999px;
+    --shadow-1: 0 2px 10px rgba(101, 77, 62, 0.12);
+    --shadow-2: 0 10px 28px rgba(101, 77, 62, 0.22);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--c-surface);
+    color: var(--c-ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Roboto, sans-serif;
+    line-height: 1.55;
+    font-size: 14px;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--c-white);
+    border-bottom: 1.5px solid var(--c-sage);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--c-brown);
+    color: var(--c-cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-1);
+  }
+
+  .brand-badge svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--c-brown);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub {
+    margin: 0;
+    font-size: 11px;
+    color: var(--c-olive);
+    font-weight: 700;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: var(--radius-full);
+    font-size: 11px;
+    font-weight: 800;
+    border: 1.5px solid var(--c-sage);
+    background: var(--c-cream);
+    color: var(--c-brown);
+    flex-shrink: 0;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #9ca3af;
+  }
+
+  .status-pill.on .status-dot {
+    background: var(--c-olive);
+  }
+
+  /* Main Container */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 16px 14px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--c-white);
+    border: 1.5px solid var(--c-sage);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    box-shadow: var(--shadow-1);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--c-brown);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--c-cream);
+    border: 1.5px solid var(--c-brown);
+    color: var(--c-brown);
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Form Elements */
+  label.field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--c-brown);
+    margin-bottom: 5px;
+  }
+
+  input[type="text"],
+  input[type="password"],
+  textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--c-ink);
+    background: var(--c-surface);
+    border: 1.5px solid var(--c-sage);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  input[type="text"]:focus,
+  input[type="password"]:focus,
+  textarea:focus {
+    border-color: var(--c-olive);
+    background: var(--c-white);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 92px;
+    line-height: 1.6;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 640px) {
+    .grid-2, .grid-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .row-inline {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .row-inline input[type="password"],
+  .row-inline input[type="text"] {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  /* Buttons */
+  .btn {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: var(--radius-full);
+    border: 1.5px solid var(--c-sage);
+    background: var(--c-white);
+    color: var(--c-brown);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s, opacity 0.15s, background 0.15s;
+  }
+
+  .btn:active { transform: scale(0.96); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  .btn.primary {
+    background: var(--c-brown);
+    color: var(--c-cream);
+    border-color: var(--c-brown);
+  }
+
+  .btn.olive {
+    background: var(--c-olive);
+    color: var(--c-white);
+    border-color: var(--c-olive);
+  }
+
+  .btn.tonal {
+    background: var(--c-cream);
+    color: var(--c-brown);
+    border-color: var(--c-sage);
+  }
+
+  .btn.danger {
+    background: var(--c-danger-bg);
+    color: var(--c-danger-ink);
+    border-color: #fca5a5;
+  }
+
+  .btn.sm {
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  /* Dropzone */
+  .dropzone {
+    border: 2.5px dashed var(--c-olive);
+    background: var(--c-cream);
+    border-radius: var(--radius-lg);
+    padding: 22px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .dropzone.dragover {
+    background: #eef1e1;
+    border-color: var(--c-brown);
+  }
+
+  .dropzone-title {
+    font-weight: 800;
+    color: var(--c-brown);
+    font-size: 14px;
+    margin: 6px 0 4px;
+  }
+
+  .dropzone-sub {
+    font-size: 12px;
+    color: var(--c-brown);
+    opacity: 0.8;
+  }
+
+  .thumb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .thumb-item {
+    position: relative;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1.5px solid var(--c-sage);
+    background: var(--c-surface);
+    aspect-ratio: 16 / 10;
+  }
+
+  .thumb-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .thumb-remove {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(101, 77, 62, 0.88);
+    color: var(--c-white);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Loading Bar */
+  .loading-box {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--c-cream);
+    border: 1.5px solid var(--c-olive);
+    color: var(--c-brown);
+    font-weight: 700;
+    margin-top: 12px;
+  }
+
+  .loading-box.show {
+    display: flex;
+  }
+
+  .spinner {
+    width: 20px;
+    height: 20px;
+    border: 3px solid var(--c-sage);
+    border-top-color: var(--c-brown);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Result Sub-cards */
+  .result-section {
+    border-radius: var(--radius-md);
+    padding: 12px;
+    border: 1.5px solid var(--c-sage);
+    margin-top: 12px;
+  }
+
+  .result-section.what {
+    background: #fdf2f2;
+    border-color: #f5b5b5;
+  }
+  .result-section.what label.field-label { color: #7f1d1d; }
+
+  .result-section.clues {
+    background: #f2f4e8;
+    border-color: #b7bc8b;
+  }
+  .result-section.clues label.field-label { color: #3f4222; }
+
+  .result-section.memo {
+    background: var(--c-cream);
+    border-color: var(--c-sage);
+  }
+
+  /* Highlighted Quotes Chips */
+  .quote-chips {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .quote-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--c-white);
+    border: 1.5px solid var(--c-sage);
+    border-radius: var(--radius-md);
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  .quote-chip-text {
+    flex: 1;
+    color: var(--c-ink);
+    word-break: break-word;
+  }
+
+  .quote-chip-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .note-box {
+    background: var(--c-cream);
+    border: 1.5px solid var(--c-sage);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--c-brown);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(101, 77, 62, 0.94);
+    color: var(--c-cream);
+    border: 2px solid var(--c-cream);
+    padding: 10px 18px;
+    border-radius: var(--radius-full);
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: var(--shadow-2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 200;
+    max-width: 90vw;
+    text-align: center;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M4 7V5a1 1 0 0 1 1-1h2"/>
+        <path d="M20 7V5a1 1 0 0 0-1-1h-2"/>
+        <path d="M4 17v2a1 1 0 0 0 1 1h2"/>
+        <path d="M20 17v2a1 1 0 0 1-1 1h-2"/>
+        <circle cx="11" cy="11" r="4"/>
+        <path d="m14 14 3.5 3.5"/>
+      </svg>
+    </div>
+    <div>
+      <h1 class="brand-title">事件スクショ解析＆捜査ボード連携ツール</h1>
+      <p class="brand-sub">AI: ソムニウム ファイル 捜査ボード用コンパニオン</p>
+    </div>
+  </div>
+  <div class="status-pill" id="apiStatusPill">
+    <span class="status-dot"></span>
+    <span id="apiStatusText">API: OFF</span>
+  </div>
+</header>
+
+<main>
+  <!-- 1. API Key Setup -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title"><span class="step-num">1</span>Gemini APIキー設定（本体と共通）</h2>
+      <span style="font-size:11px; color:var(--c-olive); font-weight:700;">キー保存先：aisf_gemini_api_key</span>
+    </div>
+    <div class="row-inline">
+      <input type="password" id="apiKeyInput" placeholder="AIza... で始まるGemini APIキーを入力">
+      <button type="button" class="btn primary sm" id="btnSaveKey">保存</button>
+      <button type="button" class="btn danger sm" id="btnClearKey">削除</button>
+    </div>
+  </section>
+
+  <!-- 2. Screenshot Upload & Metadata -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title"><span class="step-num">2</span>事件スクショのアップロード（複数可）</h2>
+      <button type="button" class="btn tonal sm" id="btnSamplePreview">テストデータで確認</button>
+    </div>
+
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="スクリーンショットを選択">
+      <div style="font-size:26px; line-height:1;">📷</div>
+      <div class="dropzone-title">ここにスクショをドロップ、またはタップして選択</div>
+      <div class="dropzone-sub">複数の画像をまとめて解析できます（自動でリサイズして送信）</div>
+      <input type="file" id="fileInput" accept="image/*" multiple style="display:none">
+    </div>
+
+    <div class="thumb-grid" id="thumbGrid"></div>
+
+    <div class="grid-3" style="margin-top:14px;">
+      <div>
+        <label class="field-label" for="metaDay">日目ラベル（任意）</label>
+        <input type="text" id="metaDay" placeholder="例：1日目">
+      </div>
+      <div>
+        <label class="field-label" for="metaTitle">事件タイトル（任意）</label>
+        <input type="text" id="metaTitle" placeholder="未入力ならAIが命名">
+      </div>
+      <div>
+        <label class="field-label" for="metaRoute">関連ルート</label>
+        <input type="text" id="metaRoute" value="共通序盤" placeholder="例：共通序盤">
+      </div>
+    </div>
+
+    <div style="margin-top:10px;">
+      <label class="field-label" for="metaHint">AIへの追加ヒント（任意）</label>
+      <input type="text" id="metaHint" placeholder="例：黄色文字の証言を重点的に拾ってほしい／時刻を整理してほしい">
+    </div>
+
+    <div class="row-inline" style="margin-top:14px; justify-content:flex-end;">
+      <button type="button" class="btn tonal" id="btnClearImages" disabled>画像をクリア</button>
+      <button type="button" class="btn primary" id="btnAnalyze" disabled>Gemini AIで事件を解析</button>
+    </div>
+
+    <div class="loading-box" id="loadingBox">
+      <div class="spinner"></div>
+      <span id="loadingText">スクリーンショットを解析しています…（文字の改行・色分け強調を整理中）</span>
+    </div>
+  </section>
+
+  <!-- 3. Editable Extraction Result -->
+  <section class="card" id="resultCard">
+    <div class="card-head">
+      <h2 class="card-title"><span class="step-num">3</span>解析結果の確認・編集</h2>
+      <span style="font-size:11px; color:var(--c-brown); font-weight:700;">編集してそのままボードへ送れます</span>
+    </div>
+
+    <div class="grid-3">
+      <div>
+        <label class="field-label" for="resDayLabel">日目ラベル</label>
+        <input type="text" id="resDayLabel" placeholder="例：1日目">
+      </div>
+      <div>
+        <label class="field-label" for="resEventTitle">事件タイトル</label>
+        <input type="text" id="resEventTitle" placeholder="例：現場での調査記録">
+      </div>
+      <div>
+        <label class="field-label" for="resRoute">関連ルート</label>
+        <input type="text" id="resRoute" value="共通序盤" placeholder="例：共通序盤">
+      </div>
+    </div>
+
+    <div class="result-section what">
+      <label class="field-label" for="resWhat">🕒 何が起きたか（時刻・出来事を時系列に整理）</label>
+      <textarea id="resWhat" placeholder="例：&#10;・21:30に〇〇が現場を訪れた。&#10;・その後、周囲の聞き込みで新しい証言を得た。"></textarea>
+    </div>
+
+    <div class="result-section clues">
+      <label class="field-label" for="resClues">🔍 手がかり（色分け・強調表示された内容を優先抽出）</label>
+      <textarea id="resClues" placeholder="例：&#10;・強調表示：「△△に鍵が置いてあった」&#10;・現場に残っていたメモの内容"></textarea>
+    </div>
+
+    <div class="result-section memo">
+      <label class="field-label" for="resMemo">📝 メモ（補足・発言のニュアンス・まとめ）</label>
+      <textarea id="resMemo" placeholder="例：発言の温度感や、あとで確認したい疑問点など"></textarea>
+    </div>
+
+    <div id="quotesWrap" style="display:none; margin-top:14px;">
+      <label class="field-label">🎨 検出された色分け・強調原文（ワンタップで追記）</label>
+      <div class="quote-chips" id="quoteChips"></div>
+    </div>
+
+    <div class="row-inline" style="margin-top:16px; justify-content:space-between;">
+      <div class="row-inline">
+        <button type="button" class="btn tonal" id="btnCopyJson">JSONをコピー</button>
+        <button type="button" class="btn tonal" id="btnDownloadJson">JSONファイルを保存</button>
+      </div>
+      <button type="button" class="btn olive" id="btnPushBoard">捜査ボードへ直接追加（localStorage連携）</button>
+    </div>
+  </section>
+
+  <!-- Integration Note -->
+  <section class="note-box">
+    <strong>捜査ボード本体との連携について：</strong><br>
+    このHTMLファイルを、捜査ボード本体（<code>index.html</code>）と同じGitHub Pagesのフォルダ／リポジトリに配置すると、同じブラウザ・同じドメインの <code>localStorage</code>（キー：<code>aisf_investigation_board_v11</code>）を共有し、ワンタップで時系列に事件を追加できます。
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const BOARD_STORAGE_KEY = 'aisf_investigation_board_v11';
+  const API_KEY_STORAGE = 'aisf_gemini_api_key';
+
+  let uploadedImages = []; // { id, name, dataUrl }
+  let detectedQuotes = [];
+  let toastTimer = null;
+
+  /* Toast */
+  function showToast(msg, ms = 2600) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  /* API Key */
+  function getApiKey() {
+    return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+  }
+
+  function refreshApiStatus() {
+    const key = getApiKey();
+    const pill = document.getElementById('apiStatusPill');
+    const text = document.getElementById('apiStatusText');
+    pill.classList.toggle('on', !!key);
+    text.textContent = key ? 'API: ON' : 'API: OFF';
+    document.getElementById('apiKeyInput').value = key;
+    updateActionButtons();
+  }
+
+  document.getElementById('btnSaveKey').addEventListener('click', () => {
+    const val = document.getElementById('apiKeyInput').value.trim();
+    if (!val) {
+      showToast('APIキーを入力してください');
+      return;
+    }
+    localStorage.setItem(API_KEY_STORAGE, val);
+    refreshApiStatus();
+    showToast('APIキーを保存しました');
+  });
+
+  document.getElementById('btnClearKey').addEventListener('click', () => {
+    localStorage.removeItem(API_KEY_STORAGE);
+    document.getElementById('apiKeyInput').value = '';
+    refreshApiStatus();
+    showToast('APIキーを削除しました');
+  });
+
+  /* Upload & Resize */
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
+  dropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.classList.add('dragover');
+  });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    handleFiles(e.dataTransfer.files);
+  });
+  fileInput.addEventListener('change', (e) => {
+    handleFiles(e.target.files);
+    fileInput.value = '';
+  });
+
+  async function handleFiles(fileList) {
+    const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+    if (!files.length) return;
+    for (const file of files) {
+      try {
+        const dataUrl = await fileToResizedJpeg(file, 1280, 0.84);
+        uploadedImages.push({
+          id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          name: file.name,
+          dataUrl
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    renderThumbs();
+    updateActionButtons();
+  }
+
+  function fileToResizedJpeg(file, maxDim, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round(h * (maxDim / w));
+              w = maxDim;
+            } else {
+              w = Math.round(w * (maxDim / h));
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderThumbs() {
+    const grid = document.getElementById('thumbGrid');
+    grid.innerHTML = '';
+    uploadedImages.forEach((item) => {
+      const div = document.createElement('div');
+      div.className = 'thumb-item';
+      div.innerHTML = `
+        <img src="${item.dataUrl}" alt="${escapeHtml(item.name)}">
+        <button type="button" class="thumb-remove" aria-label="画像を削除">✕</button>
+      `;
+      div.querySelector('.thumb-remove').addEventListener('click', () => {
+        uploadedImages = uploadedImages.filter(x => x.id !== item.id);
+        renderThumbs();
+        updateActionButtons();
+      });
+      grid.appendChild(div);
+    });
+  }
+
+  function updateActionButtons() {
+    const hasImgs = uploadedImages.length > 0;
+    document.getElementById('btnClearImages').disabled = !hasImgs;
+    document.getElementById('btnAnalyze').disabled = !hasImgs;
+  }
+
+  document.getElementById('btnClearImages').addEventListener('click', () => {
+    uploadedImages = [];
+    renderThumbs();
+    updateActionButtons();
+  });
+
+  /* Sample Preview (No Spoilers) */
+  document.getElementById('btnSamplePreview').addEventListener('click', () => {
+    const day = document.getElementById('metaDay').value.trim() || '1日目';
+    const title = document.getElementById('metaTitle').value.trim() || '現場の聞き込みメモ（サンプル）';
+    const route = document.getElementById('metaRoute').value.trim() || '共通序盤';
+
+    applyParsedResult({
+      dayLabel: day,
+      eventTitle: title,
+      whatHappened: '・21:30に現場付近のカメラ映像を確認した。\n・22:00頃に目撃者から話を聞き、建物の出入り時刻を整理した。',
+      clues: '・黄色で強調：「裏口のシャッターが半分だけ開いていた」\n・赤文字のキーワード：「午前0時前の通話履歴」',
+      memo: 'サンプルデータです。APIキーを設定してスクショを解析すると、ここが実際の抽出結果で埋まります。',
+      highlightedQuotes: [
+        '裏口のシャッターが半分だけ開いていた',
+        '午前0時前の通話履歴'
+      ]
+    }, route);
+    showToast('テストデータを反映しました');
+  });
+
+  /* Gemini AI Analysis */
+  document.getElementById('btnAnalyze').addEventListener('click', async () => {
+    const apiKey = getApiKey();
+    if (!apiKey) {
+      showToast('先にGemini APIキーを設定して保存してください');
+      document.getElementById('apiKeyInput').focus();
+      return;
+    }
+    if (!uploadedImages.length) {
+      showToast('解析するスクショを選択してください');
+      return;
+    }
+
+    const metaDay = document.getElementById('metaDay').value.trim();
+    const metaTitle = document.getElementById('metaTitle').value.trim();
+    const metaRoute = document.getElementById('metaRoute').value.trim() || '共通序盤';
+    const metaHint = document.getElementById('metaHint').value.trim();
+
+    const loadingBox = document.getElementById('loadingBox');
+    const btn = document.getElementById('btnAnalyze');
+    btn.disabled = true;
+    loadingBox.classList.add('show');
+
+    const promptText = [
+      'あなたは推理アドベンチャーゲームのスクリーンショットを正確に整理する書記アシスタントです。',
+      '添付されたすべてのスクリーンショットを読み取り、以下のルールを厳守してJSONのみを返してください（マークダウンの```や余計な説明文は不要）。',
+      '【厳守ルール】',
+      '1. 文字化けや誤読を避け、ゲーム画面の途中改行は自然な日本語の文章につなげて整形すること。',
+      '2. 画像内で色分け・強調表示（黄色・赤・青・シアン・緑・太字・枠付きなど）されている文章や語句には特に注意し、「clues」と「highlightedQuotes」に優先的に抽出すること。',
+      '3. 何時に何が起きたか（時刻や出来事の順番）がわかる記述は、「whatHappened」に箇条書き（・で始める）で時系列に整理すること。',
+      '4. 発言のニュアンスや補足情報、状況のまとめは「memo」に簡潔に書くこと（画像に書かれていないネタバレ推測は禁止）。',
+      metaDay ? `ユーザー指定の日目ラベル: ${metaDay}` : '',
+      metaTitle ? `ユーザー指定の事件タイトル: ${metaTitle}` : '',
+      metaHint ? `ユーザーからの追加ヒント: ${metaHint}` : '',
+      '【出力JSON形式】',
+      '{',
+      '  "dayLabel": "例: 1日目",',
+      '  "eventTitle": "事件や場面の短いタイトル",',
+      '  "whatHappened": "・21:30に〇〇が〜\\n・その後〜",',
+      '  "clues": "・色分け／強調されていた手がかりを箇条書き",',
+      '  "memo": "補足・発言のニュアンス・まとめ",',
+      '  "highlightedQuotes": ["強調表示されていた原文1", "強調表示されていた原文2"]',
+      '}'
+    ].filter(Boolean).join('\n');
+
+    const parts = [{ text: promptText }];
+    uploadedImages.forEach(img => {
+      parts.push({
+        inline_data: {
+          mime_type: 'image/jpeg',
+          data: img.dataUrl.split(',')[1]
+        }
+      });
+    });
+
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.2
+          }
+        })
+      });
+
+      if (!resp.ok) {
+        const errText = await resp.text();
+        throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 120)}`);
+      }
+
+      const data = await resp.json();
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const cleaned = rawText.replace(/```json|```/gi, '').trim();
+      const parsed = JSON.parse(cleaned);
+
+      applyParsedResult({
+        dayLabel: metaDay || parsed.dayLabel || '1日目',
+        eventTitle: metaTitle || parsed.eventTitle || '事件メモ',
+        whatHappened: parsed.whatHappened || '',
+        clues: parsed.clues || '',
+        memo: parsed.memo || '',
+        highlightedQuotes: Array.isArray(parsed.highlightedQuotes) ? parsed.highlightedQuotes : []
+      }, metaRoute);
+
+      showToast('解析が完了しました！内容を確認して連携してください');
+    } catch (err) {
+      console.error(err);
+      showToast('解析に失敗しました。APIキーや画像を確認してください', 3400);
+    } finally {
+      loadingBox.classList.remove('show');
+      updateActionButtons();
+    }
+  });
+
+  function applyParsedResult(data, route) {
+    document.getElementById('resDayLabel').value = data.dayLabel || '';
+    document.getElementById('resEventTitle').value = data.eventTitle || '';
+    document.getElementById('resRoute').value = route || '共通序盤';
+    document.getElementById('resWhat').value = data.whatHappened || '';
+    document.getElementById('resClues').value = data.clues || '';
+    document.getElementById('resMemo').value = data.memo || '';
+
+    detectedQuotes = (data.highlightedQuotes || []).filter(Boolean);
+    renderQuoteChips();
+  }
+
+  function renderQuoteChips() {
+    const wrap = document.getElementById('quotesWrap');
+    const list = document.getElementById('quoteChips');
+    list.innerHTML = '';
+    if (!detectedQuotes.length) {
+      wrap.style.display = 'none';
+      return;
+    }
+    wrap.style.display = 'block';
+    detectedQuotes.forEach((quote) => {
+      const chip = document.createElement('div');
+      chip.className = 'quote-chip';
+      chip.innerHTML = `
+        <span class="quote-chip-text">「${escapeHtml(quote)}」</span>
+        <div class="quote-chip-actions">
+          <button type="button" class="btn tonal sm btn-add-clue">＋手がかり</button>
+          <button type="button" class="btn tonal sm btn-add-memo">＋メモ</button>
+        </div>
+      `;
+      chip.querySelector('.btn-add-clue').addEventListener('click', () => appendLine('resClues', `・「${quote}」`));
+      chip.querySelector('.btn-add-memo').addEventListener('click', () => appendLine('resMemo', `・「${quote}」`));
+      list.appendChild(chip);
+    });
+  }
+
+  function appendLine(textareaId, line) {
+    const ta = document.getElementById(textareaId);
+    const cur = ta.value.trim();
+    ta.value = cur ? `${cur}\n${line}` : line;
+    showToast(textareaId === 'resClues' ? '手がかりに追記しました' : 'メモに追記しました');
+  }
+
+  /* Build timelineDays object matching v11/v12 */
+  function buildTimelineEntry(existingCount = 0) {
+    const route = document.getElementById('resRoute').value.trim() || '共通序盤';
+    const dayLabel = document.getElementById('resDayLabel').value.trim() || 'n日目';
+    const eventTitle = document.getElementById('resEventTitle').value.trim() || '事件メモ';
+    const whatHappened = document.getElementById('resWhat').value.trim();
+    const clues = document.getElementById('resClues').value.trim();
+    const memo = document.getElementById('resMemo').value.trim();
+
+    return {
+      id: 'd' + Date.now(),
+      route,
+      dayLabel,
+      x: 100 + (existingCount % 6) * 145,
+      y: 520,
+      w: 124,
+      h: 72,
+      dir: 'main',
+      eventTitle,
+      whatHappened,
+      clues,
+      memo
+    };
+  }
+
+  /* Push directly to Investigation Board localStorage */
+  document.getElementById('btnPushBoard').addEventListener('click', () => {
+    try {
+      const raw = localStorage.getItem(BOARD_STORAGE_KEY);
+      let boardState;
+      if (raw) {
+        boardState = JSON.parse(raw);
+      } else {
+        boardState = {
+          groups: [],
+          characters: [],
+          relations: [],
+          boardNotes: [],
+          routes: [{ id: 'rt1', title: '共通序盤', dir: 'main', pos: 1, shape: 'straight' }],
+          timelineDays: []
+        };
+      }
+      if (!Array.isArray(boardState.timelineDays)) boardState.timelineDays = [];
+      if (!Array.isArray(boardState.routes)) boardState.routes = [];
+
+      const entry = buildTimelineEntry(boardState.timelineDays.length);
+      boardState.timelineDays.push(entry);
+
+      if (!boardState.routes.some(r => r.title === entry.route)) {
+        boardState.routes.push({
+          id: 'rt' + Date.now(),
+          title: entry.route,
+          dir: 'down',
+          pos: 4,
+          shape: 'l-down'
+        });
+      }
+
+      localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(boardState));
+      showToast(`「${entry.dayLabel}：${entry.eventTitle}」を捜査ボードへ追加しました！`, 3200);
+    } catch (err) {
+      console.error(err);
+      showToast('localStorageへの保存に失敗しました', 3200);
+    }
+  });
+
+  /* Copy JSON */
+  document.getElementById('btnCopyJson').addEventListener('click', () => {
+    const json = JSON.stringify(buildTimelineEntry(0), null, 2);
+    const ta = document.createElement('textarea');
+    ta.value = json;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('JSONをクリップボードにコピーしました');
+    } catch {
+      showToast('コピーに失敗しました');
+    }
+    document.body.removeChild(ta);
+  });
+
+  /* Download JSON */
+  document.getElementById('btnDownloadJson').addEventListener('click', () => {
+    const entry = buildTimelineEntry(0);
+    const blob = new Blob([JSON.stringify(entry, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `case_${entry.dayLabel.replace(/[^\w\u3040-\u9faf]/g, '_') || 'event'}.json`;
+    a.click();
+    showToast('JSONファイルを保存しました');
+  });
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  refreshApiStatus();
+</script>
+</body>
+</html>
