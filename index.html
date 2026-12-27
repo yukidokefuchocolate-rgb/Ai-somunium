@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>AI: ソムニウム ファイル 捜査ボード v10</title>
+<title>AI: ソムニウム ファイル 捜査ボード v11</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -15,33 +15,15 @@
     --c-cream: #f5eecd;
     --c-white: #ffffff;
 
-    --md-primary: #654d3e;
-    --md-on-primary: #ffffff;
-    --md-primary-container: #c5c598;
-    --md-on-primary-container: #3a2b22;
-    --md-secondary-container: #f5eecd;
-    --md-on-secondary-container: #4a382c;
     --md-surface: #faf8f2;
-    --md-surface-low: #f5eecd;
-    --md-surface-container: #f5eecd;
-    --md-surface-lowest: #ffffff;
     --md-on-surface: #3a2b22;
     --md-on-surface-variant: #654d3e;
-    --md-outline-variant: #c5c598;
     --md-error: #b91c1c;
     --md-error-container: #fee2e2;
     --md-on-error-container: #7f1d1d;
 
-    --accent-blue: #2563eb;
-    --accent-red: #dc2626;
-    --accent-green: #6b7240;
     --accent-orange: #c2410c;
-    --accent-purple: #654d3e;
-
-    --space-2: 8px;
-    --space-3: 12px;
-    --space-4: 16px;
-    --space-5: 20px;
+    --accent-red: #dc2626;
 
     --radius-sm: 8px;
     --radius-md: 12px;
@@ -49,117 +31,86 @@
     --radius-xl: 24px;
     --radius-full: 9999px;
 
-    --bottom-nav-h: 72px;
-    --shadow-1: 0 2px 6px rgba(101, 77, 62, 0.12);
-    --shadow-2: 0 8px 22px rgba(101, 77, 62, 0.22);
-    --shadow-fab: 0 6px 16px rgba(101, 77, 62, 0.28);
+    --top-bar-h: 52px;
+    --bottom-nav-h: 62px;
+    --shadow-1: 0 2px 6px rgba(101, 77, 62, 0.14);
+    --shadow-2: 0 10px 26px rgba(101, 77, 62, 0.25);
+    --shadow-fab: 0 6px 18px rgba(101, 77, 62, 0.32);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-  body {
-    margin: 0; padding: 0;
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Roboto, sans-serif;
     background: var(--md-surface);
     color: var(--md-on-surface);
     font-size: 14px;
-    line-height: 1.5;
-    padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 84px);
+    line-height: 1.45;
   }
 
-  /* Header */
-  header.top-app-bar {
-    position: sticky; top: 0; z-index: 100;
+  /* COMPACT TOP BAR (4 icons left, small utility right) */
+  header.top-bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 120;
+    height: calc(var(--top-bar-h) + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) 10px 0;
     background: var(--c-white);
     border-bottom: 1.5px solid var(--c-sage);
-    padding: var(--space-3) var(--space-4);
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
   }
-  .app-bar-inner {
-    max-width: 1280px; margin: 0 auto;
-    display: flex; justify-content: space-between; align-items: center; gap: var(--space-2);
-  }
-  .title-block h1 { margin: 0; font-size: 17px; font-weight: 800; color: var(--c-brown); }
-  .title-block .subtitle { font-size: 11px; color: var(--c-olive); font-weight: 700; }
-  .app-bar-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .top-left-icons { display: flex; align-items: center; gap: 6px; }
+  .top-right-utils { display: flex; align-items: center; gap: 4px; }
 
-  /* Buttons */
-  button {
-    font-family: inherit; font-size: 13px; font-weight: 600;
-    min-height: 38px; padding: 0 var(--space-3);
+  /* Badge Silhouette Icon Buttons */
+  .badge-btn {
+    position: relative;
+    width: 38px; height: 38px; padding: 0; min-height: 38px;
+    border-radius: 50%;
+    border: 2px solid var(--c-sage);
+    background: var(--c-cream);
+    color: var(--c-brown);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform 0.1s, background 0.15s, border-color 0.15s;
+  }
+  .badge-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .badge-btn svg.fill-icon { fill: currentColor; stroke: none; }
+  .badge-btn:active { transform: scale(0.92); }
+  .badge-btn.active {
+    background: var(--c-brown); color: var(--c-cream); border-color: var(--c-brown);
+    box-shadow: 0 2px 8px rgba(101, 77, 62, 0.35);
+  }
+  .route-select-wrap {
+    position: relative; display: inline-flex; align-items: center;
+  }
+  .route-select-wrap select {
+    position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+  }
+  .util-btn {
+    font-family: inherit; font-size: 11px; font-weight: 700;
+    height: 30px; padding: 0 8px; min-height: 30px;
     border-radius: var(--radius-full);
     border: 1px solid var(--c-sage);
-    background: var(--c-white);
-    color: var(--c-brown);
-    cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    transition: transform 0.08s, background 0.15s;
+    background: var(--c-cream); color: var(--c-brown);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 3px;
   }
-  button:active { transform: scale(0.96); }
-  button.filled { background: var(--c-brown); color: var(--c-white); border-color: transparent; }
-  button.tonal { background: var(--c-cream); color: var(--c-brown); border-color: var(--c-sage); }
-  button.danger { background: var(--md-error-container); color: var(--md-on-error-container); border-color: #fca5a5; }
-  button.small { min-height: 32px; padding: 0 10px; font-size: 12px; }
-  button.xs { min-height: 26px; padding: 0 8px; font-size: 11px; }
-  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .util-btn:active { transform: scale(0.95); }
+  .ai-badge { font-size: 9px; padding: 1px 4px; border-radius: 99px; background: var(--c-olive); color: #fff; }
 
-  /* Filter Bar */
-  .filter-bar {
-    max-width: 1280px; margin: 0 auto;
-    display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
-    padding: var(--space-2) var(--space-4);
+  /* FULLSCREEN BOARD AREA */
+  main {
+    position: fixed;
+    top: calc(var(--top-bar-h) + env(safe-area-inset-top, 0px));
+    bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+    left: 0; right: 0;
+    overflow: hidden;
   }
-  .chip-select {
-    min-height: 34px; padding: 0 10px; border-radius: var(--radius-sm);
-    border: 1px solid var(--c-sage); background: var(--c-white); color: var(--c-brown);
-    font-size: 12px; font-weight: 600;
-  }
-  .spoiler-chip {
-    display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
-    min-height: 34px; padding: 0 10px; border-radius: var(--radius-sm);
-    background: var(--md-error-container); color: var(--md-on-error-container);
-    font-size: 12px; font-weight: 700; cursor: pointer; user-select: none;
-  }
-
-  main { max-width: 1280px; margin: 0 auto; padding: 0 var(--space-3) var(--space-3); }
-  .tab-panel { display: none; }
+  .tab-panel { display: none; width: 100%; height: 100%; position: relative; }
   .tab-panel.active { display: block; }
 
-  .toolbar {
-    display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between;
-    margin-bottom: var(--space-2); padding: var(--space-2) var(--space-3);
-    background: var(--c-white); border: 1px solid var(--c-sage);
-    border-radius: var(--radius-lg); box-shadow: var(--shadow-1);
-  }
-
-  .mode-switch {
-    display: inline-flex; background: var(--c-cream);
-    border-radius: var(--radius-full); padding: 3px; border: 1px solid var(--c-sage);
-  }
-  .mode-switch button {
-    border: none; background: transparent; min-height: 30px; padding: 0 12px;
-    font-size: 12px; border-radius: var(--radius-full); color: var(--c-brown);
-  }
-  .mode-switch button.active { background: var(--c-olive); color: var(--c-white); box-shadow: var(--shadow-1); }
-
-  .zoom-pill {
-    font-size: 11px; font-weight: 700; color: var(--c-brown);
-    background: var(--c-cream); border: 1px solid var(--c-sage); padding: 4px 10px; border-radius: var(--radius-full);
-  }
-
-  .hint-banner {
-    font-size: 12px; color: var(--c-brown);
-    background: var(--c-cream); border: 1px solid var(--c-sage);
-    padding: var(--space-2) var(--space-3); border-radius: var(--radius-md);
-    margin-bottom: var(--space-2);
-  }
-
-  /* EXPANDED CORRELATION BOARD & TIMELINE */
   .board-wrapper, .timeline-board {
-    position: relative; width: 100%; height: 64vh; min-height: 420px;
+    position: relative; width: 100%; height: 100%;
     background: var(--c-white);
-    border-radius: var(--radius-xl);
-    border: 1.5px solid var(--c-sage);
-    overflow: auto; -webkit-overflow-scrolling: touch; box-shadow: var(--shadow-1);
+    overflow: auto; -webkit-overflow-scrolling: touch;
   }
   .board-viewport, .timeline-viewport { position: relative; transform-origin: 0 0; }
   .board-canvas {
@@ -167,6 +118,20 @@
     background-image: radial-gradient(var(--c-sage) 1.3px, transparent 1.3px);
     background-size: 28px 28px;
   }
+
+  /* TRANSIENT CENTER ZOOM INDICATOR */
+  .zoom-toast {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.92);
+    z-index: 180;
+    background: rgba(101, 77, 62, 0.88); color: var(--c-cream);
+    font-size: 22px; font-weight: 800; letter-spacing: 0.04em;
+    padding: 10px 22px; border-radius: var(--radius-full);
+    border: 2px solid var(--c-cream);
+    pointer-events: none; opacity: 0;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    box-shadow: var(--shadow-2);
+  }
+  .zoom-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
   /* Read-Only Mode */
   .mode-read .group-header { cursor: default; }
@@ -190,17 +155,18 @@
   }
   .group-header button.group-edit-btn {
     min-height: 22px; padding: 0 6px; font-size: 10px;
-    background: rgba(255,255,255,0.25); color: #fff; border: none; border-radius: 99px;
+    background: rgba(255,255,255,0.28); color: #fff; border: none; border-radius: 99px; cursor: pointer;
   }
   .group-resize-handle, .tl-resize-handle {
-    position: absolute; right: 2px; bottom: 2px; width: 20px; height: 20px;
+    position: absolute; right: 2px; bottom: 2px; width: 22px; height: 22px;
     cursor: nwse-resize;
     border-right: 3px solid rgba(101, 77, 62, 0.45); border-bottom: 3px solid rgba(101, 77, 62, 0.45);
     border-radius: 0 0 8px 0; touch-action: none;
   }
 
   svg.relations-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
-  .rel-label-bg { fill: var(--c-white); stroke: var(--c-sage); stroke-width: 1.5; rx: 8; }
+  .rel-hit { pointer-events: stroke; cursor: pointer; }
+  .rel-label-bg { fill: var(--c-white); stroke: var(--c-sage); stroke-width: 1.5; rx: 8; pointer-events: auto; cursor: pointer; }
   .rel-label-text { font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: auto; cursor: pointer; }
 
   .char-card {
@@ -211,59 +177,23 @@
     box-shadow: var(--shadow-1); border: 1.5px solid var(--c-sage);
     cursor: grab; user-select: none; touch-action: none;
   }
-  .char-card.pinned {
-    border-color: var(--accent-orange);
-    box-shadow: 0 0 0 2px rgba(194,65,12,0.22), var(--shadow-1);
-    cursor: pointer;
-  }
-  /* Deceased Style (Gray + Red X over photo, NO text label) */
-  .char-card.deceased {
-    background: #ececef;
-    border-color: #9ca3af;
-  }
+  .char-card.pinned { border-color: var(--accent-orange); box-shadow: 0 0 0 2px rgba(194,65,12,0.22), var(--shadow-1); cursor: pointer; }
+  .char-card.deceased { background: #ececef; border-color: #9ca3af; }
   .char-card.deceased .char-role-pill { filter: grayscale(100%) opacity(0.7); }
   .char-card.deceased .char-name { color: #52525b; }
   .char-card.deceased .char-avatar img,
   .char-card.deceased .char-avatar-initial { filter: grayscale(100%) brightness(0.82); }
-  .char-dead-x {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    pointer-events: none; z-index: 2;
-  }
-
-  .char-pin-badge {
-    position: absolute; top: -8px; right: -6px;
-    background: var(--accent-orange); color: #fff;
-    font-size: 11px; line-height: 1; padding: 3px 5px;
-    border-radius: 99px; box-shadow: var(--shadow-1); z-index: 4;
-  }
+  .char-dead-x { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+  .char-pin-badge { position: absolute; top: -8px; right: -6px; background: var(--accent-orange); color: #fff; font-size: 11px; line-height: 1; padding: 3px 5px; border-radius: 99px; box-shadow: var(--shadow-1); z-index: 4; }
   .char-card.dragging, .tl-day-node.dragging, .board-note-card.dragging { cursor: grabbing; z-index: 30; box-shadow: var(--shadow-2); opacity: 0.94; }
-  .char-role-pill {
-    font-size: 10px; font-weight: 700; color: #fff;
-    padding: 2px 6px; border-radius: var(--radius-full);
-    margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .char-avatar {
-    position: relative;
-    width: 58px; height: 58px; margin: 0 auto 4px;
-    border-radius: var(--radius-full);
-    background: var(--c-cream); color: var(--c-brown);
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 20px; overflow: hidden;
-    border: 2px solid var(--c-white); box-shadow: var(--shadow-1);
-  }
+  .char-role-pill { font-size: 10px; font-weight: 700; color: #fff; padding: 2px 6px; border-radius: var(--radius-full); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .char-avatar { position: relative; width: 58px; height: 58px; margin: 0 auto 4px; border-radius: var(--radius-full); background: var(--c-cream); color: var(--c-brown); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; overflow: hidden; border: 2px solid var(--c-white); box-shadow: var(--shadow-1); }
   .char-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .char-name { font-size: 13px; font-weight: 700; color: var(--c-brown); }
   .char-memo-dot { margin-top: 2px; font-size: 10px; font-weight: 700; color: var(--c-olive); }
 
-  /* Sticky Clue Note Card on Board */
-  .board-note-card {
-    position: absolute; width: 200px;
-    background: var(--c-cream); border: 2px solid var(--c-olive);
-    border-radius: var(--radius-md); padding: 8px 10px;
-    z-index: 4; box-shadow: var(--shadow-1);
-    cursor: grab; user-select: none; touch-action: none;
-    text-align: left;
-  }
+  /* Sticky Clue Note Card */
+  .board-note-card { position: absolute; width: 200px; background: var(--c-cream); border: 2px solid var(--c-olive); border-radius: var(--radius-md); padding: 8px 10px; z-index: 4; box-shadow: var(--shadow-1); cursor: grab; user-select: none; touch-action: none; text-align: left; }
   .board-note-card.kind-what { background: #fee2e2; border-color: #dc2626; }
   .board-note-card.kind-what .board-note-title { color: #7f1d1d; }
   .board-note-card.kind-what .board-note-body { color: #991b1b; }
@@ -271,48 +201,16 @@
   .board-note-card.kind-clues .board-note-title { color: #3f4222; }
   .board-note-card.kind-clues .board-note-body { color: #545730; }
   .board-note-card.kind-memo { background: #f5eecd; border-color: #654d3e; }
-  .board-note-card.kind-memo .board-note-title { color: #4a382c; }
-  .board-note-card.kind-memo .board-note-body { color: #654d3e; }
-
   .board-note-title { font-size: 12px; font-weight: 800; color: var(--c-brown); margin-bottom: 4px; }
   .board-note-body { font-size: 11px; color: var(--md-on-surface-variant); white-space: pre-wrap; max-height: 92px; overflow: hidden; text-overflow: ellipsis; }
 
-  .spoiler-blur { filter: blur(6px); user-select: none; transition: filter 0.2s; }
-
-  /* HORIZONTAL BRANCHING TIMELINE */
-  .timeline-canvas {
-    position: relative; width: 2000px; height: 960px;
-    background-image: radial-gradient(var(--c-sage) 1.3px, transparent 1.3px);
-    background-size: 28px 28px;
-  }
-  .tl-main-arrow {
-    position: absolute; top: 440px; left: 40px; width: 1800px; height: 48px;
-    background: linear-gradient(90deg, var(--c-cream), var(--c-sage));
-    border: 2.5px solid var(--c-brown); border-right: none;
-    border-radius: 12px 0 0 12px;
-    display: flex; align-items: center; padding-left: 20px;
-    font-weight: 800; color: var(--c-brown); font-size: 14px; z-index: 2;
-  }
-  .tl-main-arrow::after {
-    content: ""; position: absolute; right: -34px; top: -18px;
-    border-top: 42px solid transparent; border-bottom: 42px solid transparent;
-    border-left: 34px solid var(--c-brown);
-  }
+  /* TIMELINE */
+  .timeline-canvas { position: relative; width: 2000px; height: 960px; background-image: radial-gradient(var(--c-sage) 1.3px, transparent 1.3px); background-size: 28px 28px; }
+  .tl-main-arrow { position: absolute; top: 440px; left: 40px; width: 1800px; height: 48px; background: linear-gradient(90deg, var(--c-cream), var(--c-sage)); border: 2.5px solid var(--c-brown); border-right: none; border-radius: 12px 0 0 12px; display: flex; align-items: center; padding-left: 20px; font-weight: 800; color: var(--c-brown); font-size: 14px; z-index: 2; }
+  .tl-main-arrow::after { content: ""; position: absolute; right: -34px; top: -18px; border-top: 42px solid transparent; border-bottom: 42px solid transparent; border-left: 34px solid var(--c-brown); }
   svg.tl-branches-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
-  .tl-branch-pill {
-    position: absolute; height: 28px; background: var(--c-cream); border: 2px solid var(--c-olive);
-    border-radius: 8px; padding: 0 10px; display: inline-flex; align-items: center; gap: 4px;
-    font-size: 12px; font-weight: 800; color: var(--c-brown);
-    white-space: nowrap; z-index: 3; box-shadow: var(--shadow-1); cursor: pointer;
-  }
-  .tl-day-node {
-    position: absolute; background: var(--c-white);
-    border: 2px solid var(--c-brown); border-radius: var(--radius-md);
-    padding: 8px 10px; font-size: 12px; font-weight: 800;
-    cursor: grab; z-index: 4; box-shadow: var(--shadow-1);
-    text-align: left; display: flex; flex-direction: column; justify-content: flex-start;
-    overflow: hidden; user-select: none; touch-action: none;
-  }
+  .tl-branch-pill { position: absolute; height: 28px; background: var(--c-cream); border: 2px solid var(--c-olive); border-radius: 8px; padding: 0 10px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 800; color: var(--c-brown); white-space: nowrap; z-index: 3; box-shadow: var(--shadow-1); cursor: pointer; }
+  .tl-day-node { position: absolute; background: var(--c-white); border: 2px solid var(--c-brown); border-radius: var(--radius-md); padding: 8px 10px; font-size: 12px; font-weight: 800; cursor: grab; z-index: 4; box-shadow: var(--shadow-1); text-align: left; display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden; user-select: none; touch-action: none; }
   .tl-day-node.branch-node { border-color: var(--c-olive); }
   .tl-day-head { font-size: 12px; font-weight: 800; color: var(--c-brown); }
   .tl-day-node.branch-node .tl-day-head { color: var(--c-olive); }
@@ -320,13 +218,49 @@
 
   /* FAB */
   .fab {
-    position: fixed; right: var(--space-4);
-    bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + var(--space-4));
-    z-index: 140; width: 56px; height: 56px; min-height: 56px; padding: 0;
-    border-radius: var(--radius-lg); border: none;
-    background: var(--c-brown); color: var(--c-white);
-    box-shadow: var(--shadow-fab); font-size: 28px; font-weight: 400;
+    position: fixed; right: 16px;
+    bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 14px);
+    z-index: 140; width: 54px; height: 54px; min-height: 54px; padding: 0;
+    border-radius: 16px; border: 2px solid var(--c-cream);
+    background: var(--c-brown); color: var(--c-cream);
+    box-shadow: var(--shadow-fab);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform 0.12s;
   }
+  .fab:active { transform: scale(0.92); }
+  .fab svg { width: 28px; height: 28px; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+
+  /* 2x2 ADD POPUP MENU */
+  .fab-menu-backdrop {
+    position: fixed; inset: 0; background: rgba(58, 43, 34, 0.35); z-index: 190;
+    display: none; align-items: flex-end; justify-content: flex-end;
+    padding: 0 16px calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 78px);
+  }
+  .fab-menu-backdrop.open { display: flex; }
+  .fab-menu-grid {
+    background: var(--c-cream);
+    border: 2px solid var(--c-sage);
+    border-radius: 20px;
+    padding: 14px;
+    box-shadow: var(--shadow-2);
+    display: grid; grid-template-columns: repeat(2, 112px); gap: 12px;
+  }
+  .fab-tile {
+    background: var(--c-white);
+    border: 1.5px solid var(--c-sage);
+    border-radius: 16px;
+    padding: 12px 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    color: var(--c-brown); font-size: 12px; font-weight: 800;
+    cursor: pointer; transition: transform 0.1s, background 0.15s;
+  }
+  .fab-tile:active { transform: scale(0.94); background: #eef1e1; }
+  .fab-tile-circle {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: var(--c-cream); border: 2px solid var(--c-brown);
+    display: flex; align-items: center; justify-content: center; color: var(--c-brown);
+  }
+  .fab-tile-circle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
   /* Bottom Navigation */
   nav.bottom-nav {
@@ -338,113 +272,99 @@
     display: grid; grid-template-columns: repeat(2, 1fr);
   }
   nav.bottom-nav button {
-    border: none; background: transparent; border-radius: 0; min-height: 100%;
-    padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 4px; color: var(--md-on-surface-variant); font-size: 12px; font-weight: 600;
+    border: none; background: transparent; padding: 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; color: var(--md-on-surface-variant); font-size: 11px; font-weight: 700; cursor: pointer;
   }
-  .nav-indicator { width: 64px; height: 32px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .nav-indicator {
+    width: 60px; height: 32px; border-radius: var(--radius-full);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .nav-indicator svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   nav.bottom-nav button.active { color: var(--c-brown); font-weight: 800; }
-  nav.bottom-nav button.active .nav-indicator { background: var(--c-cream); color: var(--c-brown); border: 1px solid var(--c-sage); }
+  nav.bottom-nav button.active .nav-indicator { background: var(--c-cream); border: 1.5px solid var(--c-sage); }
 
-  /* Modal */
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(61, 47, 38, 0.45); z-index: 200;
-    display: none; align-items: center; justify-content: center; padding: var(--space-3);
+  /* Modals & Forms */
+  button.btn-std {
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    min-height: 38px; padding: 0 14px; border-radius: var(--radius-full);
+    border: 1px solid var(--c-sage); background: var(--c-white); color: var(--c-brown);
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   }
+  button.btn-std.filled { background: var(--c-brown); color: var(--c-white); border-color: transparent; }
+  button.btn-std.tonal { background: var(--c-cream); color: var(--c-brown); }
+  button.btn-std.danger { background: var(--md-error-container); color: var(--md-on-error-container); border-color: #fca5a5; }
+  button.btn-std.small { min-height: 30px; padding: 0 10px; font-size: 12px; }
+  button.btn-std.xs { min-height: 26px; padding: 0 8px; font-size: 11px; }
+
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(58, 43, 34, 0.45); z-index: 220; display: none; align-items: center; justify-content: center; padding: 12px; }
   .modal-backdrop.open { display: flex; }
-  .modal {
-    background: var(--c-white); border: 1.5px solid var(--c-sage); border-radius: var(--radius-xl);
-    width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
-    padding: var(--space-5); box-shadow: var(--shadow-2); color: var(--md-on-surface);
-  }
-  .modal h2 { margin: 0 0 var(--space-3); font-size: 18px; display: flex; justify-content: space-between; align-items: center; color: var(--c-brown); }
-  .form-group { margin-bottom: var(--space-3); }
+  .modal { background: var(--c-white); border: 1.5px solid var(--c-sage); border-radius: var(--radius-xl); width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto; padding: 18px; box-shadow: var(--shadow-2); }
+  .modal h2 { margin: 0 0 12px; font-size: 17px; display: flex; justify-content: space-between; align-items: center; color: var(--c-brown); }
+  .form-group { margin-bottom: 12px; }
   .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--c-brown); }
   .form-group input[type="text"], .form-group input[type="password"], .form-group input[type="number"], .form-group select, .form-group textarea {
-    width: 100%; min-height: 42px; padding: 8px 12px;
+    width: 100%; min-height: 40px; padding: 8px 10px;
     border: 1px solid var(--c-sage); border-radius: var(--radius-md);
     font-size: 14px; font-family: inherit; background: var(--md-surface); color: var(--md-on-surface);
   }
-  .form-group textarea { min-height: 76px; resize: vertical; }
-  .multi-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; margin-top: 8px; }
-  .multi-preview-grid img { width: 100%; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--c-sage); }
+  .form-group textarea { min-height: 72px; resize: vertical; }
+  .slider-row { display: grid; grid-template-columns: 82px 1fr 48px; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: var(--c-brown); }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--c-olive); }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .hint-inline { font-size: 12px; color: var(--c-brown); background: var(--c-cream); border: 1px solid var(--c-sage); padding: 8px 10px; border-radius: 10px; margin-bottom: 10px; }
+  .multi-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 6px; margin-top: 8px; }
+  .multi-preview-grid img { width: 100%; height: 68px; object-fit: cover; border-radius: 8px; border: 1px solid var(--c-sage); }
   .ocr-status { font-size: 12px; color: var(--c-olive); font-weight: 700; }
-  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: var(--space-4); flex-wrap: wrap; }
-
-  .incident-section {
-    background: var(--md-surface); border-radius: var(--radius-md); padding: 10px 12px; margin-bottom: 8px;
-    border: 1px solid var(--c-sage);
-  }
-  .incident-section-head {
-    display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;
-  }
+  .incident-section { background: var(--md-surface); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid var(--c-sage); }
+  .incident-section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
   .incident-section h4 { margin: 0; font-size: 12px; color: var(--c-brown); }
-  .incident-section textarea { color: var(--md-on-surface); font-family: inherit; font-size: 14px; }
-
-  .preview-section-title { font-size: 13px; font-weight: 800; color: var(--c-brown); margin: 14px 0 6px; padding-bottom: 4px; border-bottom: 1.5px solid var(--c-sage); }
-  .preview-item { background: var(--md-surface); border: 1px solid var(--c-sage); border-radius: var(--radius-md); padding: 10px; margin-bottom: 8px; }
+  .preview-section-title { font-size: 13px; font-weight: 800; color: var(--c-brown); margin: 12px 0 6px; padding-bottom: 4px; border-bottom: 1.5px solid var(--c-sage); }
+  .preview-item { background: var(--md-surface); border: 1px solid var(--c-sage); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
   .preview-item-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 700; font-size: 12px; color: var(--c-brown); }
   .preview-item input[type="text"], .preview-item textarea { width: 100%; padding: 6px 8px; margin-top: 4px; border: 1px solid var(--c-sage); border-radius: 8px; background: var(--c-white); font-size: 13px; font-family: inherit; }
-  .preview-item textarea { min-height: 54px; resize: vertical; }
-
-  .crop-preview-wrap { display: flex; justify-content: center; margin-bottom: 12px; background: var(--c-brown); padding: 12px; border-radius: var(--radius-lg); }
-  #cropCanvas { width: 240px; height: 240px; border-radius: var(--radius-full); border: 3px solid var(--c-cream); background: #fff; }
-  .slider-row { display: grid; grid-template-columns: 74px 1fr 44px; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 600; color: var(--c-brown); }
-  .slider-row input[type="range"] { width: 100%; accent-color: var(--c-olive); }
-
-  .ai-badge { font-size: 10px; padding: 2px 6px; border-radius: 99px; font-weight: 700; background: var(--c-olive); color: #fff; }
+  .crop-preview-wrap { display: flex; justify-content: center; margin-bottom: 12px; background: var(--c-brown); padding: 12px; border-radius: 16px; }
+  #cropCanvas { width: 220px; height: 220px; border-radius: 50%; border: 3px solid var(--c-cream); background: #fff; }
 </style>
 </head>
 <body>
 
-<header class="top-app-bar">
-  <div class="app-bar-inner">
-    <div class="title-block">
-      <h1>捜査ボード v10</h1>
-      <div class="subtitle">AI: ソムニウム ファイル</div>
+<header class="top-bar">
+  <div class="top-left-icons">
+    <!-- 1. Read Mode Icon (Badge Silhouette: Open Book / Eye) -->
+    <button type="button" class="badge-btn active" id="btnModeRead" title="読み取りモード" aria-label="読み取りモード">
+      <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+    <!-- 2. Edit Mode Icon (Badge Silhouette: Pen Nib) -->
+    <button type="button" class="badge-btn" id="btnModeEdit" title="編集モード" aria-label="編集モード">
+      <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    </button>
+    <!-- 3. Route Select Icon (Branch Signpost) -->
+    <div class="route-select-wrap" title="ルート変更">
+      <button type="button" class="badge-btn" id="btnRouteBadge" aria-label="ルート変更">
+        <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M6 8.5V14a4 4 0 0 0 4 4h5.5"/><path d="M8.5 6h7"/></svg>
+      </button>
+      <select id="routeFilter" aria-label="ルート絞り込み"><option value="ALL">すべてのルート</option></select>
     </div>
-    <div class="app-bar-actions">
-      <button class="tonal small" id="btnAiSettings">AI設定 <span class="ai-badge" id="aiStatusBadge" style="display:none;">ON</span></button>
-      <button class="tonal small" id="btnExport">保存</button>
-      <button class="small" id="btnImportTrigger">読込</button>
-      <input type="file" id="importFile" accept=".json" style="display:none">
-    </div>
+    <!-- 4. Copy to Another Route Icon (Stacked Duplicate) -->
+    <button type="button" class="badge-btn" id="btnCopyRoute" title="別ルートへコピー" aria-label="別ルートへコピー">
+      <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    </button>
+  </div>
+  <div class="top-right-utils">
+    <button type="button" class="util-btn" id="btnAiSettings">AI <span class="ai-badge" id="aiStatusBadge" style="display:none;">ON</span></button>
+    <button type="button" class="util-btn" id="btnExport">保存</button>
+    <button type="button" class="util-btn" id="btnImportTrigger">読込</button>
+    <input type="file" id="importFile" accept=".json" style="display:none">
   </div>
 </header>
 
-<div class="filter-bar">
-  <select id="routeFilter" class="chip-select" aria-label="ルート絞り込み">
-    <option value="ALL">すべてのルート</option>
-    <option value="共通序盤">共通序盤</option>
-  </select>
-  <button class="tonal small" id="btnCopyRoute">別ルートへコピー</button>
-  <label class="spoiler-chip">
-    <input type="checkbox" id="hideSpoilers" checked>
-    ネタバレぼかし
-  </label>
-</div>
+<div class="zoom-toast" id="zoomToast">100%</div>
 
 <main>
   <!-- TAB 1: CORRELATION BOARD -->
   <section id="tab-board" class="tab-panel active">
-    <div class="toolbar">
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <div class="mode-switch" role="group" aria-label="相関図モード">
-          <button type="button" id="btnModeRead" class="active">👁 読み取り</button>
-          <button type="button" id="btnModeEdit">✏️ 編集</button>
-        </div>
-        <span class="zoom-pill" id="zoomLabel">100%（2本指で拡大縮小）</span>
-      </div>
-      <div id="editTools" style="display:none; gap:6px; flex-wrap:wrap;">
-        <button class="tonal small" id="btnAddGroup">＋ グループ枠</button>
-        <button class="tonal small" id="btnAddChar">＋ 人物</button>
-        <button class="tonal small" id="btnAddRel">＋ 関係線</button>
-        <button class="tonal small" id="btnPasteDayNote">📋 時系列から貼付</button>
-      </div>
-    </div>
-    <div class="hint-banner" id="modeHintBanner">
-      <strong>読み取りモード中：</strong>指2本で拡大縮小、カードのタップでメモ閲覧できます。配置変更や貼付は「編集」へ切り替えてください。
-    </div>
     <div class="board-wrapper mode-read" id="boardWrapper">
       <div class="board-viewport" id="boardViewport">
         <div class="board-canvas" id="boardCanvas">
@@ -457,24 +377,8 @@
     </div>
   </section>
 
-  <!-- TAB 2: HORIZONTAL BRANCHING TIMELINE -->
+  <!-- TAB 2: TIMELINE -->
   <section id="tab-timeline" class="tab-panel">
-    <div class="toolbar">
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <div class="mode-switch" role="group" aria-label="時系列モード">
-          <button type="button" id="btnTlModeRead" class="active">👁 読み取り</button>
-          <button type="button" id="btnTlModeEdit">✏️ 編集</button>
-        </div>
-        <span class="zoom-pill" id="tlZoomLabel">100%（2本指で拡大縮小）</span>
-      </div>
-      <div id="tlEditTools" style="display:none; gap:6px; flex-wrap:wrap;">
-        <button class="tonal small" id="btnAddBranch">＋ ルート分岐</button>
-        <button class="tonal small" id="btnAddDay">＋ n日目（事件）</button>
-      </div>
-    </div>
-    <div class="hint-banner" id="tlModeHintBanner">
-      <strong>読み取りモード中：</strong>指2本で拡大縮小できます。<strong>n日目</strong>をタップすると事件・手がかりの中身を見たり個別に相関図へ貼り付けられます。
-    </div>
     <div class="timeline-board mode-read" id="timelineWrapper">
       <div class="timeline-viewport" id="timelineViewport">
         <div class="timeline-canvas" id="timelineCanvas"></div>
@@ -483,48 +387,120 @@
   </section>
 </main>
 
-<button class="fab" id="fabAdd" title="写真まとめ読込・追加" aria-label="情報を追加">＋</button>
+<!-- FAB -->
+<button class="fab" id="fabAdd" title="追加メニュー" aria-label="追加メニュー">
+  <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
 
+<!-- 2x2 POPUP MENU -->
+<div class="fab-menu-backdrop" id="fabMenuBackdrop">
+  <div class="fab-menu-grid" id="fabMenuGrid"></div>
+</div>
+
+<!-- BOTTOM NAV (Updated Badge Icons) -->
 <nav class="bottom-nav" role="tablist">
-  <button class="active" data-tab="board"><span class="nav-indicator">👥</span><span>相関図</span></button>
-  <button data-tab="timeline"><span class="nav-indicator">🕒</span><span>時系列</span></button>
+  <button class="active" data-tab="board">
+    <span class="nav-indicator">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.5"/><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M10.4 7.5 6.9 15.1"/><path d="M13.6 7.5 17.1 15.1"/><path d="M8 17.5h8"/></svg>
+    </span>
+    <span>相関図</span>
+  </button>
+  <button data-tab="timeline">
+    <span class="nav-indicator">
+      <svg viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M17 7l4 5-4 5"/><circle cx="7" cy="12" r="2"/><path d="M11 12v4a2 2 0 0 0 2 2h3"/></svg>
+    </span>
+    <span>時系列</span>
+  </button>
 </nav>
+
+<!-- MODAL: Relation Add / Edit (Arrow + Length/Offset) -->
+<div class="modal-backdrop" id="relModal">
+  <div class="modal">
+    <h2><span id="relModalTitle">関係線の設定</span><button type="button" class="btn-std small" onclick="closeModal('relModal')">✕</button></h2>
+    <form id="relForm">
+      <input type="hidden" id="editRelId">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group"><label>人物A</label><select id="relFrom"></select></div>
+        <div class="form-group"><label>人物B</label><select id="relTo"></select></div>
+      </div>
+      <div class="form-group"><label>関係ラベル</label><input type="text" id="relLabel" required placeholder="例：相棒、容疑"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>線の形</label>
+          <select id="relShape">
+            <option value="straight">直線（─）</option>
+            <option value="arch-up">上アーチ（︹）</option>
+            <option value="arch-down">下アーチ（︺）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>矢印（→）</label>
+          <select id="relArrow">
+            <option value="none">なし（─）</option>
+            <option value="to">A → B</option>
+            <option value="from">A ← B</option>
+            <option value="both">A ↔ B</option>
+          </select>
+        </div>
+      </div>
+      <div class="slider-row">
+        <span>長さ・伸縮</span>
+        <input type="range" id="relExtend" min="-120" max="180" step="5" value="0">
+        <span id="relExtendVal">0px</span>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>線の色</label>
+          <select id="relType">
+            <option value="#654d3e">ブラウン</option>
+            <option value="#8d9059">オリーブ</option>
+            <option value="#dc2626">レッド</option>
+            <option value="#c2410c">オレンジ</option>
+          </select>
+        </div>
+        <div class="form-group"><label>関連ルート</label><input type="text" id="relRoute" placeholder="空欄で全表示"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-std danger" id="btnDeleteRel" style="display:none;">削除</button>
+        <button type="button" class="btn-std" onclick="closeModal('relModal')">キャンセル</button>
+        <button type="submit" class="btn-std filled">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <!-- MODAL: Paste Timeline Event -->
 <div class="modal-backdrop" id="pasteDayModal">
   <div class="modal">
-    <h2><span>時系列から相関図に貼り付け</span><button class="small" onclick="closeModal('pasteDayModal')">✕</button></h2>
+    <h2><span>時系列から相関図に貼付</span><button type="button" class="btn-std small" onclick="closeModal('pasteDayModal')">✕</button></h2>
+    <div class="form-group"><label>対象の「n日目」</label><select id="pasteDaySelect"></select></div>
     <div class="form-group">
-      <label>対象の「n日目」を選択</label>
-      <select id="pasteDaySelect"></select>
-    </div>
-    <div class="form-group">
-      <label>取り出す項目を選択</label>
+      <label>取り出す項目</label>
       <select id="pasteDayPartSelect">
-        <option value="all">すべてまとめて貼り付ける</option>
+        <option value="all">すべてまとめて貼付</option>
         <option value="what">何が起きたか のみ</option>
-        <option value="clues">どんな手がかりがあったか のみ</option>
+        <option value="clues">手がかり のみ</option>
         <option value="memo">ちょっとしたメモ のみ</option>
       </select>
     </div>
     <div class="modal-footer">
-      <button type="button" onclick="closeModal('pasteDayModal')">キャンセル</button>
-      <button type="button" class="filled" id="btnConfirmPasteDay">付箋として貼り付ける</button>
+      <button type="button" class="btn-std" onclick="closeModal('pasteDayModal')">キャンセル</button>
+      <button type="button" class="btn-std filled" id="btnConfirmPasteDay">貼り付ける</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL: Board Sticky Note Edit/Delete -->
+<!-- MODAL: Board Sticky Note -->
 <div class="modal-backdrop" id="boardNoteModal">
   <div class="modal">
-    <h2><span>相関図の事件付箋</span><button class="small" onclick="closeModal('boardNoteModal')">✕</button></h2>
+    <h2><span>相関図の付箋</span><button type="button" class="btn-std small" onclick="closeModal('boardNoteModal')">✕</button></h2>
     <input type="hidden" id="editBoardNoteId">
     <div class="form-group"><label>タイトル</label><input type="text" id="editBoardNoteTitle"></div>
     <div class="form-group"><label>内容</label><textarea id="editBoardNoteBody" style="min-height:110px;"></textarea></div>
     <div class="modal-footer">
-      <button type="button" class="danger" id="btnDeleteBoardNote">削除</button>
-      <button type="button" onclick="closeModal('boardNoteModal')">閉じる</button>
-      <button type="button" class="filled" id="btnSaveBoardNote">保存</button>
+      <button type="button" class="btn-std danger" id="btnDeleteBoardNote">削除</button>
+      <button type="button" class="btn-std" onclick="closeModal('boardNoteModal')">閉じる</button>
+      <button type="button" class="btn-std filled" id="btnSaveBoardNote">保存</button>
     </div>
   </div>
 </div>
@@ -532,13 +508,13 @@
 <!-- MODAL: Copy From All Routes -->
 <div class="modal-backdrop" id="copyRouteModal">
   <div class="modal">
-    <h2><span>すべてのルートからコピー</span><button class="small" onclick="closeModal('copyRouteModal')">✕</button></h2>
-    <div class="hint-banner">現在「すべてのルート」に表示されている人物・グループ枠・関係線をそのまま新ルートへ複製します。</div>
+    <h2><span>別ルートへコピー</span><button type="button" class="btn-std small" onclick="closeModal('copyRouteModal')">✕</button></h2>
+    <div class="hint-inline">現在の人物・枠・関係線をまとめて新ルートへ複製します。</div>
     <form id="copyRouteForm">
-      <div class="form-group"><label>コピー先の新ルート名</label><input type="text" id="copyTargetRouteName" required></div>
+      <div class="form-group"><label>新ルート名</label><input type="text" id="copyTargetRouteName" required></div>
       <div class="modal-footer">
-        <button type="button" onclick="closeModal('copyRouteModal')">キャンセル</button>
-        <button type="submit" class="filled">このルートへ複製する</button>
+        <button type="button" class="btn-std" onclick="closeModal('copyRouteModal')">キャンセル</button>
+        <button type="submit" class="btn-std filled">複製する</button>
       </div>
     </form>
   </div>
@@ -547,40 +523,39 @@
 <!-- MODAL: AI Settings -->
 <div class="modal-backdrop" id="aiSettingsModal">
   <div class="modal">
-    <h2><span>Gemini API連携設定</span><button class="small" onclick="closeModal('aiSettingsModal')">✕</button></h2>
-    <div class="hint-banner">APIキーを登録すると、複数スクショから<strong>人物・時系列の事件</strong>を解析しプレビュー確認できます。</div>
+    <h2><span>Gemini API設定</span><button type="button" class="btn-std small" onclick="closeModal('aiSettingsModal')">✕</button></h2>
     <div class="form-group"><label>Gemini API キー</label><input type="password" id="geminiApiKeyInput" placeholder="AIza..."></div>
     <div class="modal-footer">
-      <button type="button" class="danger" id="btnClearApiKey">キーを削除</button>
-      <button type="button" onclick="closeModal('aiSettingsModal')">閉じる</button>
-      <button type="button" class="filled" id="btnSaveApiKey">保存する</button>
+      <button type="button" class="btn-std danger" id="btnClearApiKey">削除</button>
+      <button type="button" class="btn-std" onclick="closeModal('aiSettingsModal')">閉じる</button>
+      <button type="button" class="btn-std filled" id="btnSaveApiKey">保存</button>
     </div>
   </div>
 </div>
 
 <!-- MODAL: AI Preview -->
-<div class="modal-backdrop" id="aiPreviewModal" style="z-index: 260;">
+<div class="modal-backdrop" id="aiPreviewModal" style="z-index:260;">
   <div class="modal">
-    <h2><span>AI解析プレビュー・登録確認</span><button class="small" onclick="closeModal('aiPreviewModal')">✕</button></h2>
+    <h2><span>AI解析プレビュー</span><button type="button" class="btn-std small" onclick="closeModal('aiPreviewModal')">✕</button></h2>
     <div id="aiPreviewContainer"></div>
     <div class="modal-footer">
-      <button type="button" onclick="closeModal('aiPreviewModal')">キャンセル</button>
-      <button type="button" class="filled" id="btnCommitAiPreview">選択項目を登録</button>
+      <button type="button" class="btn-std" onclick="closeModal('aiPreviewModal')">キャンセル</button>
+      <button type="button" class="btn-std filled" id="btnCommitAiPreview">登録</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL: Manual Face Cropper -->
-<div class="modal-backdrop" id="cropModal" style="z-index: 270;">
+<!-- MODAL: Cropper -->
+<div class="modal-backdrop" id="cropModal" style="z-index:270;">
   <div class="modal">
-    <h2><span>顔写真の切り抜き位置を調整</span><button class="small" onclick="closeModal('cropModal')">✕</button></h2>
+    <h2><span>顔写真の切り抜き</span><button type="button" class="btn-std small" onclick="closeModal('cropModal')">✕</button></h2>
     <div class="crop-preview-wrap"><canvas id="cropCanvas" width="280" height="280"></canvas></div>
     <div class="slider-row"><span>ズーム</span><input type="range" id="cropZoom" min="1" max="3.5" step="0.05" value="1"><span id="cropZoomVal">1.0x</span></div>
-    <div class="slider-row"><span>左右位置</span><input type="range" id="cropX" min="0" max="100" step="1" value="50"><span id="cropXVal">50%</span></div>
-    <div class="slider-row"><span>上下位置</span><input type="range" id="cropY" min="0" max="100" step="1" value="25"><span id="cropYVal">25%</span></div>
+    <div class="slider-row"><span>左右</span><input type="range" id="cropX" min="0" max="100" step="1" value="50"><span id="cropXVal">50%</span></div>
+    <div class="slider-row"><span>上下</span><input type="range" id="cropY" min="0" max="100" step="1" value="25"><span id="cropYVal">25%</span></div>
     <div class="modal-footer">
-      <button type="button" onclick="closeModal('cropModal')">キャンセル</button>
-      <button type="button" class="filled" id="btnApplyCrop">この位置で切り抜く</button>
+      <button type="button" class="btn-std" onclick="closeModal('cropModal')">キャンセル</button>
+      <button type="button" class="btn-std filled" id="btnApplyCrop">決定</button>
     </div>
   </div>
 </div>
@@ -588,33 +563,32 @@
 <!-- MODAL: Quick Add -->
 <div class="modal-backdrop" id="addModal">
   <div class="modal">
-    <h2><span>写真まとめ読込・追加</span><button class="small" onclick="closeModal('addModal')">✕</button></h2>
+    <h2><span>人物・情報の追加</span><button type="button" class="btn-std small" onclick="closeModal('addModal')">✕</button></h2>
     <form id="addForm">
       <div class="form-group">
-        <label>写真を選択（複数枚OK）</label>
+        <label>写真を選択（複数可）</label>
         <input type="file" id="addPhotoInput" accept="image/*" multiple>
         <div class="multi-preview-grid" id="multiPreviewGrid"></div>
         <div style="display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap:wrap;">
-          <button type="button" class="filled small" id="btnRunGemini" disabled style="display:none;">Gemini AIで解析（プレビュー確認）</button>
-          <button type="button" class="tonal small" id="btnRunOcr" disabled>OCR解析して自動振り分け</button>
+          <button type="button" class="btn-std filled small" id="btnRunGemini" disabled style="display:none;">Gemini AIで解析</button>
+          <button type="button" class="btn-std tonal small" id="btnRunOcr" disabled>OCR解析</button>
           <span class="ocr-status" id="ocrStatus"></span>
         </div>
       </div>
       <div class="form-group">
-        <label>手動追加カテゴリー</label>
+        <label>カテゴリー</label>
         <select id="addCategory">
           <option value="char">人物（相関図）</option>
-          <option value="timeline">事件・出来事（時系列のn日目）</option>
+          <option value="timeline">事件・出来事（時系列）</option>
         </select>
       </div>
-      <div class="form-group"><label>タイトル / 人物名 / 事件名</label><input type="text" id="addTitle"></div>
-      <div class="form-group"><label>肩書き / 日目（例：1日目）</label><input type="text" id="addSub1"></div>
+      <div class="form-group"><label>名前 / 事件名</label><input type="text" id="addTitle"></div>
+      <div class="form-group"><label>肩書き / 日目</label><input type="text" id="addSub1"></div>
       <div class="form-group"><label>関連ルート</label><input type="text" id="addSub2" value="共通序盤"></div>
-      <div class="form-group"><label>内容・手がかり・アリバイ・証言・メモ</label><textarea id="addNote"></textarea></div>
-      <div class="form-group"><label style="display:flex; align-items:center; gap:8px; color:var(--accent-red);"><input type="checkbox" id="addIsSpoiler"> ネタバレぼかし対象にする</label></div>
+      <div class="form-group"><label>メモ</label><textarea id="addNote"></textarea></div>
       <div class="modal-footer">
-        <button type="button" onclick="closeModal('addModal')">閉じる</button>
-        <button type="submit" class="filled">登録する</button>
+        <button type="button" class="btn-std" onclick="closeModal('addModal')">閉じる</button>
+        <button type="submit" class="btn-std filled">登録する</button>
       </div>
     </form>
   </div>
@@ -623,18 +597,18 @@
 <!-- MODAL: Group Frame -->
 <div class="modal-backdrop" id="groupModal">
   <div class="modal">
-    <h2><span id="groupModalTitle">グループ枠の設定</span><button class="small" onclick="closeModal('groupModal')">✕</button></h2>
+    <h2><span id="groupModalTitle">グループ枠</span><button type="button" class="btn-std small" onclick="closeModal('groupModal')">✕</button></h2>
     <form id="groupForm">
       <input type="hidden" id="editGroupId">
-      <div class="form-group"><label>所属・グループ名</label><input type="text" id="editGroupName" required></div>
+      <div class="form-group"><label>グループ名</label><input type="text" id="editGroupName" required></div>
       <div class="form-group">
         <label>枠の色</label>
         <select id="editGroupColor">
-          <option value="#654d3e">ブラウン（基本・ABIS）</option>
-          <option value="#8d9059">オリーブ（家族・知人）</option>
-          <option value="#dc2626">レッド（事件関係）</option>
-          <option value="#2563eb">ブルー（警察・捜査）</option>
-          <option value="#c2410c">オレンジ（要注意）</option>
+          <option value="#654d3e">ブラウン</option>
+          <option value="#8d9059">オリーブ</option>
+          <option value="#dc2626">レッド</option>
+          <option value="#2563eb">ブルー</option>
+          <option value="#c2410c">オレンジ</option>
         </select>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -642,9 +616,9 @@
         <div class="form-group"><label>高さ (px)</label><input type="number" id="editGroupH" min="160" max="1200" value="260"></div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="danger" id="btnDeleteGroup" style="display:none;">削除</button>
-        <button type="button" onclick="closeModal('groupModal')">閉じる</button>
-        <button type="submit" class="filled">保存</button>
+        <button type="button" class="btn-std danger" id="btnDeleteGroup" style="display:none;">削除</button>
+        <button type="button" class="btn-std" onclick="closeModal('groupModal')">閉じる</button>
+        <button type="submit" class="btn-std filled">保存</button>
       </div>
     </form>
   </div>
@@ -653,13 +627,13 @@
 <!-- MODAL: Character Detail -->
 <div class="modal-backdrop" id="charDetailModal">
   <div class="modal">
-    <h2><span id="charDetailHeader">人物詳細</span><button class="small" onclick="closeModal('charDetailModal')">✕</button></h2>
+    <h2><span id="charDetailHeader">人物詳細</span><button type="button" class="btn-std small" onclick="closeModal('charDetailModal')">✕</button></h2>
     <form id="charDetailForm">
       <input type="hidden" id="editCharId">
       <div style="display:flex; gap:12px; align-items:center; margin-bottom:12px;">
-        <div class="char-avatar" id="editCharAvatarBox" style="width:72px; height:72px; margin:0; flex-shrink:0;"></div>
+        <div class="char-avatar" id="editCharAvatarBox" style="width:68px; height:68px; margin:0; flex-shrink:0;"></div>
         <div style="flex:1;">
-          <label style="font-size:12px; font-weight:700; color:var(--c-brown);">顔写真（選ぶと手動トリミングが開きます）</label>
+          <label style="font-size:12px; font-weight:700; color:var(--c-brown);">顔写真</label>
           <input type="file" id="editCharPhoto" accept="image/*" style="width:100%; font-size:12px; margin-top:4px;">
         </div>
       </div>
@@ -672,121 +646,70 @@
         <div class="form-group">
           <label>バッジ色</label>
           <select id="editCharColor">
-            <option value="#654d3e">ブラウン（基本・ABIS）</option>
-            <option value="#8d9059">オリーブ（家族・知人）</option>
-            <option value="#dc2626">レッド（事件関係）</option>
-            <option value="#2563eb">ブルー（警察・捜査）</option>
+            <option value="#654d3e">ブラウン</option>
+            <option value="#8d9059">オリーブ</option>
+            <option value="#dc2626">レッド</option>
+            <option value="#2563eb">ブルー</option>
           </select>
         </div>
         <div class="form-group">
-          <label>状態（死亡はグレー＋赤い✕）</label>
+          <label>状態</label>
           <select id="editCharStatus">
             <option value="alive">生存</option>
             <option value="dead">死亡</option>
           </select>
         </div>
       </div>
-      <div class="form-group"><label>アリバイ・証言・事件メモ</label><textarea id="editCharMemo"></textarea></div>
-      <div class="form-group" style="display:flex; gap:16px; flex-wrap:wrap;">
-        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--accent-orange);"><input type="checkbox" id="editCharPinned"> 📌 位置をピン留め</label>
-        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--accent-red);"><input type="checkbox" id="editCharSpoiler"> ネタバレぼかし対象</label>
-      </div>
+      <div class="form-group"><label>メモ</label><textarea id="editCharMemo"></textarea></div>
+      <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--accent-orange);"><input type="checkbox" id="editCharPinned"> 📌 位置をピン留め</label>
       <div class="modal-footer">
-        <button type="button" class="danger" id="btnDeleteChar">削除</button>
-        <button type="button" onclick="closeModal('charDetailModal')">閉じる</button>
-        <button type="submit" class="filled">保存</button>
+        <button type="button" class="btn-std danger" id="btnDeleteChar">削除</button>
+        <button type="button" class="btn-std" onclick="closeModal('charDetailModal')">閉じる</button>
+        <button type="submit" class="btn-std filled">保存</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- MODAL: Relation Add -->
-<div class="modal-backdrop" id="relModal">
-  <div class="modal">
-    <h2><span>関係線を追加</span><button class="small" onclick="closeModal('relModal')">✕</button></h2>
-    <form id="relForm">
-      <div class="form-group"><label>人物A</label><select id="relFrom"></select></div>
-      <div class="form-group"><label>人物B</label><select id="relTo"></select></div>
-      <div class="form-group"><label>関係ラベル</label><input type="text" id="relLabel" required></div>
-      <div class="form-group">
-        <label>線の形</label>
-        <select id="relShape">
-          <option value="straight">直線（─）</option>
-          <option value="arch-up">上アーチ・コ字（︹）</option>
-          <option value="arch-down">下アーチ・コ字（︺）</option>
-        </select>
-      </div>
-      <div class="form-group"><label>関連ルート</label><input type="text" id="relRoute" placeholder="空欄で全ルート表示"></div>
-      <div class="form-group">
-        <label>線の色</label>
-        <select id="relType">
-          <option value="#654d3e">ブラウン（基本）</option>
-          <option value="#8d9059">オリーブ（家族・知人）</option>
-          <option value="#dc2626">赤（事件・被害）</option>
-          <option value="#c2410c">橙（要注意）</option>
-        </select>
-      </div>
-      <div class="modal-footer">
-        <button type="button" onclick="closeModal('relModal')">キャンセル</button>
-        <button type="submit" class="filled">線を引く</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- MODAL: Day Node Incident Popup -->
+<!-- MODAL: Day Popup -->
 <div class="modal-backdrop" id="dayPopupModal">
   <div class="modal">
-    <h2><span id="dayPopupHeader">1日目：事件メモ</span><button class="small" onclick="closeModal('dayPopupModal')">✕</button></h2>
+    <h2><span id="dayPopupHeader">1日目</span><button type="button" class="btn-std small" onclick="closeModal('dayPopupModal')">✕</button></h2>
     <div id="dayPopupBody"></div>
-    <div class="modal-footer" style="justify-content: space-between;">
-      <button type="button" class="tonal small" id="btnSendDayToBoard">📋 全部まとめて貼付</button>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="danger" id="btnDeleteDay">削除</button>
-        <button type="button" onclick="closeModal('dayPopupModal')">閉じる</button>
-        <button type="button" class="filled" id="btnSaveDay">保存</button>
+    <div class="modal-footer" style="justify-content:space-between;">
+      <button type="button" class="btn-std tonal small" id="btnSendDayToBoard">📋 まとめて貼付</button>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-std danger" id="btnDeleteDay">削除</button>
+        <button type="button" class="btn-std" onclick="closeModal('dayPopupModal')">閉じる</button>
+        <button type="button" class="btn-std filled" id="btnSaveDay">保存</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- MODAL: Add / Edit / Delete Branch & Day -->
+<!-- MODAL: Branch / Day Add -->
 <div class="modal-backdrop" id="branchModal">
   <div class="modal">
-    <h2><span id="branchModalTitle">ルート分岐を追加</span><button class="small" onclick="closeModal('branchModal')">✕</button></h2>
+    <h2><span id="branchModalTitle">ルート分岐</span><button type="button" class="btn-std small" onclick="closeModal('branchModal')">✕</button></h2>
     <form id="branchForm">
-      <input type="hidden" id="branchMode">
-      <input type="hidden" id="editBranchId">
+      <input type="hidden" id="branchMode"><input type="hidden" id="editBranchId">
       <div class="form-group"><label id="branchLabel1">ルート名</label><input type="text" id="branchName" required></div>
-      <div class="form-group" id="branchDirGroup">
-        <label>分岐する方向</label>
-        <select id="branchDir">
-          <option value="down">下に分岐</option>
-          <option value="up">上に分岐</option>
-        </select>
-      </div>
-      <div class="form-group" id="branchShapeGroup">
-        <label>分岐線の形</label>
-        <select id="branchShape">
-          <option value="l-down">↳ 90度曲がる（下L字）</option>
-          <option value="l-up">↱ 90度曲がる（上L字）</option>
-          <option value="straight">直線（縦）</option>
-        </select>
-      </div>
-      <div class="form-group"><label>横位置の目安（1〜10）</label><input type="number" id="branchPos" min="1" max="10" value="4"></div>
-      <div class="form-group" id="branchParentGroup" style="display:none;"><label>追加先のルート</label><select id="branchParent"></select></div>
-      <div class="form-group" id="branchEventGroup" style="display:none;"><label>〜事件タイトル</label><input type="text" id="branchEventTitle"></div>
+      <div class="form-group" id="branchDirGroup"><label>方向</label><select id="branchDir"><option value="down">下に分岐</option><option value="up">上に分岐</option></select></div>
+      <div class="form-group" id="branchShapeGroup"><label>形</label><select id="branchShape"><option value="l-down">↳ 下L字</option><option value="l-up">↱ 上L字</option><option value="straight">直線</option></select></div>
+      <div class="form-group"><label>横位置（1〜10）</label><input type="number" id="branchPos" min="1" max="10" value="4"></div>
+      <div class="form-group" id="branchParentGroup" style="display:none;"><label>追加先ルート</label><select id="branchParent"></select></div>
+      <div class="form-group" id="branchEventGroup" style="display:none;"><label>事件タイトル</label><input type="text" id="branchEventTitle"></div>
       <div class="modal-footer">
-        <button type="button" class="danger" id="btnDeleteBranch" style="display:none;">この分岐を削除</button>
-        <button type="button" onclick="closeModal('branchModal')">キャンセル</button>
-        <button type="submit" class="filled">保存</button>
+        <button type="button" class="btn-std danger" id="btnDeleteBranch" style="display:none;">削除</button>
+        <button type="button" class="btn-std" onclick="closeModal('branchModal')">キャンセル</button>
+        <button type="submit" class="btn-std filled">保存</button>
       </div>
     </form>
   </div>
 </div>
 
 <script>
-const STORAGE_KEY = 'aisf_investigation_board_v10';
+const STORAGE_KEY = 'aisf_investigation_board_v11';
 const API_KEY_STORAGE = 'aisf_gemini_api_key';
 
 const DEFAULT_DATA = {
@@ -795,55 +718,45 @@ const DEFAULT_DATA = {
     { id: 'g2', name: '沖浦家・周辺', color: '#8d9059', x: 140, y: 360, w: 360, h: 240, route: '共通序盤' }
   ],
   characters: [
-    { id: 'c1', name: '伊達 鍵', role: 'ABIS捜査官', color: '#654d3e', x: 180, y: 120, route: '共通序盤', photo: '', memo: '主人公。左目にAIボール「アイボゥ」を持つ。', spoiler: false, pinned: false, deceased: false },
-    { id: 'c2', name: 'アイボゥ', role: '自律型AI眼球', color: '#654d3e', x: 350, y: 120, route: '共通序盤', photo: '', memo: '伊達の相棒。捜査をサポートする。', spoiler: false, pinned: false, deceased: false },
-    { id: 'c3', name: 'ボス', role: 'ABIS司令官', color: '#654d3e', x: 520, y: 120, route: '共通序盤', photo: '', memo: '伊達の上司。', spoiler: false, pinned: false, deceased: false },
-    { id: 'c4', name: '沖浦 みずき', role: '居候の小学生', color: '#8d9059', x: 180, y: 420, route: '共通序盤', photo: '', memo: '伊達の家に住んでいる。', spoiler: false, pinned: false, deceased: false }
+    { id: 'c1', name: '伊達 鍵', role: 'ABIS捜査官', color: '#654d3e', x: 180, y: 120, route: '共通序盤', photo: '', memo: '主人公。左目にAIボール「アイボゥ」を持つ。', pinned: false, deceased: false },
+    { id: 'c2', name: 'アイボゥ', role: '自律型AI眼球', color: '#654d3e', x: 350, y: 120, route: '共通序盤', photo: '', memo: '伊達の相棒。', pinned: false, deceased: false },
+    { id: 'c3', name: 'ボス', role: 'ABIS司令官', color: '#654d3e', x: 520, y: 120, route: '共通序盤', photo: '', memo: '伊達の上司。', pinned: false, deceased: false },
+    { id: 'c4', name: '沖浦 みずき', role: '居候の小学生', color: '#8d9059', x: 180, y: 420, route: '共通序盤', photo: '', memo: '伊達の家に住んでいる。', pinned: false, deceased: false }
   ],
   relations: [
-    { id: 'r1', from: 'c1', to: 'c2', label: '相棒', color: '#654d3e', route: '共通序盤', shape: 'straight' },
-    { id: 'r2', from: 'c1', to: 'c3', label: '上司・部下', color: '#654d3e', route: '共通序盤', shape: 'arch-up' },
-    { id: 'r3', from: 'c1', to: 'c4', label: '同居', color: '#8d9059', route: '共通序盤', shape: 'straight' }
+    { id: 'r1', from: 'c1', to: 'c2', label: '相棒', color: '#654d3e', route: '共通序盤', shape: 'straight', arrow: 'both', extend: 0 },
+    { id: 'r2', from: 'c1', to: 'c3', label: '上司・部下', color: '#654d3e', route: '共通序盤', shape: 'arch-up', arrow: 'to', extend: 0 },
+    { id: 'r3', from: 'c1', to: 'c4', label: '同居', color: '#8d9059', route: '共通序盤', shape: 'straight', arrow: 'none', extend: 0 }
   ],
   boardNotes: [],
-  routes: [
-    { id: 'rt1', title: '共通序盤', dir: 'main', pos: 1, shape: 'straight' }
-  ],
+  routes: [{ id: 'rt1', title: '共通序盤', dir: 'main', pos: 1, shape: 'straight' }],
   timelineDays: [
-    { id: 'd1', route: '共通序盤', dayLabel: '1日目', x: 100, y: 520, w: 124, h: 72, dir: 'main', eventTitle: '捜査開始', whatHappened: 'ここから判明した事件の内容を記録します。', clues: '現場で見つけた手がかり', memo: '気になったこと', spoiler: false }
+    { id: 'd1', route: '共通序盤', dayLabel: '1日目', x: 100, y: 520, w: 124, h: 72, dir: 'main', eventTitle: '捜査開始', whatHappened: 'ここから事件の内容を記録します。', clues: '', memo: '' }
   ]
 };
 
 let state = loadState();
-let boardZoom = 1.0;
-let tlZoom = 1.0;
-let isEditMode = false;
-let isTlEditMode = false;
-let pendingFiles = [];
-let pendingCroppedUrls = [];
-let pendingBase64Images = [];
-let pendingAiRoute = '共通序盤';
-let activeDayId = null;
-let cropSourceImg = null;
-let cropCallback = null;
+let boardZoom = 1.0, tlZoom = 1.0;
+let isEditMode = false, activeTab = 'board';
+let pendingFiles = [], pendingCroppedUrls = [], pendingBase64Images = [], pendingAiRoute = '共通序盤';
+let activeDayId = null, cropSourceImg = null, cropCallback = null;
+let zoomToastTimer = null;
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('aisf_investigation_board_v9') || localStorage.getItem('aisf_investigation_board_v8') || localStorage.getItem('aisf_investigation_board_v7');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('aisf_investigation_board_v10') || localStorage.getItem('aisf_investigation_board_v9') || localStorage.getItem('aisf_investigation_board_v8');
     if (raw) {
       const p = JSON.parse(raw);
       return {
         groups: (p.groups || []).map(g => ({ route: g.route || '', ...g })),
         characters: (p.characters || []).map(c => ({ pinned: false, deceased: false, ...c })),
-        relations: (p.relations || []).map(r => ({ shape: 'straight', ...r })),
+        relations: (p.relations || []).map(r => ({ shape: 'straight', arrow: 'none', extend: 0, ...r })),
         boardNotes: p.boardNotes || [],
         routes: (p.routes || [{ id: 'rt1', title: '共通序盤', dir: 'main', pos: 1 }]).map(r => ({ shape: r.dir === 'up' ? 'l-up' : 'l-down', ...r })),
         timelineDays: (p.timelineDays || []).map((d, idx) => ({
-          x: d.x !== undefined ? d.x : (100 + (Math.min(10, Math.max(1, d.pos || idx + 1)) - 1) * 145),
+          x: d.x !== undefined ? d.x : (100 + (idx % 6) * 145),
           y: d.y !== undefined ? d.y : (d.dir === 'up' ? 180 : d.dir === 'down' ? 640 : 520),
-          w: d.w || 124,
-          h: d.h || 72,
-          ...d
+          w: d.w || 124, h: d.h || 72, ...d
         }))
       };
     }
@@ -852,47 +765,33 @@ function loadState() {
 }
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-  catch (e) { alert('保存容量が上限に近づきました。JSON保存でバックアップしてください。'); }
+  catch (e) { alert('保存容量の上限です。JSON保存してください。'); }
 }
 
-/* Mode Switches */
-function setBoardMode(edit) {
+/* Mode Toggle (shared across tabs) */
+function setEditMode(edit) {
   isEditMode = edit;
   document.getElementById('btnModeRead').classList.toggle('active', !edit);
   document.getElementById('btnModeEdit').classList.toggle('active', edit);
   document.getElementById('boardWrapper').classList.toggle('mode-read', !edit);
-  document.getElementById('editTools').style.display = edit ? 'inline-flex' : 'none';
-  document.getElementById('modeHintBanner').innerHTML = edit
-    ? '<strong>編集モード中：</strong>枠・人物・事件付箋の移動や追加、サイズ変更ができます。'
-    : '<strong>読み取りモード中：</strong>指2本で拡大縮小、カードのタップでメモ閲覧できます。';
-}
-document.getElementById('btnModeRead').addEventListener('click', () => setBoardMode(false));
-document.getElementById('btnModeEdit').addEventListener('click', () => setBoardMode(true));
-
-function setTlMode(edit) {
-  isTlEditMode = edit;
-  document.getElementById('btnTlModeRead').classList.toggle('active', !edit);
-  document.getElementById('btnTlModeEdit').classList.toggle('active', edit);
   document.getElementById('timelineWrapper').classList.toggle('mode-read', !edit);
-  document.getElementById('tlEditTools').style.display = edit ? 'inline-flex' : 'none';
-  document.getElementById('tlModeHintBanner').innerHTML = edit
-    ? '<strong>編集モード中：</strong>n日目の自由移動・右下角でサイズ変更、分岐ラベルタップで編集・削除ができます。'
-    : '<strong>読み取りモード中：</strong>指2本で拡大縮小できます。n日目をタップすると中身を見られます。';
 }
-document.getElementById('btnTlModeRead').addEventListener('click', () => setTlMode(false));
-document.getElementById('btnTlModeEdit').addEventListener('click', () => setTlMode(true));
+document.getElementById('btnModeRead').addEventListener('click', () => setEditMode(false));
+document.getElementById('btnModeEdit').addEventListener('click', () => setEditMode(true));
 
-/* Two-finger Pinch-to-Zoom */
-function setupPinchZoom(wrapperEl, viewportEl, labelEl, getZoom, setZoom) {
+/* Transient Center Zoom Toast */
+function showZoomToast(z) {
+  const el = document.getElementById('zoomToast');
+  el.textContent = `${Math.round(z * 100)}%`;
+  el.classList.add('show');
+  clearTimeout(zoomToastTimer);
+  zoomToastTimer = setTimeout(() => el.classList.remove('show'), 900);
+}
+function setupPinchZoom(wrapperEl, viewportEl, getZoom, setZoom) {
   let startDist = 0, startZoom = 1.0;
   const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-  const apply = (z) => {
-    viewportEl.style.transform = `scale(${z})`;
-    labelEl.textContent = `${Math.round(z * 100)}%（2本指で拡大縮小）`;
-  };
-  wrapperEl.addEventListener('touchstart', (e) => {
-    if (e.touches.length === 2) { startDist = dist(e.touches); startZoom = getZoom(); }
-  }, { passive: true });
+  const apply = (z) => { viewportEl.style.transform = `scale(${z})`; showZoomToast(z); };
+  wrapperEl.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { startDist = dist(e.touches); startZoom = getZoom(); } }, { passive: true });
   wrapperEl.addEventListener('touchmove', (e) => {
     if (e.touches.length === 2 && startDist > 0) {
       e.preventDefault();
@@ -907,84 +806,66 @@ function setupPinchZoom(wrapperEl, viewportEl, labelEl, getZoom, setZoom) {
     setZoom(nz); apply(nz);
   }, { passive: false });
 }
-setupPinchZoom(document.getElementById('boardWrapper'), document.getElementById('boardViewport'), document.getElementById('zoomLabel'), () => boardZoom, (z) => { boardZoom = z; });
-setupPinchZoom(document.getElementById('timelineWrapper'), document.getElementById('timelineViewport'), document.getElementById('tlZoomLabel'), () => tlZoom, (z) => { tlZoom = z; });
+setupPinchZoom(document.getElementById('boardWrapper'), document.getElementById('boardViewport'), () => boardZoom, (z) => { boardZoom = z; });
+setupPinchZoom(document.getElementById('timelineWrapper'), document.getElementById('timelineViewport'), () => tlZoom, (z) => { tlZoom = z; });
 
-/* Copy Individual Part or All of Timeline Day to Correlation Board */
-function addDayPartAsBoardNote(d, part, overrideText) {
-  const route = getSelectedRoute() === 'ALL' ? '' : getSelectedRoute();
-  let title = '', body = '', kind = part;
-  if (part === 'what') {
-    title = `${d.dayLabel}｜何が起きたか`;
-    body = (overrideText !== undefined ? overrideText : (d.whatHappened || '')).trim();
-  } else if (part === 'clues') {
-    title = `${d.dayLabel}｜手がかり`;
-    body = (overrideText !== undefined ? overrideText : (d.clues || '')).trim();
-  } else if (part === 'memo') {
-    title = `${d.dayLabel}｜メモ`;
-    body = (overrideText !== undefined ? overrideText : (d.memo || '')).trim();
+/* 2x2 FAB POPUP MENU */
+const fabMenuBackdrop = document.getElementById('fabMenuBackdrop');
+const fabMenuGrid = document.getElementById('fabMenuGrid');
+document.getElementById('fabAdd').addEventListener('click', () => {
+  if (activeTab === 'board') {
+    fabMenuGrid.innerHTML = `
+      <div class="fab-tile" id="tileAddGroup">
+        <div class="fab-tile-circle"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" stroke-dasharray="4 3"/></svg></div>
+        <span>グループ枠</span>
+      </div>
+      <div class="fab-tile" id="tileAddChar">
+        <div class="fab-tile-circle"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.8 3.1-6.5 7-6.5s7 2.7 7 6.5"/></svg></div>
+        <span>人物</span>
+      </div>
+      <div class="fab-tile" id="tileAddRel">
+        <div class="fab-tile-circle"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8 16l8-8"/><path d="M12 6h6v6"/></svg></div>
+        <span>関係線</span>
+      </div>
+      <div class="fab-tile" id="tilePasteDay">
+        <div class="fab-tile-circle"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4V2h6v2"/><path d="M9 11h6M9 15h4"/></svg></div>
+        <span>時系列から貼付</span>
+      </div>`;
+    document.getElementById('tileAddGroup').onclick = () => { closeFabMenu(); openGroupModal(null); };
+    document.getElementById('tileAddChar').onclick = () => { closeFabMenu(); openQuickAdd('char'); };
+    document.getElementById('tileAddRel').onclick = () => { closeFabMenu(); openRelModal(null); };
+    document.getElementById('tilePasteDay').onclick = () => { closeFabMenu(); openPasteDayModal(); };
   } else {
-    title = `${d.dayLabel}：${d.eventTitle || '事件'}`;
-    body = [d.whatHappened ? `【起きたこと】${d.whatHappened}` : '', d.clues ? `【手がかり】${d.clues}` : '', d.memo ? `【メモ】${d.memo}` : ''].filter(Boolean).join('\n');
-    kind = 'memo';
+    fabMenuGrid.innerHTML = `
+      <div class="fab-tile" id="tileAddBranch">
+        <div class="fab-tile-circle"><svg viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M10 12v5a2 2 0 0 0 2 2h6"/></svg></div>
+        <span>ルート分岐</span>
+      </div>
+      <div class="fab-tile" id="tileAddDay">
+        <div class="fab-tile-circle"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></div>
+        <span>n日目（事件）</span>
+      </div>`;
+    document.getElementById('tileAddBranch').onclick = () => { closeFabMenu(); openAddBranchModal(); };
+    document.getElementById('tileAddDay').onclick = () => { closeFabMenu(); openAddDayModal(); };
   }
-  if (!body) body = '（内容なし）';
-  state.boardNotes.push({ id: 'n' + Date.now() + Math.floor(Math.random() * 1000), title, body, kind, x: 180 + (state.boardNotes.length % 4) * 215, y: 540 + Math.floor(state.boardNotes.length / 4) * 145, route });
-  saveState(); renderBoard();
-  alert(`「${title}」を相関図に貼り付けました！`);
-}
-
-document.getElementById('btnSendDayToBoard').addEventListener('click', () => {
-  const d = state.timelineDays.find(x => x.id === activeDayId); if (!d) return;
-  const dpTitle = document.getElementById('dpTitle'), dpWhat = document.getElementById('dpWhat'), dpClues = document.getElementById('dpClues'), dpMemo = document.getElementById('dpMemo');
-  if (dpTitle) d.eventTitle = dpTitle.value.trim(); if (dpWhat) d.whatHappened = dpWhat.value; if (dpClues) d.clues = dpClues.value; if (dpMemo) d.memo = dpMemo.value;
-  saveState(); addDayPartAsBoardNote(d, 'all');
+  fabMenuBackdrop.classList.add('open');
 });
+function closeFabMenu() { fabMenuBackdrop.classList.remove('open'); }
+fabMenuBackdrop.addEventListener('click', (e) => { if (e.target === fabMenuBackdrop) closeFabMenu(); });
 
-document.getElementById('btnPasteDayNote').addEventListener('click', () => {
-  if (!state.timelineDays.length) { alert('時系列にn日目がありません。'); return; }
-  document.getElementById('pasteDaySelect').innerHTML = state.timelineDays.map(d => `<option value="${d.id}">${escapeHtml(d.dayLabel)}：${escapeHtml(d.eventTitle || '事件')}（${escapeHtml(d.route || '共通')}）</option>`).join('');
-  document.getElementById('pasteDayPartSelect').value = 'all';
-  openModal('pasteDayModal');
-});
-document.getElementById('btnConfirmPasteDay').addEventListener('click', () => {
-  const d = state.timelineDays.find(x => x.id === document.getElementById('pasteDaySelect').value);
-  if (d) addDayPartAsBoardNote(d, document.getElementById('pasteDayPartSelect').value);
-  closeModal('pasteDayModal');
+/* Tabs */
+document.querySelectorAll('nav.bottom-nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + activeTab).classList.add('active');
+  });
 });
 
-function openBoardNoteModal(id) {
-  const n = state.boardNotes.find(x => x.id === id); if (!n) return;
-  document.getElementById('editBoardNoteId').value = n.id; document.getElementById('editBoardNoteTitle').value = n.title; document.getElementById('editBoardNoteBody').value = n.body;
-  openModal('boardNoteModal');
-}
-document.getElementById('btnSaveBoardNote').addEventListener('click', () => {
-  const n = state.boardNotes.find(x => x.id === document.getElementById('editBoardNoteId').value); if (!n) return;
-  n.title = document.getElementById('editBoardNoteTitle').value.trim(); n.body = document.getElementById('editBoardNoteBody').value;
-  saveState(); renderBoard(); closeModal('boardNoteModal');
-});
-document.getElementById('btnDeleteBoardNote').addEventListener('click', () => {
-  if (!confirm('この付箋を相関図から削除しますか？')) return;
-  state.boardNotes = state.boardNotes.filter(x => x.id !== document.getElementById('editBoardNoteId').value);
-  saveState(); renderBoard(); closeModal('boardNoteModal');
-});
-
-/* Copy from ALL routes */
-document.getElementById('btnCopyRoute').addEventListener('click', () => { document.getElementById('copyTargetRouteName').value = ''; openModal('copyRouteModal'); });
-document.getElementById('copyRouteForm').addEventListener('submit', (e) => {
-  e.preventDefault(); const target = document.getElementById('copyTargetRouteName').value.trim(); if (!target) return;
-  const now = Date.now(), idMap = {};
-  const newGroups = state.groups.map((g, i) => ({ ...g, id: `g${now}_${i}`, route: target }));
-  const newChars = state.characters.map((c, i) => { const nid = `c${now}_${i}`; idMap[c.id] = nid; return { ...c, id: nid, route: target }; });
-  const newRels = state.relations.filter(r => idMap[r.from] && idMap[r.to]).map((r, i) => ({ ...r, id: `r${now}_${i}`, from: idMap[r.from], to: idMap[r.to], route: target }));
-  state.groups.push(...newGroups); state.characters.push(...newChars); state.relations.push(...newRels);
-  if (!state.routes.some(r => r.title === target)) state.routes.push({ id: 'rt' + now, title: target, dir: 'down', pos: 4, shape: 'l-down' });
-  saveState(); updateRouteFilterOptions(); document.getElementById('routeFilter').value = target; renderAll(); closeModal('copyRouteModal');
-});
-
-/* Filters & Tabs */
+/* Route Filter */
 function getSelectedRoute() { return document.getElementById('routeFilter').value; }
-function isHideSpoilers() { return document.getElementById('hideSpoilers').checked; }
 function matchesRoute(r) { const f = getSelectedRoute(); return f === 'ALL' || !r || r.includes(f); }
 function updateRouteFilterOptions() {
   const sel = document.getElementById('routeFilter'), prev = sel.value, set = new Set(['共通序盤']);
@@ -995,14 +876,6 @@ function updateRouteFilterOptions() {
   if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
 }
 document.getElementById('routeFilter').addEventListener('change', renderAll);
-document.getElementById('hideSpoilers').addEventListener('change', renderAll);
-document.querySelectorAll('nav.bottom-nav button').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active'); document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-  });
-});
 
 /* Render Board */
 function renderBoard() {
@@ -1020,15 +893,15 @@ function renderBoard() {
     groupsLayer.appendChild(el);
   });
 
-  const hideSp = isHideSpoilers(), visibleChars = state.characters.filter(c => matchesRoute(c.route));
+  const visibleChars = state.characters.filter(c => matchesRoute(c.route));
   visibleChars.forEach(c => {
     const card = document.createElement('div'), isDead = !!c.deceased;
     card.className = 'char-card' + (c.pinned ? ' pinned' : '') + (isDead ? ' deceased' : '');
     card.dataset.charId = c.id; card.style.left = c.x + 'px'; card.style.top = c.y + 'px';
     const pinBadge = c.pinned ? `<div class="char-pin-badge">📌</div>` : '';
-    const redX = isDead ? `<svg class="char-dead-x" viewBox="0 0 60 60" aria-hidden="true"><line x1="10" y1="10" x2="50" y2="50" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round"/><line x1="50" y1="10" x2="10" y2="50" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round"/></svg>` : '';
+    const redX = isDead ? `<svg class="char-dead-x" viewBox="0 0 60 60"><line x1="10" y1="10" x2="50" y2="50" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round"/><line x1="50" y1="10" x2="10" y2="50" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round"/></svg>` : '';
     const avatarInner = c.photo ? `<img src="${c.photo}" alt="">` : `<span class="char-avatar-initial">${escapeHtml((c.name || '?').slice(0, 1))}</span>`;
-    const badge = c.memo && c.memo.trim() ? `<div class="char-memo-dot">${c.spoiler && hideSp ? '⚠ 保護中' : '● メモあり'}</div>` : '';
+    const badge = c.memo && c.memo.trim() ? `<div class="char-memo-dot">● メモあり</div>` : '';
     card.innerHTML = `${pinBadge}<div class="char-role-pill" style="background:${c.color || '#654d3e'}">${escapeHtml(c.role || '職業')}</div><div class="char-avatar">${avatarInner}${redX}</div><div class="char-name">${escapeHtml(c.name)}</div>${badge}`;
     attachCharDragAndTap(card, c); charsLayer.appendChild(card);
   });
@@ -1087,29 +960,120 @@ function attachCharDragAndTap(card, c) {
   card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
 }
 
+/* RENDER RELATIONS (with Arrows & Extendable Length) */
 function renderRelations(visibleIds) {
   const svg = document.getElementById('relationsSvg'); svg.innerHTML = ''; const ns = 'http://www.w3.org/2000/svg';
+  const defs = document.createElementNS(ns, 'defs'); svg.appendChild(defs);
+  const ensureMarker = (color) => {
+    const id = 'arr-' + color.replace('#', '');
+    if (document.getElementById(id)) return id;
+    const m = document.createElementNS(ns, 'marker');
+    m.setAttribute('id', id); m.setAttribute('viewBox', '0 0 10 10'); m.setAttribute('refX', '8'); m.setAttribute('refY', '5');
+    m.setAttribute('markerWidth', '6'); m.setAttribute('markerHeight', '6'); m.setAttribute('orient', 'auto-start-reverse');
+    const p = document.createElementNS(ns, 'path'); p.setAttribute('d', 'M 0 1 L 10 5 L 0 9 z'); p.setAttribute('fill', color);
+    m.appendChild(p); defs.appendChild(m); return id;
+  };
+
   const idSet = new Set(visibleIds || state.characters.filter(c => matchesRoute(c.route)).map(c => c.id));
   state.relations.forEach(r => {
     if (!idSet.has(r.from) || !idSet.has(r.to) || !matchesRoute(r.route)) return;
     const a = state.characters.find(c => c.id === r.from), b = state.characters.find(c => c.id === r.to); if (!a || !b) return;
-    const x1 = a.x + 62, y1 = a.y + 56, x2 = b.x + 62, y2 = b.y + 56, shape = r.shape || 'straight', color = r.color || '#654d3e';
-    let lx = (x1 + x2) / 2, ly = (y1 + y2) / 2;
+    const x1 = a.x + 62, y1 = a.y + 56, x2 = b.x + 62, y2 = b.y + 56;
+    const shape = r.shape || 'straight', color = r.color || '#654d3e', arrow = r.arrow || 'none', ext = Number(r.extend || 0);
+    const mId = ensureMarker(color);
+    let lx = (x1 + x2) / 2, ly = (y1 + y2) / 2, pathEl;
+
     if (shape === 'arch-up' || shape === 'arch-down') {
-      const midY = shape === 'arch-up' ? Math.min(y1, y2) - 88 : Math.max(y1, y2) + 88;
-      const path = document.createElementNS(ns, 'path'); path.setAttribute('d', `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`);
-      path.setAttribute('fill', 'none'); path.setAttribute('stroke', color); path.setAttribute('stroke-width', '2.5'); path.setAttribute('stroke-linejoin', 'round'); svg.appendChild(path); ly = midY;
+      const midY = shape === 'arch-up' ? Math.min(y1, y2) - (88 + ext) : Math.max(y1, y2) + (88 + ext);
+      pathEl = document.createElementNS(ns, 'path');
+      pathEl.setAttribute('d', `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`);
+      pathEl.setAttribute('fill', 'none'); pathEl.setAttribute('stroke', color); pathEl.setAttribute('stroke-width', '2.5'); pathEl.setAttribute('stroke-linejoin', 'round');
+      ly = midY;
     } else {
-      const line = document.createElementNS(ns, 'line'); line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2); line.setAttribute('y2', y2);
-      line.setAttribute('stroke', color); line.setAttribute('stroke-width', '2.5'); svg.appendChild(line);
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
+      const sx = x1 - ux * (ext / 2), sy = y1 - uy * (ext / 2), ex = x2 + ux * (ext / 2), ey = y2 + uy * (ext / 2);
+      pathEl = document.createElementNS(ns, 'line');
+      pathEl.setAttribute('x1', sx); pathEl.setAttribute('y1', sy); pathEl.setAttribute('x2', ex); pathEl.setAttribute('y2', ey);
+      pathEl.setAttribute('stroke', color); pathEl.setAttribute('stroke-width', '2.5');
     }
-    const w = Math.max(44, (r.label || '').length * 12 + 16), rect = document.createElementNS(ns, 'rect');
-    rect.setAttribute('x', lx - w / 2); rect.setAttribute('y', ly - 11); rect.setAttribute('width', w); rect.setAttribute('height', 22); rect.setAttribute('class', 'rel-label-bg'); svg.appendChild(rect);
-    const text = document.createElementNS(ns, 'text'); text.setAttribute('x', lx); text.setAttribute('y', ly); text.setAttribute('fill', color); text.setAttribute('class', 'rel-label-text'); text.textContent = r.label;
-    text.addEventListener('click', (e) => { e.stopPropagation(); if (isEditMode && confirm(`関係線「${r.label}」を削除しますか？`)) { state.relations = state.relations.filter(x => x.id !== r.id); saveState(); renderRelations(); } });
+    if (arrow === 'to' || arrow === 'both') pathEl.setAttribute('marker-end', `url(#${mId})`);
+    if (arrow === 'from' || arrow === 'both') pathEl.setAttribute('marker-start', `url(#${mId})`);
+    svg.appendChild(pathEl);
+
+    // Wide invisible hit-target for tapping the line
+    const hit = pathEl.cloneNode(true);
+    hit.setAttribute('stroke', 'transparent'); hit.setAttribute('stroke-width', '18'); hit.removeAttribute('marker-start'); hit.removeAttribute('marker-end');
+    hit.setAttribute('class', 'rel-hit');
+    hit.addEventListener('click', (e) => { e.stopPropagation(); openRelModal(r.id); });
+    svg.appendChild(hit);
+
+    const w = Math.max(46, (r.label || '').length * 12 + 18), rect = document.createElementNS(ns, 'rect');
+    rect.setAttribute('x', lx - w / 2); rect.setAttribute('y', ly - 11); rect.setAttribute('width', w); rect.setAttribute('height', 22); rect.setAttribute('class', 'rel-label-bg');
+    rect.addEventListener('click', (e) => { e.stopPropagation(); openRelModal(r.id); });
+    svg.appendChild(rect);
+
+    const text = document.createElementNS(ns, 'text');
+    text.setAttribute('x', lx); text.setAttribute('y', ly); text.setAttribute('fill', color); text.setAttribute('class', 'rel-label-text'); text.textContent = r.label;
+    text.addEventListener('click', (e) => { e.stopPropagation(); openRelModal(r.id); });
     svg.appendChild(text);
   });
 }
+
+/* Open Relation Modal (Add or Edit/Resize) */
+function openRelModal(relId) {
+  const opts = state.characters.filter(c => matchesRoute(c.route)).map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+  if (state.characters.length < 2) { alert('人物が2人以上必要です。'); return; }
+  document.getElementById('relFrom').innerHTML = opts;
+  document.getElementById('relTo').innerHTML = opts;
+  const r = relId ? state.relations.find(x => x.id === relId) : null;
+  document.getElementById('editRelId').value = r ? r.id : '';
+  document.getElementById('relModalTitle').textContent = r ? '関係線の編集・伸縮' : '関係線を追加';
+  document.getElementById('btnDeleteRel').style.display = r ? 'inline-flex' : 'none';
+  if (r) {
+    document.getElementById('relFrom').value = r.from;
+    document.getElementById('relTo').value = r.to;
+    document.getElementById('relLabel').value = r.label || '';
+    document.getElementById('relShape').value = r.shape || 'straight';
+    document.getElementById('relArrow').value = r.arrow || 'none';
+    document.getElementById('relExtend').value = r.extend || 0;
+    document.getElementById('relType').value = r.color || '#654d3e';
+    document.getElementById('relRoute').value = r.route || '';
+  } else {
+    document.getElementById('relTo').selectedIndex = Math.min(1, document.getElementById('relTo').options.length - 1);
+    document.getElementById('relLabel').value = '';
+    document.getElementById('relShape').value = 'straight';
+    document.getElementById('relArrow').value = 'to';
+    document.getElementById('relExtend').value = 0;
+    document.getElementById('relType').value = '#654d3e';
+    document.getElementById('relRoute').value = getSelectedRoute() === 'ALL' ? '' : getSelectedRoute();
+  }
+  document.getElementById('relExtendVal').textContent = document.getElementById('relExtend').value + 'px';
+  openModal('relModal');
+}
+document.getElementById('relExtend').addEventListener('input', (e) => {
+  document.getElementById('relExtendVal').textContent = e.target.value + 'px';
+});
+document.getElementById('relForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const id = document.getElementById('editRelId').value;
+  const from = document.getElementById('relFrom').value, to = document.getElementById('relTo').value;
+  if (from === to) return;
+  const obj = {
+    from, to, label: document.getElementById('relLabel').value.trim(),
+    shape: document.getElementById('relShape').value, arrow: document.getElementById('relArrow').value,
+    extend: Number(document.getElementById('relExtend').value) || 0,
+    color: document.getElementById('relType').value, route: document.getElementById('relRoute').value.trim()
+  };
+  if (id) Object.assign(state.relations.find(x => x.id === id), obj);
+  else state.relations.push({ id: 'r' + Date.now(), ...obj });
+  saveState(); renderRelations(); closeModal('relModal');
+});
+document.getElementById('btnDeleteRel').addEventListener('click', () => {
+  const id = document.getElementById('editRelId').value; if (!id || !confirm('この関係線を削除しますか？')) return;
+  state.relations = state.relations.filter(x => x.id !== id);
+  saveState(); renderRelations(); closeModal('relModal');
+});
 
 /* Render Timeline */
 function renderTimeline() {
@@ -1125,7 +1089,7 @@ function renderTimeline() {
     path.setAttribute('fill', 'none'); path.setAttribute('stroke', '#8d9059'); path.setAttribute('stroke-width', '3.5'); path.setAttribute('stroke-linejoin', 'round'); svg.appendChild(path);
     const pill = document.createElement('div'); pill.className = 'tl-branch-pill';
     pill.style.left = (startX + (shape === 'straight' ? -30 : 20)) + 'px'; pill.style.top = (targetY - 14) + 'px'; pill.textContent = b.title;
-    pill.addEventListener('click', (e) => { e.stopPropagation(); if (isTlEditMode) openEditBranchModal(b.id); }); canvas.appendChild(pill);
+    pill.addEventListener('click', (e) => { e.stopPropagation(); if (isEditMode) openEditBranchModal(b.id); }); canvas.appendChild(pill);
   });
   state.timelineDays.forEach(d => {
     if (!matchesRoute(d.route)) return;
@@ -1135,98 +1099,212 @@ function renderTimeline() {
     attachDayDragAndTap(node, d); attachDayResize(node.querySelector('.tl-resize-handle'), node, d); canvas.appendChild(node);
   });
 }
-
 function attachDayDragAndTap(el, d) {
   let sx, sy, ox, oy, moved = false, pid = null;
-  el.addEventListener('pointerdown', (e) => { if (e.target.classList.contains('tl-resize-handle') || !isTlEditMode) return; pid = e.pointerId; el.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = d.x || 100; oy = d.y || 520; moved = false; el.classList.add('dragging'); });
-  el.addEventListener('pointermove', (e) => { if (!isTlEditMode || pid !== e.pointerId) return; const dx = (e.clientX - sx) / tlZoom, dy = (e.clientY - sy) / tlZoom; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true; d.x = Math.max(8, Math.min(1860, ox + dx)); d.y = Math.max(8, Math.min(860, oy + dy)); el.style.left = d.x + 'px'; el.style.top = d.y + 'px'; });
+  el.addEventListener('pointerdown', (e) => { if (e.target.classList.contains('tl-resize-handle') || !isEditMode) return; pid = e.pointerId; el.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ox = d.x || 100; oy = d.y || 520; moved = false; el.classList.add('dragging'); });
+  el.addEventListener('pointermove', (e) => { if (!isEditMode || pid !== e.pointerId) return; const dx = (e.clientX - sx) / tlZoom, dy = (e.clientY - sy) / tlZoom; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true; d.x = Math.max(8, Math.min(1860, ox + dx)); d.y = Math.max(8, Math.min(860, oy + dy)); el.style.left = d.x + 'px'; el.style.top = d.y + 'px'; });
   const end = (e) => { if (pid === e.pointerId) { el.classList.remove('dragging'); pid = null; if (moved) saveState(); else openDayPopup(d.id); } };
-  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('click', () => { if (!isTlEditMode) openDayPopup(d.id); });
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('click', () => { if (!isEditMode) openDayPopup(d.id); });
 }
-
 function attachDayResize(handle, el, d) {
   let sx, sy, ow, oh, pid = null;
-  handle.addEventListener('pointerdown', (e) => { if (!isTlEditMode) return; e.stopPropagation(); pid = e.pointerId; handle.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ow = d.w || 124; oh = d.h || 72; });
-  handle.addEventListener('pointermove', (e) => { if (!isTlEditMode || pid !== e.pointerId) return; d.w = Math.max(88, Math.min(420, ow + (e.clientX - sx) / tlZoom)); d.h = Math.max(54, Math.min(280, oh + (e.clientY - sy) / tlZoom)); el.style.width = d.w + 'px'; el.style.height = d.h + 'px'; });
+  handle.addEventListener('pointerdown', (e) => { if (!isEditMode) return; e.stopPropagation(); pid = e.pointerId; handle.setPointerCapture(pid); sx = e.clientX; sy = e.clientY; ow = d.w || 124; oh = d.h || 72; });
+  handle.addEventListener('pointermove', (e) => { if (!isEditMode || pid !== e.pointerId) return; d.w = Math.max(88, Math.min(420, ow + (e.clientX - sx) / tlZoom)); d.h = Math.max(54, Math.min(280, oh + (e.clientY - sy) / tlZoom)); el.style.width = d.w + 'px'; el.style.height = d.h + 'px'; });
   const end = (e) => { if (pid === e.pointerId) { pid = null; saveState(); } };
   handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
 }
 
-/* Day Popup */
+/* Helpers & Modals */
+function addDayPartAsBoardNote(d, part, overrideText) {
+  const route = getSelectedRoute() === 'ALL' ? '' : getSelectedRoute();
+  let title = '', body = '', kind = part;
+  if (part === 'what') { title = `${d.dayLabel}｜何が起きたか`; body = (overrideText !== undefined ? overrideText : (d.whatHappened || '')).trim(); }
+  else if (part === 'clues') { title = `${d.dayLabel}｜手がかり`; body = (overrideText !== undefined ? overrideText : (d.clues || '')).trim(); }
+  else if (part === 'memo') { title = `${d.dayLabel}｜メモ`; body = (overrideText !== undefined ? overrideText : (d.memo || '')).trim(); }
+  else { title = `${d.dayLabel}：${d.eventTitle || '事件'}`; body = [d.whatHappened ? `【起きたこと】${d.whatHappened}` : '', d.clues ? `【手がかり】${d.clues}` : '', d.memo ? `【メモ】${d.memo}` : ''].filter(Boolean).join('\n'); kind = 'memo'; }
+  state.boardNotes.push({ id: 'n' + Date.now() + Math.floor(Math.random() * 1000), title, body: body || '（内容なし）', kind, x: 180 + (state.boardNotes.length % 4) * 215, y: 540 + Math.floor(state.boardNotes.length / 4) * 145, route });
+  saveState(); renderBoard(); alert(`「${title}」を相関図に貼付しました！`);
+}
+function openPasteDayModal() {
+  if (!state.timelineDays.length) { alert('時系列にn日目がありません。'); return; }
+  document.getElementById('pasteDaySelect').innerHTML = state.timelineDays.map(d => `<option value="${d.id}">${escapeHtml(d.dayLabel)}：${escapeHtml(d.eventTitle || '事件')}</option>`).join('');
+  openModal('pasteDayModal');
+}
+document.getElementById('btnConfirmPasteDay').addEventListener('click', () => {
+  const d = state.timelineDays.find(x => x.id === document.getElementById('pasteDaySelect').value);
+  if (d) addDayPartAsBoardNote(d, document.getElementById('pasteDayPartSelect').value);
+  closeModal('pasteDayModal');
+});
+function openBoardNoteModal(id) {
+  const n = state.boardNotes.find(x => x.id === id); if (!n) return;
+  document.getElementById('editBoardNoteId').value = n.id; document.getElementById('editBoardNoteTitle').value = n.title; document.getElementById('editBoardNoteBody').value = n.body;
+  openModal('boardNoteModal');
+}
+document.getElementById('btnSaveBoardNote').addEventListener('click', () => { const n = state.boardNotes.find(x => x.id === document.getElementById('editBoardNoteId').value); if (!n) return; n.title = document.getElementById('editBoardNoteTitle').value.trim(); n.body = document.getElementById('editBoardNoteBody').value; saveState(); renderBoard(); closeModal('boardNoteModal'); });
+document.getElementById('btnDeleteBoardNote').addEventListener('click', () => { if (!confirm('削除しますか？')) return; state.boardNotes = state.boardNotes.filter(x => x.id !== document.getElementById('editBoardNoteId').value); saveState(); renderBoard(); closeModal('boardNoteModal'); });
+
+document.getElementById('btnCopyRoute').addEventListener('click', () => { document.getElementById('copyTargetRouteName').value = ''; openModal('copyRouteModal'); });
+document.getElementById('copyRouteForm').addEventListener('submit', (e) => {
+  e.preventDefault(); const target = document.getElementById('copyTargetRouteName').value.trim(); if (!target) return;
+  const now = Date.now(), idMap = {};
+  state.groups.push(...state.groups.map((g, i) => ({ ...g, id: `g${now}_${i}`, route: target })));
+  state.characters.push(...state.characters.map((c, i) => { const nid = `c${now}_${i}`; idMap[c.id] = nid; return { ...c, id: nid, route: target }; }));
+  state.relations.push(...state.relations.filter(r => idMap[r.from] && idMap[r.to]).map((r, i) => ({ ...r, id: `r${now}_${i}`, from: idMap[r.from], to: idMap[r.to], route: target })));
+  if (!state.routes.some(r => r.title === target)) state.routes.push({ id: 'rt' + now, title: target, dir: 'down', pos: 4, shape: 'l-down' });
+  saveState(); updateRouteFilterOptions(); document.getElementById('routeFilter').value = target; renderAll(); closeModal('copyRouteModal');
+});
+
 function openDayPopup(dayId) {
   const d = state.timelineDays.find(x => x.id === dayId); if (!d) return; activeDayId = dayId;
   document.getElementById('dayPopupHeader').textContent = `${d.dayLabel}（${d.route}）`;
-  const blurCls = d.spoiler && isHideSpoilers() ? 'spoiler-blur' : '';
   document.getElementById('dayPopupBody').innerHTML = `
     <div class="form-group"><label>日目ラベル</label><input type="text" id="dpDayLabel" value="${escapeHtml(d.dayLabel || '')}"></div>
-    <div class="form-group"><label>〜事件タイトル</label><input type="text" id="dpTitle" value="${escapeHtml(d.eventTitle || '')}"></div>
-    <div class="incident-section ${blurCls}">
-      <div class="incident-section-head"><h4>何が起きたか（誰が死んだか 等）</h4><button type="button" class="tonal xs" id="btnAttachWhat">📌 相関図へ貼付</button></div>
-      <textarea id="dpWhat" style="width:100%; border:none; background:transparent; min-height:60px;">${escapeHtml(d.whatHappened || '')}</textarea>
-    </div>
-    <div class="incident-section ${blurCls}">
-      <div class="incident-section-head"><h4>どんな手がかりがあったか</h4><button type="button" class="tonal xs" id="btnAttachClues">📌 相関図へ貼付</button></div>
-      <textarea id="dpClues" style="width:100%; border:none; background:transparent; min-height:60px;">${escapeHtml(d.clues || '')}</textarea>
-    </div>
-    <div class="incident-section">
-      <div class="incident-section-head"><h4>ちょっとしたメモ</h4><button type="button" class="tonal xs" id="btnAttachMemo">📌 相関図へ貼付</button></div>
-      <textarea id="dpMemo" style="width:100%; border:none; background:transparent; min-height:60px;">${escapeHtml(d.memo || '')}</textarea>
-    </div>
-    <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--accent-red); font-weight:700;"><input type="checkbox" id="dpSpoiler" ${d.spoiler ? 'checked' : ''}> ネタバレぼかし対象</label>
-  `;
-  document.getElementById('btnAttachWhat').addEventListener('click', () => { const v = document.getElementById('dpWhat').value; d.whatHappened = v; saveState(); addDayPartAsBoardNote(d, 'what', v); });
-  document.getElementById('btnAttachClues').addEventListener('click', () => { const v = document.getElementById('dpClues').value; d.clues = v; saveState(); addDayPartAsBoardNote(d, 'clues', v); });
-  document.getElementById('btnAttachMemo').addEventListener('click', () => { const v = document.getElementById('dpMemo').value; d.memo = v; saveState(); addDayPartAsBoardNote(d, 'memo', v); });
+    <div class="form-group"><label>事件タイトル</label><input type="text" id="dpTitle" value="${escapeHtml(d.eventTitle || '')}"></div>
+    <div class="incident-section"><div class="incident-section-head"><h4>何が起きたか</h4><button type="button" class="btn-std tonal xs" id="btnAttachWhat">📌 貼付</button></div><textarea id="dpWhat" style="width:100%;border:none;background:transparent;min-height:56px;">${escapeHtml(d.whatHappened || '')}</textarea></div>
+    <div class="incident-section"><div class="incident-section-head"><h4>手がかり</h4><button type="button" class="btn-std tonal xs" id="btnAttachClues">📌 貼付</button></div><textarea id="dpClues" style="width:100%;border:none;background:transparent;min-height:56px;">${escapeHtml(d.clues || '')}</textarea></div>
+    <div class="incident-section"><div class="incident-section-head"><h4>メモ</h4><button type="button" class="btn-std tonal xs" id="btnAttachMemo">📌 貼付</button></div><textarea id="dpMemo" style="width:100%;border:none;background:transparent;min-height:56px;">${escapeHtml(d.memo || '')}</textarea></div>`;
+  document.getElementById('btnAttachWhat').onclick = () => { d.whatHappened = document.getElementById('dpWhat').value; saveState(); addDayPartAsBoardNote(d, 'what', d.whatHappened); };
+  document.getElementById('btnAttachClues').onclick = () => { d.clues = document.getElementById('dpClues').value; saveState(); addDayPartAsBoardNote(d, 'clues', d.clues); };
+  document.getElementById('btnAttachMemo').onclick = () => { d.memo = document.getElementById('dpMemo').value; saveState(); addDayPartAsBoardNote(d, 'memo', d.memo); };
   openModal('dayPopupModal');
 }
-document.getElementById('btnSaveDay').addEventListener('click', () => {
-  const d = state.timelineDays.find(x => x.id === activeDayId); if (!d) return;
-  d.dayLabel = document.getElementById('dpDayLabel').value.trim() || d.dayLabel; d.eventTitle = document.getElementById('dpTitle').value.trim();
-  d.whatHappened = document.getElementById('dpWhat').value; d.clues = document.getElementById('dpClues').value; d.memo = document.getElementById('dpMemo').value;
-  d.spoiler = document.getElementById('dpSpoiler').checked; saveState(); renderTimeline(); closeModal('dayPopupModal');
-});
-document.getElementById('btnDeleteDay').addEventListener('click', () => { if (!confirm('この日を削除しますか？')) return; state.timelineDays = state.timelineDays.filter(x => x.id !== activeDayId); saveState(); renderTimeline(); closeModal('dayPopupModal'); });
+document.getElementById('btnSendDayToBoard').addEventListener('click', () => { const d = state.timelineDays.find(x => x.id === activeDayId); if (d) addDayPartAsBoardNote(d, 'all'); });
+document.getElementById('btnSaveDay').addEventListener('click', () => { const d = state.timelineDays.find(x => x.id === activeDayId); if (!d) return; d.dayLabel = document.getElementById('dpDayLabel').value.trim() || d.dayLabel; d.eventTitle = document.getElementById('dpTitle').value.trim(); d.whatHappened = document.getElementById('dpWhat').value; d.clues = document.getElementById('dpClues').value; d.memo = document.getElementById('dpMemo').value; saveState(); renderTimeline(); closeModal('dayPopupModal'); });
+document.getElementById('btnDeleteDay').addEventListener('click', () => { if (!confirm('削除しますか？')) return; state.timelineDays = state.timelineDays.filter(x => x.id !== activeDayId); saveState(); renderTimeline(); closeModal('dayPopupModal'); });
 
-/* Branch Add / Edit / Delete */
-document.getElementById('btnAddBranch').addEventListener('click', () => {
+function openAddBranchModal() {
   document.getElementById('branchMode').value = 'branch'; document.getElementById('editBranchId').value = '';
   document.getElementById('branchModalTitle').textContent = 'ルート分岐を追加'; document.getElementById('branchLabel1').textContent = 'ルート名'; document.getElementById('branchName').value = '';
   document.getElementById('branchDirGroup').style.display = 'block'; document.getElementById('branchShapeGroup').style.display = 'block';
-  document.getElementById('branchParentGroup').style.display = 'none'; document.getElementById('branchEventGroup').style.display = 'none'; document.getElementById('btnDeleteBranch').style.display = 'none';
-  openModal('branchModal');
-});
+  document.getElementById('branchParentGroup').style.display = 'none'; document.getElementById('branchEventGroup').style.display = 'none'; document.getElementById('btnDeleteBranch').style.display = 'none'; openModal('branchModal');
+}
 function openEditBranchModal(id) {
   const b = state.routes.find(x => x.id === id); if (!b) return;
   document.getElementById('branchMode').value = 'edit-branch'; document.getElementById('editBranchId').value = b.id;
-  document.getElementById('branchModalTitle').textContent = 'ルート分岐を編集・削除'; document.getElementById('branchLabel1').textContent = 'ルート名';
-  document.getElementById('branchName').value = b.title; document.getElementById('branchDir').value = b.dir; document.getElementById('branchShape').value = b.shape || 'l-down'; document.getElementById('branchPos').value = b.pos || 4;
+  document.getElementById('branchModalTitle').textContent = 'ルート分岐を編集'; document.getElementById('branchName').value = b.title;
+  document.getElementById('branchDir').value = b.dir; document.getElementById('branchShape').value = b.shape || 'l-down'; document.getElementById('branchPos').value = b.pos || 4;
   document.getElementById('branchDirGroup').style.display = 'block'; document.getElementById('branchShapeGroup').style.display = 'block';
-  document.getElementById('branchParentGroup').style.display = 'none'; document.getElementById('branchEventGroup').style.display = 'none'; document.getElementById('btnDeleteBranch').style.display = 'inline-flex';
-  openModal('branchModal');
+  document.getElementById('branchParentGroup').style.display = 'none'; document.getElementById('branchEventGroup').style.display = 'none'; document.getElementById('btnDeleteBranch').style.display = 'inline-flex'; openModal('branchModal');
 }
-document.getElementById('btnDeleteBranch').addEventListener('click', () => { if (!confirm('このルート分岐を削除しますか？')) return; state.routes = state.routes.filter(r => r.id !== document.getElementById('editBranchId').value); saveState(); renderAll(); closeModal('branchModal'); });
-document.getElementById('btnAddDay').addEventListener('click', () => {
+function openAddDayModal() {
   document.getElementById('branchMode').value = 'day'; document.getElementById('editBranchId').value = '';
-  document.getElementById('branchModalTitle').textContent = 'n日目（事件）を追加'; document.getElementById('branchLabel1').textContent = '日目ラベル（例：2日目）'; document.getElementById('branchName').value = '';
+  document.getElementById('branchModalTitle').textContent = 'n日目（事件）を追加'; document.getElementById('branchLabel1').textContent = '日目ラベル'; document.getElementById('branchName').value = '';
   document.getElementById('branchDirGroup').style.display = 'block'; document.getElementById('branchShapeGroup').style.display = 'none';
   document.getElementById('branchParentGroup').style.display = 'block'; document.getElementById('branchEventGroup').style.display = 'block'; document.getElementById('btnDeleteBranch').style.display = 'none';
-  document.getElementById('branchParent').innerHTML = state.routes.map(r => `<option value="${escapeHtml(r.title)}">${escapeHtml(r.title)}</option>`).join('');
-  openModal('branchModal');
-});
+  document.getElementById('branchParent').innerHTML = state.routes.map(r => `<option value="${escapeHtml(r.title)}">${escapeHtml(r.title)}</option>`).join(''); openModal('branchModal');
+}
+document.getElementById('btnDeleteBranch').addEventListener('click', () => { if (!confirm('削除しますか？')) return; state.routes = state.routes.filter(r => r.id !== document.getElementById('editBranchId').value); saveState(); renderAll(); closeModal('branchModal'); });
 document.getElementById('branchForm').addEventListener('submit', (e) => {
   e.preventDefault(); const mode = document.getElementById('branchMode').value, name = document.getElementById('branchName').value.trim(), dir = document.getElementById('branchDir').value, shape = document.getElementById('branchShape').value, pos = parseInt(document.getElementById('branchPos').value, 10) || 4;
   if (mode === 'branch') state.routes.push({ id: 'rt' + Date.now(), title: name, dir, pos, shape });
   else if (mode === 'edit-branch') { const b = state.routes.find(x => x.id === document.getElementById('editBranchId').value); if (b) { b.title = name; b.dir = dir; b.pos = pos; b.shape = shape; } }
-  else state.timelineDays.push({ id: 'd' + Date.now(), route: document.getElementById('branchParent').value, dayLabel: name, x: 100 + (pos - 1) * 145, y: dir === 'up' ? 180 : dir === 'down' ? 640 : 520, w: 124, h: 72, dir: dir === 'up' || dir === 'down' ? dir : 'main', eventTitle: document.getElementById('branchEventTitle').value.trim() || '事件メモ', whatHappened: '', clues: '', memo: '', spoiler: false });
+  else state.timelineDays.push({ id: 'd' + Date.now(), route: document.getElementById('branchParent').value, dayLabel: name, x: 100 + (pos - 1) * 145, y: dir === 'up' ? 180 : dir === 'down' ? 640 : 520, w: 124, h: 72, dir: dir === 'up' || dir === 'down' ? dir : 'main', eventTitle: document.getElementById('branchEventTitle').value.trim() || '事件メモ', whatHappened: '', clues: '', memo: '' });
   saveState(); renderAll(); closeModal('branchModal');
 });
 
-/* AI, Cropper, CRUD, Export/Import */
+function openQuickAdd(cat) {
+  pendingFiles = []; pendingCroppedUrls = []; pendingBase64Images = [];
+  document.getElementById('addForm').reset(); document.getElementById('addCategory').value = cat;
+  document.getElementById('multiPreviewGrid').innerHTML = ''; document.getElementById('btnRunOcr').disabled = true; document.getElementById('btnRunGemini').disabled = true; document.getElementById('ocrStatus').textContent = '';
+  refreshAiUi(); openModal('addModal');
+}
+function openGroupModal(id) {
+  const g = id ? state.groups.find(x => x.id === id) : null;
+  document.getElementById('editGroupId').value = g ? g.id : ''; document.getElementById('groupModalTitle').textContent = g ? 'グループ枠を編集' : 'グループ枠を追加';
+  document.getElementById('editGroupName').value = g ? g.name : ''; document.getElementById('editGroupColor').value = g ? g.color : '#654d3e';
+  document.getElementById('editGroupW').value = g ? g.w : 420; document.getElementById('editGroupH').value = g ? g.h : 260;
+  document.getElementById('btnDeleteGroup').style.display = g ? 'inline-flex' : 'none'; openModal('groupModal');
+}
+document.getElementById('groupForm').addEventListener('submit', (e) => {
+  e.preventDefault(); const id = document.getElementById('editGroupId').value, route = getSelectedRoute() === 'ALL' ? '' : getSelectedRoute();
+  const obj = { name: document.getElementById('editGroupName').value.trim(), color: document.getElementById('editGroupColor').value, w: parseInt(document.getElementById('editGroupW').value, 10) || 420, h: parseInt(document.getElementById('editGroupH').value, 10) || 260 };
+  if (id) Object.assign(state.groups.find(x => x.id === id), obj); else state.groups.push({ id: 'g' + Date.now(), x: 180, y: 180, route, ...obj });
+  saveState(); renderBoard(); closeModal('groupModal');
+});
+document.getElementById('btnDeleteGroup').addEventListener('click', () => { state.groups = state.groups.filter(x => x.id !== document.getElementById('editGroupId').value); saveState(); renderBoard(); closeModal('groupModal'); });
+
+function openCharDetail(id) {
+  const c = state.characters.find(x => x.id === id); if (!c) return;
+  document.getElementById('editCharId').value = c.id; document.getElementById('charDetailHeader').textContent = c.name;
+  document.getElementById('editCharName').value = c.name; document.getElementById('editCharRole').value = c.role || '';
+  document.getElementById('editCharRoute').value = c.route || '共通序盤'; document.getElementById('editCharColor').value = c.color || '#654d3e';
+  document.getElementById('editCharStatus').value = c.deceased ? 'dead' : 'alive';
+  document.getElementById('editCharMemo').value = c.memo || ''; document.getElementById('editCharPinned').checked = !!c.pinned;
+  document.getElementById('editCharPhoto').value = '';
+  document.getElementById('editCharAvatarBox').innerHTML = c.photo ? `<img src="${c.photo}" alt="">` : escapeHtml((c.name || '?').slice(0, 1));
+  openModal('charDetailModal');
+}
+document.getElementById('editCharPhoto').addEventListener('change', (e) => { const f = e.target.files[0], c = state.characters.find(x => x.id === document.getElementById('editCharId').value); if (f && c) openCropper(f, (u) => { c.photo = u; document.getElementById('editCharAvatarBox').innerHTML = `<img src="${u}" alt="">`; }); });
+document.getElementById('charDetailForm').addEventListener('submit', (e) => {
+  e.preventDefault(); const c = state.characters.find(x => x.id === document.getElementById('editCharId').value); if (!c) return;
+  c.name = document.getElementById('editCharName').value.trim(); c.role = document.getElementById('editCharRole').value.trim();
+  c.route = document.getElementById('editCharRoute').value.trim(); c.color = document.getElementById('editCharColor').value;
+  c.deceased = document.getElementById('editCharStatus').value === 'dead';
+  c.memo = document.getElementById('editCharMemo').value; c.pinned = document.getElementById('editCharPinned').checked;
+  saveState(); renderAll(); closeModal('charDetailModal');
+});
+document.getElementById('btnDeleteChar').addEventListener('click', () => { const id = document.getElementById('editCharId').value; if (!confirm('削除しますか？')) return; state.characters = state.characters.filter(x => x.id !== id); state.relations = state.relations.filter(r => r.from !== id && r.to !== id); saveState(); renderAll(); closeModal('charDetailModal'); });
+
+document.getElementById('addForm').addEventListener('submit', (e) => {
+  e.preventDefault(); const cat = document.getElementById('addCategory').value, title = document.getElementById('addTitle').value.trim() || '新規', sub1 = document.getElementById('addSub1').value.trim(), route = document.getElementById('addSub2').value.trim() || '共通序盤', note = document.getElementById('addNote').value.trim();
+  if (cat === 'char') state.characters.push({ id: 'c' + Date.now(), name: title, role: sub1 || '職業', color: '#654d3e', route, x: 180 + (state.characters.length % 6) * 150, y: 120 + Math.floor(state.characters.length / 6) * 150, photo: pendingCroppedUrls[0] || '', memo: note, pinned: false, deceased: false });
+  else state.timelineDays.push({ id: 'd' + Date.now(), route, dayLabel: sub1 || 'n日目', x: 100 + (state.timelineDays.length % 6) * 145, y: 520, w: 124, h: 72, dir: 'main', eventTitle: title, whatHappened: note, clues: '', memo: '' });
+  saveState(); renderAll(); closeModal('addModal');
+});
+
 function getApiKey() { return (localStorage.getItem(API_KEY_STORAGE) || '').trim(); }
 function refreshAiUi() { const hasKey = !!getApiKey(); document.getElementById('aiStatusBadge').style.display = hasKey ? 'inline-block' : 'none'; document.getElementById('btnRunGemini').style.display = hasKey ? 'inline-flex' : 'none'; }
 document.getElementById('btnAiSettings').addEventListener('click', () => { document.getElementById('geminiApiKeyInput').value = getApiKey(); openModal('aiSettingsModal'); });
 document.getElementById('btnSaveApiKey').addEventListener('click', () => { localStorage.setItem(API_KEY_STORAGE, document.getElementById('geminiApiKeyInput').value.trim()); refreshAiUi(); closeModal('aiSettingsModal'); });
 document.getElementById('btnClearApiKey').addEventListener('click', () => { localStorage.removeItem(API_KEY_STORAGE); document.getElementById('geminiApiKeyInput').value = ''; refreshAiUi(); closeModal('aiSettingsModal'); });
+
+document.getElementById('addPhotoInput').addEventListener('change', async (e) => {
+  pendingFiles = Array.from(e.target.files || []); pendingCroppedUrls = []; pendingBase64Images = [];
+  const grid = document.getElementById('multiPreviewGrid'); grid.innerHTML = '';
+  const has = pendingFiles.length > 0; document.getElementById('btnRunOcr').disabled = !has; document.getElementById('btnRunGemini').disabled = !has;
+  for (const file of pendingFiles) { const cropped = await autoCropPortraitDataUrl(file, 360); pendingCroppedUrls.push(cropped); pendingBase64Images.push(await fileToResizedBase64(file, 960)); const img = document.createElement('img'); img.src = cropped; grid.appendChild(img); }
+});
+document.getElementById('btnRunGemini').addEventListener('click', async () => {
+  const apiKey = getApiKey(); if (!apiKey || !pendingBase64Images.length) return;
+  const status = document.getElementById('ocrStatus'), btn = document.getElementById('btnRunGemini'); btn.disabled = true; status.textContent = 'AI解析中...';
+  pendingAiRoute = document.getElementById('addSub2').value.trim() || '共通序盤';
+  try {
+    const parts = [{ text: '添付された推理ゲームのスクショからJSONのみ返してください。\n{"characters":[{"name":"人物名","role":"職業","memo":"メモ"}],"timeline":[{"dayLabel":"1日目","eventTitle":"事件名","whatHappened":"内容","clues":"手がかり","memo":"メモ"}]}' }];
+    pendingBase64Images.forEach(u => parts.push({ inline_data: { mime_type: 'image/jpeg', data: u.split(',')[1] } }));
+    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts }] }) });
+    if (!resp.ok) throw new Error();
+    const data = await resp.json(); const parsed = JSON.parse((data.candidates?.[0]?.content?.parts?.[0]?.text || '{}').replace(/```json|```/g, '').trim());
+    const c = parsed.characters || [], t = parsed.timeline || [];
+    document.getElementById('aiPreviewContainer').innerHTML =
+      `<div class="preview-section-title">👥 人物（${c.length}）</div>` + c.map(x => `<div class="preview-item" data-type="char"><div class="preview-item-head"><input type="checkbox" class="pv-check" checked> 登録</div><input type="text" class="pv-name" value="${escapeHtml(x.name||'')}"><input type="text" class="pv-role" value="${escapeHtml(x.role||'')}"><textarea class="pv-memo">${escapeHtml(x.memo||'')}</textarea></div>`).join('') +
+      `<div class="preview-section-title">🕒 時系列（${t.length}）</div>` + t.map(x => `<div class="preview-item" data-type="timeline"><div class="preview-item-head"><input type="checkbox" class="pv-check" checked> 登録</div><input type="text" class="pv-day" value="${escapeHtml(x.dayLabel||'')}"><input type="text" class="pv-event" value="${escapeHtml(x.eventTitle||'')}"><textarea class="pv-what">${escapeHtml(x.whatHappened||'')}</textarea></div>`).join('');
+    openModal('aiPreviewModal'); status.textContent = '完了';
+  } catch { status.textContent = '解析失敗'; } finally { btn.disabled = false; }
+});
+document.getElementById('btnCommitAiPreview').addEventListener('click', () => {
+  const box = document.getElementById('aiPreviewContainer');
+  box.querySelectorAll('.preview-item[data-type="char"]').forEach((el, idx) => {
+    if (!el.querySelector('.pv-check').checked) return;
+    state.characters.push({ id: 'c' + Date.now() + idx, name: el.querySelector('.pv-name').value.trim(), role: el.querySelector('.pv-role').value.trim(), color: '#654d3e', route: pendingAiRoute, x: 140 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo: pendingCroppedUrls[idx] || pendingCroppedUrls[0] || '', memo: el.querySelector('.pv-memo').value.trim(), pinned: false, deceased: false });
+  });
+  box.querySelectorAll('.preview-item[data-type="timeline"]').forEach((el, idx) => {
+    if (!el.querySelector('.pv-check').checked) return;
+    state.timelineDays.push({ id: 'd' + Date.now() + idx, route: pendingAiRoute, dayLabel: el.querySelector('.pv-day').value.trim() || 'n日目', x: 100 + (state.timelineDays.length % 6) * 145, y: 520, w: 124, h: 72, dir: 'main', eventTitle: el.querySelector('.pv-event').value.trim(), whatHappened: el.querySelector('.pv-what').value.trim(), clues: '', memo: '' });
+  });
+  saveState(); renderAll(); closeModal('aiPreviewModal'); closeModal('addModal');
+});
+document.getElementById('btnRunOcr').addEventListener('click', async () => {
+  if (!pendingFiles.length || typeof Tesseract === 'undefined') return;
+  const status = document.getElementById('ocrStatus'), btn = document.getElementById('btnRunOcr'); btn.disabled = true;
+  for (let i = 0; i < pendingFiles.length; i++) {
+    status.textContent = `OCR (${i+1}/${pendingFiles.length})...`;
+    try {
+      const res = await Tesseract.recognize(pendingFiles[i], 'jpn+eng'), text = (res.data.text || '').trim(), first = (text.split('\n')[0] || '新規').slice(0, 20), route = document.getElementById('addSub2').value.trim() || '共通序盤';
+      state.characters.push({ id: 'c' + Date.now() + i, name: first, role: '自動登録', color: '#654d3e', route, x: 120 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo: pendingCroppedUrls[i] || '', memo: text, pinned: false, deceased: false });
+    } catch {}
+  }
+  saveState(); renderAll(); status.textContent = '完了'; btn.disabled = false;
+});
 
 function openCropper(file, callback) {
   const reader = new FileReader();
@@ -1243,133 +1321,12 @@ function drawCropPreview() {
 ['cropZoom', 'cropX', 'cropY'].forEach(id => document.getElementById(id).addEventListener('input', drawCropPreview));
 document.getElementById('btnApplyCrop').addEventListener('click', () => { const url = document.getElementById('cropCanvas').toDataURL('image/jpeg', 0.85); closeModal('cropModal'); if (cropCallback) cropCallback(url); });
 
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-document.getElementById('fabAdd').addEventListener('click', () => { pendingFiles = []; pendingCroppedUrls = []; pendingBase64Images = []; document.getElementById('addForm').reset(); document.getElementById('multiPreviewGrid').innerHTML = ''; document.getElementById('btnRunOcr').disabled = true; document.getElementById('btnRunGemini').disabled = true; document.getElementById('ocrStatus').textContent = ''; refreshAiUi(); openModal('addModal'); });
-document.getElementById('btnAddChar').addEventListener('click', () => { document.getElementById('fabAdd').click(); document.getElementById('addCategory').value = 'char'; });
-document.getElementById('btnAddGroup').addEventListener('click', () => openGroupModal(null));
-
-function openGroupModal(id) {
-  const g = id ? state.groups.find(x => x.id === id) : null;
-  document.getElementById('editGroupId').value = g ? g.id : ''; document.getElementById('groupModalTitle').textContent = g ? 'グループ枠を編集' : 'グループ枠を追加';
-  document.getElementById('editGroupName').value = g ? g.name : ''; document.getElementById('editGroupColor').value = g ? g.color : '#654d3e';
-  document.getElementById('editGroupW').value = g ? g.w : 420; document.getElementById('editGroupH').value = g ? g.h : 260;
-  document.getElementById('btnDeleteGroup').style.display = g ? 'inline-flex' : 'none'; openModal('groupModal');
-}
-document.getElementById('groupForm').addEventListener('submit', (e) => {
-  e.preventDefault(); const id = document.getElementById('editGroupId').value, route = getSelectedRoute() === 'ALL' ? '' : getSelectedRoute();
-  const obj = { name: document.getElementById('editGroupName').value.trim(), color: document.getElementById('editGroupColor').value, w: parseInt(document.getElementById('editGroupW').value, 10) || 420, h: parseInt(document.getElementById('editGroupH').value, 10) || 260 };
-  if (id) Object.assign(state.groups.find(x => x.id === id), obj); else state.groups.push({ id: 'g' + Date.now(), x: 180, y: 180, route, ...obj });
-  saveState(); renderBoard(); closeModal('groupModal');
-});
-document.getElementById('btnDeleteGroup').addEventListener('click', () => { state.groups = state.groups.filter(x => x.id !== document.getElementById('editGroupId').value); saveState(); renderBoard(); closeModal('groupModal'); });
-
-document.getElementById('addPhotoInput').addEventListener('change', async (e) => {
-  pendingFiles = Array.from(e.target.files || []); pendingCroppedUrls = []; pendingBase64Images = [];
-  const grid = document.getElementById('multiPreviewGrid'); grid.innerHTML = '';
-  const has = pendingFiles.length > 0; document.getElementById('btnRunOcr').disabled = !has; document.getElementById('btnRunGemini').disabled = !has;
-  for (const file of pendingFiles) { const cropped = await autoCropPortraitDataUrl(file, 360); pendingCroppedUrls.push(cropped); pendingBase64Images.push(await fileToResizedBase64(file, 960)); const img = document.createElement('img'); img.src = cropped; grid.appendChild(img); }
-});
-
-document.getElementById('btnRunGemini').addEventListener('click', async () => {
-  const apiKey = getApiKey(); if (!apiKey || !pendingBase64Images.length) return;
-  const status = document.getElementById('ocrStatus'), btn = document.getElementById('btnRunGemini'); btn.disabled = true; status.textContent = 'Gemini AIで解析中...';
-  pendingAiRoute = document.getElementById('addSub2').value.trim() || '共通序盤';
-  try {
-    const parts = [{ text: '添付された推理ゲームのスクショから情報を読み取り、JSONのみ返してください。\n{"characters":[{"name":"人物名","role":"職業","memo":"アリバイや証言"}],"timeline":[{"dayLabel":"1日目","eventTitle":"事件名","whatHappened":"何が起きたか","clues":"手がかり","memo":"メモ"}]}' }];
-    pendingBase64Images.forEach(u => parts.push({ inline_data: { mime_type: 'image/jpeg', data: u.split(',')[1] } }));
-    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts }] }) });
-    if (!resp.ok) throw new Error();
-    const data = await resp.json(); openAiPreviewModal(JSON.parse((data.candidates?.[0]?.content?.parts?.[0]?.text || '{}').replace(/```json|```/g, '').trim())); status.textContent = '解析完了。';
-  } catch { status.textContent = 'AI解析に失敗しました。'; } finally { btn.disabled = false; }
-});
-
-function openAiPreviewModal(parsed) {
-  const c = parsed.characters || [], t = parsed.timeline || [];
-  let html = `<div class="preview-section-title">👥 人物（${c.length}件）</div>` + c.map((x) => `<div class="preview-item" data-type="char"><div class="preview-item-head"><input type="checkbox" class="pv-check" checked> 登録</div><input type="text" class="pv-name" value="${escapeHtml(x.name||'')}"><input type="text" class="pv-role" value="${escapeHtml(x.role||'')}"><textarea class="pv-memo">${escapeHtml(x.memo||'')}</textarea></div>`).join('');
-  html += `<div class="preview-section-title">🕒 時系列の事件（${t.length}件）</div>` + t.map((x) => `<div class="preview-item" data-type="timeline"><div class="preview-item-head"><input type="checkbox" class="pv-check" checked> 登録</div><input type="text" class="pv-day" value="${escapeHtml(x.dayLabel||'')}"><input type="text" class="pv-event" value="${escapeHtml(x.eventTitle||'')}"><textarea class="pv-what">${escapeHtml(x.whatHappened||'')}</textarea><textarea class="pv-clues">${escapeHtml(x.clues||'')}</textarea><textarea class="pv-tmemo">${escapeHtml(x.memo||'')}</textarea></div>`).join('');
-  document.getElementById('aiPreviewContainer').innerHTML = html; openModal('aiPreviewModal');
-}
-document.getElementById('btnCommitAiPreview').addEventListener('click', () => {
-  const box = document.getElementById('aiPreviewContainer');
-  box.querySelectorAll('.preview-item[data-type="char"]').forEach((el, idx) => {
-    if (!el.querySelector('.pv-check').checked) return;
-    state.characters.push({ id: 'c' + Date.now() + idx, name: el.querySelector('.pv-name').value.trim(), role: el.querySelector('.pv-role').value.trim(), color: '#654d3e', route: pendingAiRoute, x: 140 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo: pendingCroppedUrls[idx] || pendingCroppedUrls[0] || '', memo: el.querySelector('.pv-memo').value.trim(), spoiler: false, pinned: false, deceased: false });
-  });
-  box.querySelectorAll('.preview-item[data-type="timeline"]').forEach((el, idx) => {
-    if (!el.querySelector('.pv-check').checked) return;
-    state.timelineDays.push({ id: 'd' + Date.now() + idx, route: pendingAiRoute, dayLabel: el.querySelector('.pv-day').value.trim() || 'n日目', x: 100 + (state.timelineDays.length % 6) * 145, y: 520, w: 124, h: 72, dir: 'main', eventTitle: el.querySelector('.pv-event').value.trim(), whatHappened: el.querySelector('.pv-what').value.trim(), clues: el.querySelector('.pv-clues').value.trim(), memo: el.querySelector('.pv-tmemo').value.trim(), spoiler: false });
-  });
-  saveState(); renderAll(); closeModal('aiPreviewModal'); closeModal('addModal');
-});
-
-document.getElementById('btnRunOcr').addEventListener('click', async () => {
-  if (!pendingFiles.length || typeof Tesseract === 'undefined') return;
-  const status = document.getElementById('ocrStatus'), btn = document.getElementById('btnRunOcr'); btn.disabled = true;
-  for (let i = 0; i < pendingFiles.length; i++) {
-    status.textContent = `OCR解析中 (${i + 1}/${pendingFiles.length})...`;
-    try {
-      const res = await Tesseract.recognize(pendingFiles[i], 'jpn+eng'), text = (res.data.text || '').trim(), first = (text.split('\n')[0] || '新規').slice(0, 20), route = document.getElementById('addSub2').value.trim() || '共通序盤';
-      if (/事件|遺体|発見|殺害|現場|手がかり|証拠|アリバイ|証言|日目/.test(text)) state.timelineDays.push({ id: 'd' + Date.now() + i, route, dayLabel: (text.match(/\d+\s*日目/) || [`メモ${i+1}`])[0], x: 100 + (state.timelineDays.length % 6) * 145, y: 520, w: 124, h: 72, dir: 'main', eventTitle: first, whatHappened: text, clues: '', memo: '', spoiler: false });
-      else state.characters.push({ id: 'c' + Date.now() + i, name: first, role: '自動登録', color: '#654d3e', route, x: 120 + (state.characters.length % 6) * 155, y: 120 + Math.floor(state.characters.length / 6) * 155, photo: pendingCroppedUrls[i] || '', memo: text, spoiler: false, pinned: false, deceased: false });
-    } catch {}
-  }
-  saveState(); renderAll(); status.textContent = 'OCR完了！'; btn.disabled = false;
-});
-
-document.getElementById('addForm').addEventListener('submit', (e) => {
-  e.preventDefault(); const cat = document.getElementById('addCategory').value, title = document.getElementById('addTitle').value.trim() || '新規メモ', sub1 = document.getElementById('addSub1').value.trim(), route = document.getElementById('addSub2').value.trim() || '共通序盤', note = document.getElementById('addNote').value.trim(), spoiler = document.getElementById('addIsSpoiler').checked;
-  if (cat === 'char') state.characters.push({ id: 'c' + Date.now(), name: title, role: sub1 || '職業', color: '#654d3e', route, x: 180 + (state.characters.length % 6) * 150, y: 120 + Math.floor(state.characters.length / 6) * 150, photo: pendingCroppedUrls[0] || '', memo: note, spoiler, pinned: false, deceased: false });
-  else state.timelineDays.push({ id: 'd' + Date.now(), route, dayLabel: sub1 || 'n日目', x: 100 + (state.timelineDays.length % 6) * 145, y: 520, w: 124, h: 72, dir: 'main', eventTitle: title, whatHappened: note, clues: '', memo: '', spoiler });
-  saveState(); renderAll(); closeModal('addModal');
-});
-
-function openCharDetail(id) {
-  const c = state.characters.find(x => x.id === id); if (!c) return;
-  document.getElementById('editCharId').value = c.id; document.getElementById('charDetailHeader').textContent = c.name;
-  document.getElementById('editCharName').value = c.name; document.getElementById('editCharRole').value = c.role || '';
-  document.getElementById('editCharRoute').value = c.route || '共通序盤'; document.getElementById('editCharColor').value = c.color || '#654d3e';
-  document.getElementById('editCharStatus').value = c.deceased ? 'dead' : 'alive';
-  document.getElementById('editCharMemo').value = c.memo || ''; document.getElementById('editCharPinned').checked = !!c.pinned;
-  document.getElementById('editCharSpoiler').checked = !!c.spoiler;
-  document.getElementById('editCharMemo').classList.toggle('spoiler-blur', !!c.spoiler && isHideSpoilers());
-  document.getElementById('editCharPhoto').value = '';
-  document.getElementById('editCharAvatarBox').innerHTML = c.photo ? `<img src="${c.photo}" alt="">` : escapeHtml((c.name || '?').slice(0, 1));
-  openModal('charDetailModal');
-}
-document.getElementById('editCharPhoto').addEventListener('change', (e) => { const f = e.target.files[0], c = state.characters.find(x => x.id === document.getElementById('editCharId').value); if (f && c) openCropper(f, (u) => { c.photo = u; document.getElementById('editCharAvatarBox').innerHTML = `<img src="${u}" alt="">`; }); });
-document.getElementById('charDetailForm').addEventListener('submit', (e) => {
-  e.preventDefault(); const c = state.characters.find(x => x.id === document.getElementById('editCharId').value); if (!c) return;
-  c.name = document.getElementById('editCharName').value.trim(); c.role = document.getElementById('editCharRole').value.trim();
-  c.route = document.getElementById('editCharRoute').value.trim(); c.color = document.getElementById('editCharColor').value;
-  c.deceased = document.getElementById('editCharStatus').value === 'dead';
-  c.memo = document.getElementById('editCharMemo').value; c.pinned = document.getElementById('editCharPinned').checked; c.spoiler = document.getElementById('editCharSpoiler').checked;
-  saveState(); renderAll(); closeModal('charDetailModal');
-});
-document.getElementById('btnDeleteChar').addEventListener('click', () => {
-  const id = document.getElementById('editCharId').value; if (!confirm('この人物を削除しますか？')) return;
-  state.characters = state.characters.filter(x => x.id !== id); state.relations = state.relations.filter(r => r.from !== id && r.to !== id);
-  saveState(); renderAll(); closeModal('charDetailModal');
-});
-
-document.getElementById('btnAddRel').addEventListener('click', () => {
-  const vis = state.characters.filter(c => matchesRoute(c.route)); if (vis.length < 2) { alert('人物が2人以上必要です。'); return; }
-  const opts = vis.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
-  document.getElementById('relFrom').innerHTML = opts; document.getElementById('relTo').innerHTML = opts; document.getElementById('relTo').selectedIndex = 1;
-  document.getElementById('relShape').value = 'straight'; document.getElementById('relRoute').value = getSelectedRoute() === 'ALL' ? '' : getSelectedRoute();
-  openModal('relModal');
-});
-document.getElementById('relForm').addEventListener('submit', (e) => {
-  e.preventDefault(); const from = document.getElementById('relFrom').value, to = document.getElementById('relTo').value; if (from === to) return;
-  state.relations.push({ id: 'r' + Date.now(), from, to, label: document.getElementById('relLabel').value.trim(), shape: document.getElementById('relShape').value, route: document.getElementById('relRoute').value.trim(), color: document.getElementById('relType').value });
-  saveState(); renderRelations(); closeModal('relModal');
-});
-
-document.getElementById('btnExport').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'aisf_backup_v10.json'; a.click(); });
+document.getElementById('btnExport').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'aisf_backup_v11.json'; a.click(); });
 document.getElementById('btnImportTrigger').addEventListener('click', () => document.getElementById('importFile').click());
 document.getElementById('importFile').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { state = JSON.parse(r.result); saveState(); renderAll(); alert('読み込みました。'); } catch { alert('JSON形式が不正です。'); } }; r.readAsText(f); });
 
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 function autoCropPortraitDataUrl(file, size) { return new Promise((resolve) => { const reader = new FileReader(); reader.onload = (ev) => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = size; c.height = size; const s = Math.min(img.width, img.height); c.getContext('2d').drawImage(img, (img.width - s) / 2, Math.max(0, (img.height - s) * 0.22), s, s, 0, 0, size, size); resolve(c.toDataURL('image/jpeg', 0.8)); }; img.src = ev.target.result; }; reader.readAsDataURL(file); }); }
 function fileToResizedBase64(file, maxDim) { return new Promise((resolve) => { const reader = new FileReader(); reader.onload = (ev) => { const img = new Image(); img.onload = () => { let w = img.width, h = img.height; if (w > h && w > maxDim) { h = Math.round(h * (maxDim / w)); w = maxDim; } else if (h >= w && h > maxDim) { w = Math.round(w * (maxDim / h)); h = maxDim; } const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); resolve(c.toDataURL('image/jpeg', 0.82)); }; img.src = ev.target.result; }; reader.readAsDataURL(file); }); }
 function hexToRgba(hex, a) { return `rgba(${parseInt(hex.slice(1,3),16)},${parseInt(hex.slice(3,5),16)},${parseInt(hex.slice(5,7),16)},${a})`; }
